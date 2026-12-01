@@ -903,6 +903,18 @@ tr.sub td{font-size:11.5px;color:var(--ink-2)}
 .rrspread{width:100%;border-collapse:collapse;font-family:var(--m);font-size:12px;margin:8px 0}
 .rrspread th,.rrspread td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--rule)}
 .rrspread tr.up td{color:var(--clover);font-weight:700}
+.rrfz{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-family:var(--m);font-size:11px;margin-top:4px}
+.rrfz span{white-space:nowrap}
+.rrfz input{width:64px;font:inherit;padding:3px 6px;border:1px solid var(--rule);border-radius:8px;background:var(--raise);color:var(--ink)}
+#ladrr8{margin-top:14px}
+.lwarn{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:var(--mark-soft, rgba(240,180,0,.14));border:1px solid var(--mark);font-size:12px}
+.lbe{border:1px solid var(--mark);border-radius:999px;padding:1px 7px;font-size:10.5px;white-space:nowrap}
+.lfunl{margin:6px 0;padding-left:20px;font-family:var(--m);font-size:12px;display:grid;gap:3px}
+.lgoal select{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+.ladcard .rrall{margin-top:10px}
+.lbench .rrleg .chip{padding:2px 8px;font-size:11px}
+.ladcard b.hit:not(.lres){color:var(--clover)} .ladcard b.miss:not(.lres){color:var(--under)}
+.qfr .qpx{grid-column:1 / -1;font-size:11px;font-family:var(--m)}
 .rrall{margin:0 0 12px} .rrall summary{cursor:pointer;font-size:13px;font-weight:600;padding:6px 0}
 .sliprow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px}
 .slipbtn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 13px;
@@ -1492,6 +1504,8 @@ body.trayon #totop{bottom:calc(var(--trayh,120px) + 12px)}
     <div class="tsplit">
       <button class="chip on" data-view="all">Full board</button>
       <button class="chip" data-view="top15">Top 15</button>
+      <button class="chip" data-view="topover">Top Overs</button>
+      <button class="chip" data-view="topunder">Top Unders</button>
       <button class="chip" data-view="team">Team markets <span id="nteam"></span></button>
       <button class="chip" data-view="pending">Pending <span id="npend"></span></button>
       <button class="chip" data-view="moving">Moving <span id="nmove"></span></button>
@@ -1549,6 +1563,7 @@ body.trayon #totop{bottom:calc(var(--trayh,120px) + 12px)}
     <div id="ladme"></div>
     <div id="ladtoday"></div>
     <div id="ladrr"></div>
+    <div id="ladrr8"></div>
     <div id="ladrec"></div>
   </section>
 </div>
@@ -1761,8 +1776,9 @@ body.trayon #totop{bottom:calc(var(--trayh,120px) + 12px)}
     <h2>Quarters and first scorers</h2>
     <p>Every check walks forward: each game is predicted only from the games before it, then scored.
     <b>Team and player quarter numbers</b> are shrunk toward the league because the raw ones did worse than the plain
-    league average. <b>First basket and first touchdown</b> are research only: no book prices for them are fetched,
-    so they are never graded or bet, and a chance is shown only where it beat its baseline.</p>
+    league average. <b>First basket and first touchdown</b> are research only: book prices are read once per game per day
+    (Fanatics where the feed carries it) and shown beside the chance, but they are never graded or bet, and a chance is
+    shown only where it beat its baseline.</p>
     <div id="qsplits"></div>
   </section>
   <section>
@@ -1903,6 +1919,14 @@ const F = {sport:new Set(), tier:new Set(), side:new Set(), bar:new Set(),
 const $ = id => document.getElementById(id);
 
 const dec = p => p > 0 ? 1 + p/100 : 1 + 100/Math.abs(p);
+/* The US day a game is played on. p.gd is the UTC date, so a 7pm
+   Central tip is filed under tomorrow; box scores use the US day.
+   Eight hours back from the UTC start puts every US start on its own
+   day (toplists.us_day on the server does the same). */
+function usDay(p){
+  const t = p && p.ct ? Date.parse(p.ct) : NaN;
+  return isFinite(t) ? new Date(t - 8 * 36e5).toISOString().slice(0, 10) : (p && p.gd) || '';
+}
 const am  = d => d >= 2 ? `+${Math.round((d-1)*100)}` : `${Math.round(-100/(d-1))}`;
 // How long ago, as a bare phrase. `ago()` bakes the word "updated"
 // into its output, which reads as "prices updated 7h ago" and
@@ -2142,7 +2166,7 @@ function drawHero(){
   const plain = !($('q').value || '').trim()
     && !F.sport.size && !F.tier.size && !F.side.size && !F.bar.size
     && !F.trk.size && !F.mk.size && !F.odds.size && !F.trend.size && !F.game.size && !F.start.size && !F.def.size && !F.grade.size
-    && BVIEW !== 'pending' && BVIEW !== 'team' && SORT === 'score';
+    && BVIEW !== 'pending' && BVIEW !== 'team' && !TOPSIDE[BVIEW] && SORT === 'score';
   if (!plain) { el.innerHTML = ''; return; }
   const top = PROPS.filter(p => p.elig !== false && p.kd !== 'team' && (SHOWLOW || !belowFloor(p)))
                    .sort((a, b) => (a.nores ? 1 : 0) - (b.nores ? 1 : 0)
@@ -4393,7 +4417,7 @@ function tonightFacts(p){
              game: null, spread: ev.spread != null ? +ev.spread : null, out: []};
   if (ev.back_to_back != null) f.b2b = !!ev.back_to_back;
   else if (p.gd && H[0] && H[0].d) {
-    const dd = Math.round((Date.parse(p.gd) - Date.parse(H[0].d)) / 864e5);
+    const dd = Math.round((Date.parse(usDay(p)) - Date.parse(H[0].d)) / 864e5);
     if (isFinite(dd) && dd > 0) f.b2b = dd <= 1;
   }
   const l3 = ((r.starting || {}).last3) || [];
@@ -4450,7 +4474,7 @@ function circumstanceExtra(p){
   }
   const last = rec[0] && rec[1] ? (Date.parse(rec[0].d) - Date.parse(rec[1].d)) / 864e5 : null;
   if (p.gd && rec[0] && rec[0].d) {
-    const dd = Math.round((Date.parse(p.gd) - Date.parse(rec[0].d)) / 864e5);
+    const dd = Math.round((Date.parse(usDay(p)) - Date.parse(rec[0].d)) / 864e5);
     if (isFinite(dd) && dd > 0) rows.push(['rest tonight', `${dd - 1} day${dd - 1 === 1 ? '' : 's'} off${
       dd === 1 ? ' \u2014 second night of a back-to-back' : ''}`, dd === 1 ? 'back-to-back' : 'rested']);
   }
@@ -4474,7 +4498,7 @@ function teamExtra(p){
     const H = rows.slice(0, 10).filter(x => x[2] === 'home' && x[3] != null);
     const A = rows.slice(0, 10).filter(x => x[2] === 'away' && x[3] != null);
     const rec = k => { const r = rows.slice(0, k).filter(x => x[5] != null); const w = r.filter(x => x[5] > 0).length; return `${w}-${r.length - w}`; };
-    const rest = rows[0] && p.gd ? Math.round((Date.parse(p.gd) - Date.parse(rows[0][0])) / 864e5) - 1 : null;
+    const rest = rows[0] && p.gd ? Math.round((Date.parse(usDay(p)) - Date.parse(rows[0][0])) / 864e5) - 1 : null;
     return `<tr><td><b>${esc(ab)}</b></td><td class="v">${l3 ? `${f1(l3[0])}\u2013${f1(l3[1])}` : '\u2014'}</td>
       <td class="v">${l5 ? `${f1(l5[0])}\u2013${f1(l5[1])}` : '\u2014'}</td>
       <td class="v">${l10 ? `${f1(l10[0])}\u2013${f1(l10[1])}` : '\u2014'}</td>
@@ -4802,7 +4826,7 @@ function drawPropShare(p){
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
   const sp = String(p.sp || '').toUpperCase();
-  shFrame(x, W, H, `${sp} \u00b7 ${String(D.slate_day || '').slice(5).replace('-', '/')}`);
+  shFrame(x, W, H, `${sp} \u00b7 ${String(D.slate_day_us || D.slate_day || '').slice(5).replace('-', '/')}`);
   shGrade(x, W - 172, 300, 92, p.gr || '', 'PICK GRADE');
   x.fillStyle = SHARE_C.ink;
   const name = p.kd === 'team' ? htmlText(headline(p)) : p.pl;
@@ -4844,7 +4868,7 @@ function drawPropShare(p){
 function drawParlayShare(legs, info){
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
-  shFrame(x, W, H, `${legs.length}-LEG PARLAY \u00b7 ${String(D.slate_day || '').slice(5).replace('-', '/')}`);
+  shFrame(x, W, H, `${legs.length}-LEG PARLAY \u00b7 ${String(D.slate_day_us || D.slate_day || '').slice(5).replace('-', '/')}`);
   x.fillStyle = SHARE_C.ink; x.font = `900 120px Archivo, system-ui, sans-serif`;
   x.fillText(am(info.d), 72, 300);
   x.fillStyle = SHARE_C.ink2; x.font = `600 28px "IBM Plex Mono", monospace`;
@@ -5141,7 +5165,9 @@ function draw(){
   if (BVIEW !== 'team') list = list.filter(p => p.kd !== 'team');
   let lowHidden = 0;
   if (BVIEW !== 'team' && BVIEW !== 'pending') {
-    const kept = SHOWLOW ? list : list.filter(p => !belowFloor(p));
+    // Top Overs / Unders rank by the market's chance, so the model
+    // floor does not apply to them.
+    const kept = SHOWLOW || TOPSIDE[BVIEW] ? list : list.filter(p => !belowFloor(p));
     lowHidden = SHOWLOW ? list.filter(belowFloor).length : list.length - kept.length;
     list = kept;
   }
@@ -5205,6 +5231,8 @@ function draw(){
     // fixed.
     list = list.filter(p => p.elig !== false && p.kd !== 'team')
                .slice(0, 15);
+  } else if (TOPSIDE[BVIEW]) {
+    list = topSides(list, TOPSIDE[BVIEW]);
   }
   // Grade counts read the list the view and every other filter left
   // (plus the hero, which is that list's first row), so a letter's
@@ -5233,6 +5261,11 @@ function draw(){
       ? `selections that cannot be acted on yet \u2014 stale price, no
          research attached, or too few games. Each row says which. They
          are held out of the ranking rather than scored against it.`
+      : TOPSIDE[BVIEW]
+      ? `the ${TOP_N} ${TOPSIDE[BVIEW]}s the market rates most likely, one per player and stat, and only
+         where the price is within 3% of fair (fair chance \u00d7 decimal price \u2212 1 \u2265 \u22123%).
+         Each row shows the market-anchored chance it is ranked by, the no-vig fair chance, and the break-even the price needs. The full backtest found this
+         gate was the one filter that lifted ROI on every slice; it is still not proof of profit.`
       : BVIEW === 'team'
       ? `team markets use five applicable leaves, separate from player props.
          Not applicable is not missing. Unverified prices, thin samples and invalid
@@ -5286,6 +5319,43 @@ function draw(){
 
 const BATCH = 60;
 const BOARD = {sig: '', list: [], n: 0};
+// Top Overs / Top Unders (toplists.py on the server stamps the same
+// lists onto the ledger, so the Lab can grade them). Ranked by the
+// market-anchored chance, gated on price quality, one per player+stat.
+const TOPSIDE = {topover: 'Over', topunder: 'Under'};
+const TOP_N = 15, PRICE_GATE = -0.03;
+function decOdds(a){ a = Number(a); return a >= 100 ? 1 + a / 100 : a <= -100 ? 1 + 100 / -a : null; }
+function priceQ(p){ const d = decOdds(p.pr); return d && p.fp != null ? p.fp * d - 1 : null; }
+function topChance(p){ return p.ap ?? p.fp ?? null; }
+function topSides(list, side){
+  const by = new Map();
+  for (const p of list) {
+    if (p.kd === 'team' || p.sd !== side || topChance(p) == null) continue;
+    const q = priceQ(p);
+    if (q == null || q < PRICE_GATE - 1e-9) continue;
+    const day = p.gd || '';
+    if (!by.has(day)) by.set(day, []);
+    by.get(day).push(p);
+  }
+  const out = [];
+  for (const day of [...by.keys()].sort()) {
+    const xs = by.get(day).sort((a, b) => topChance(b) - topChance(a) || (priceQ(b) - priceQ(a)));
+    const seen = new Set(); let k = 0;
+    for (const p of xs) {
+      const key = `${p.sp}|${(p.pl || '').toLowerCase()}|${p.mk}`;
+      if (seen.has(key)) continue;
+      seen.add(key); out.push(p);
+      if (++k === TOP_N) break;
+    }
+  }
+  return out;
+}
+function topTag(p){
+  if (!TOPSIDE[BVIEW]) return '';
+  const d = decOdds(p.pr), q = priceQ(p), c = topChance(p);
+  if (!d || c == null) return '';
+  return ` · <span class="dim">chance ${(100 * c).toFixed(1)}% · fair ${(100 * p.fp).toFixed(1)}% · needs ${(100 / d).toFixed(1)}% · price ${q >= 0 ? '+' : ''}${(100 * q).toFixed(1)}% vs fair</span>`;
+}
 function rowHtml(p0){
     const sw = SWAP.get(p0.i);
     const p = (sw != null && PROPS.find(q => q.i === sw)) || p0;
@@ -5300,7 +5370,7 @@ function rowHtml(p0){
             · <span class="dim ${thin?'thin':''}" style="font-size:.92em">${gamesText(p)}</span>${trkPip(p)}${
             (SORT === 'tr' || F.trend.size) && trendTag(p) ? ` · ${trendTag(p)}` : ''}${
             p.outNow ? ` · <span class="outnow">listed ${esc(p.outNow)}</span>` : ''}${
-            coldOf(p) ? ` · <span class="coldtag">cold market</span>` : ''}${moveTag(p)}${shopTag(p)}</span>
+            coldOf(p) ? ` · <span class="coldtag">cold market</span>` : ''}${moveTag(p)}${shopTag(p)}${topTag(p)}</span>
           </span>
         </button>
         <button class="pick px" data-open="${p.i}" style="text-align:right">
@@ -5707,7 +5777,7 @@ function circumstanceHist(p){
     rows.push(['minutes trend', `<span class="${a > b + 1.5 ? 'hit' : a < b - 1.5 ? 'miss' : ''}">${r1(a)}</span> last 3 vs ${r1(b)} before`]);
   }
   if (p.gd && H[0]) {
-    const dd = Math.round((Date.parse(p.gd) - Date.parse(H[0].d)) / 864e5);
+    const dd = Math.round((Date.parse(usDay(p)) - Date.parse(H[0].d)) / 864e5);
     if (isFinite(dd) && dd > 0) rows.push(['rest tonight', `${dd - 1} day${dd - 1 === 1 ? '' : 's'} off${
       dd === 1 ? ' \u2014 second night of a back-to-back' : ''}`, dd === 1 ? 'back-to-back' : 'rested']);
   }
@@ -7615,7 +7685,7 @@ function gameCard(g, p0){
     .sort((a, b) => (b.sc - a.sc) || ((b.ed ?? -1) - (a.ed ?? -1))).slice(0, 3);
   const tops = top.map(p => `<button class="gtop" data-open="${p.i}">
       <span class="gtopn">${legName(p)}</span>
-      <span class="gtops"><b>${p.sc}/15</b> ${p.pr > 0 ? '+' : ''}${p.pr ?? ''}${p.ti ? ' \u00b7 ' + esc(p.ti.toLowerCase()) : ''}</span></button>`).join('');
+      <span class="gtops"><b>${p.sc}/15</b> ${p.pr > 0 ? '+' : ''}${p.pr ?? ''}${p.gr ? ` \u00b7 <b class="grade ${gcls(p.gr)}">${esc(p.gr)}</b>` : tierWord(p) ? ' \u00b7 ' + esc(tierWord(p).toLowerCase()) : ''}</span></button>`).join('');
   return `<div class="gcard">
     <div class="gtop2"><span class="gsp">${sico(sp)}${esc(sp)}</span>${p0 && startTxt(p0) ? clockHtml(p0) : ''}
       <span class="px ${g.priced_at ? ageClass(g.priced_at) : 'dim'}">${g.priced_at ? 'priced ' + ageText(g.priced_at) : ''}</span></div>
@@ -7637,8 +7707,20 @@ function gameCard(g, p0){
    play-by-play and kept only when the player's quarters add up to his
    box score. Splits are shrunk toward the league, because raw quarter
    numbers called the next game worse than the league average did.
-   First basket and first TD are research only: no book prices for
-   them are fetched, so nothing here is graded or bet. */
+   First basket and first TD are research only: book prices are read
+   once per game per day (first_scorer_odds.json) and shown beside the
+   chance, but nothing here is graded or bet. */
+function qPx(r){
+  if (!r.bk && r.fz == null) return '';
+  const am = v => (v > 0 ? '+' : '') + v;
+  const imp = v => qFmt(100 / dec(v), 0) + '%';
+  const best = r.bk ? `${esc(BOOK_NAME[r.bk[0]] || r.bk[0])} ${am(r.bk[1])} (needs ${imp(r.bk[1])})` : '';
+  const fz = r.fz != null ? `Fanatics ${am(r.fz)}` : '';
+  return `<span class="dim qpx">${[best, fz].filter(Boolean).join(' \u00b7 ')}</span>`;
+}
+function qPxNote(g){
+  return g && g.priced_at ? ` Book prices read ${esc(String(g.priced_at).slice(5, 16).replace('T', ' '))} UTC; best price shown, with Fanatics where the feed carries it.` : ' No book price for this game yet.';
+}
 const Q_STAT = {
   NBA: {points: ['pts'], rebounds: ['reb'], assists: ['ast'], '3-pointers_made': ['3pm'],
         pra: ['pts', 'reb', 'ast'], points_rebounds: ['pts', 'reb'], points_assists: ['pts', 'ast'],
@@ -7730,13 +7812,13 @@ function firstScorer(sp, mu){
     const side = s => `<div class="qfs"><div class="qfsh"><b>${esc(teamAbbr('NBA', s.t) || s.t)}</b>
         scored first ${s.first}/${s.games} \u00b7 tip: ${esc(s.tipper || 'unknown')} ${s.tip && s.tip[1] ? `${s.tip[0]}-${s.tip[1] - s.tip[0]}` : ''}</div>
       ${s.rows.map(r => `<div class="qfr"><span>${esc(r.n)}</span><span class="dim">${r.first ?? 0}/${r.starts ?? 0} first \u00b7 ${qFmt(100 * (r.q1 || 0), 0)}% Q1 shots</span>
-        <b>${r.p != null ? qFmt(100 * r.p) + '% \u00b7 ' + qOdds(r.fair) : ''}</b></div>`).join('')}</div>`;
+        <b>${r.p != null ? qFmt(100 * r.p) + '% \u00b7 ' + qOdds(r.fair) : ''}</b>${qPx(r)}</div>`).join('')}</div>`;
     return `<div class="qfirst"><div class="mhead">FIRST BASKET</div>${g.sides.map(side).join('')}
       <div class="mnote">Chance = half (which team) \u00d7 a starter takes it (${qFmt(100 * (F.sr || 0), 0)}%) \u00d7 his share of the
         five starters' first-quarter shots, shrunk 8 starts toward 1 in 5. The tip winner scores first ${qFmt(100 * (F.tw || 0), 0)}% of the
         time, but past tip records called the next tip ${T.right != null ? qFmt(100 * T.right, 0) + '%' : 'no better than a coin'} of the time, so
-        the tip is shown, not used. Starting fives are from each team's last game; check tonight's lineup. Research only: no book
-        prices for this market are fetched.</div></div>`;
+        the tip is shown, not used. Starting fives are from each team's last game; check tonight's lineup. Research only: never
+        graded or bet.${qPxNote(g)}</div></div>`;
   }
   if (sp === 'NFL') {
     const F = B.ftd || {}, g = (F.m || []).find(x => x.mu === mu);
@@ -7746,13 +7828,13 @@ function firstScorer(sp, mu){
         ${F.show ? `\u00b7 team ${qFmt(100 * s.pt, 0)}%` : ''}</div>
       ${s.rows.map(r => `<div class="qfr"><span>${esc(r.n)} <small class="dim">${esc(r.pos || '')}</small></span>
         <span class="dim">${r.tds} TD \u00b7 ${r.first} first \u00b7 ${qFmt(100 * r.share, 0)}% of team TDs</span>
-        <b>${r.p != null ? qFmt(100 * r.p) + '% \u00b7 ' + qOdds(r.fair) : ''}</b></div>`).join('')}</div>`;
+        <b>${r.p != null ? qFmt(100 * r.p) + '% \u00b7 ' + qOdds(r.fair) : ''}</b>${qPx(r)}</div>`).join('')}</div>`;
     const bq = F.byq || {}, nq = Object.values(bq).reduce((a, b) => a + b, 0) || 1;
     return `<div class="qfirst"><div class="mhead">FIRST TOUCHDOWN</div>${g.sides.map(side).join('')}
       <div class="mnote">Chance = his team scores first (its rate and the opponent's, shrunk toward 50%) \u00d7 his share of the team's
         touchdowns \u00d7 ${qFmt(100 * (1 - (F.new || 0)), 0)}%, because ${qFmt(100 * (F.new || 0), 0)}% of first TDs went to someone with no
-        touchdown for his team yet. The first TD came in Q1 in ${qFmt(100 * (bq['1'] || 0) / nq, 0)}% of games. Research only: no book
-        prices for this market are fetched.</div></div>`;
+        touchdown for his team yet. The first TD came in Q1 in ${qFmt(100 * (bq['1'] || 0) / nq, 0)}% of games. Research only: never
+        graded or bet.${qPxNote(g)}</div></div>`;
   }
   return '';
 }
@@ -7887,19 +7969,76 @@ function ladDays(){
   if (t.day && !days.some(d => d.day === t.day)) days.push({day: t.day, picks: t.picks || [], ticket: t.ticket, locked_at: t.locked_at});
   return days.sort((a, b) => a.day < b.day ? -1 : 1);
 }
-/* Roll the ladder: start, every ticket from `from` on. */
-function ladRun(start, from){
-  let bal = start, rung = 0, best = 0, flips = 0, busts = 0;
+/* Your Fanatics prices on the ladder's picks, keyed day|pick. Kept
+   apart from the round robin's store (which only keeps two weeks)
+   because your ladder balance is rolled from them: dropping an old
+   price would quietly change the balance. Mirrored into LAD so the
+   device link carries them. */
+const LADFZ_KEY = 'g15_ladfz';
+function ladFzAll(){
+  let a = {};
+  try { a = JSON.parse(localStorage.getItem(LADFZ_KEY) || '{}') || {}; } catch (_) { a = {}; }
+  return Object.assign({}, (LAD && LAD.fz) || {}, a);
+}
+function ladFzSet(key, v){
+  const all = ladFzAll();
+  if (v == null) delete all[key]; else all[key] = v;
+  const keep = Object.keys(all).sort().slice(-1200);
+  const out = Object.fromEntries(keep.map(x => [x, all[x]]));
+  try { localStorage.setItem(LADFZ_KEY, JSON.stringify(out)); } catch (_) {}
+  if (LAD) { LAD.fz = out; ladSave(); }
+}
+/* A pick's price at your book: yours where typed, else the feed's
+   Fanatics quote at the same line, else nothing (the feed price
+   stands). */
+function ladFzOf(day, c, i){
+  const mine = ladFzAll()[`${day}|${i}`];
+  if (mine != null && isFinite(+mine)) return {p: +mine, src: 'yours'};
+  const f = typeof rrFzFeed === 'function' ? rrFzFeed(c) : null;
+  return f != null ? {p: f, src: 'feed'} : null;
+}
+/* The day with each pick at your Fanatics price where there is one. */
+function ladAt(d){
+  const fz = (d.picks || []).map((c, i) => ladFzOf(d.day, c, i));
+  return {...d, picks: (d.picks || []).map((c, i) => fz[i] ? {...c, pr: fz[i].p} : c), fz};
+}
+const ladBE = pr => { const x = dec(pr); return x > 1 ? 1 / x : null; };
+/* The market's no-vig chance: the model's chance less its edge. */
+const ladFair = c => c.prob != null && c.ed != null ? Math.max(0, Math.min(1, c.prob - c.ed)) : null;
+/* Roll the ladder: start, every ticket from `from` on, at your
+   Fanatics prices where you typed them. `goal` is your own cash-out
+   rung: reach it and the balance is banked and the ladder starts
+   again. It changes no pick and no ticket, only where you stop. */
+function ladRun(start, from, goal){
+  let bal = start, rung = 0, best = 0, flips = 0, busts = 0, banked = 0, cashouts = 0;
   const steps = [];
   for (const d of ladDays()) {
     if (from && d.day < from) continue;
-    const r = ladTicket(d);
+    const r = ladTicket(ladAt(d));
     if (r.st === 'hit') { const stake = bal; bal *= r.dec; rung++; flips++; best = Math.max(best, rung);
-      steps.push({day: d.day, st: 'hit', stake, bal}); }
-    else if (r.st === 'miss') { steps.push({day: d.day, st: 'miss', stake: bal, rung}); bal = start; rung = 0; busts++; }
-    else steps.push({day: d.day, st: r.st, stake: bal});
+      if (goal && rung >= goal) { banked += bal; cashouts++;
+        steps.push({day: d.day, st: 'hit', stake, dec: r.dec, bal, bank: bal}); bal = start; rung = 0; }
+      else steps.push({day: d.day, st: 'hit', stake, dec: r.dec, bal}); }
+    else if (r.st === 'miss') { steps.push({day: d.day, st: 'miss', stake: bal, rung, bal: start}); bal = start; rung = 0; busts++; }
+    else steps.push({day: d.day, st: r.st, stake: bal, bal});
   }
-  return {start, bal, rung, best, flips, busts, steps};
+  // Money put in: the start, plus a fresh start after every bust or cash-out.
+  const putIn = start * (1 + busts + cashouts);
+  return {start, bal, rung, best, flips, busts, banked, cashouts, goal: goal || null, putIn,
+    net: banked + bal - putIn, steps};
+}
+/* The same goal over graded days (the replay or the live record),
+   from their settled tickets. For the goal table only. */
+function ladGoalSim(days, start, goal){
+  let bal = start, rung = 0, banked = 0, cashouts = 0, busts = 0;
+  for (const d of days || []) {
+    const s = d.settled || {};
+    if (s.ticket === 'hit' && s.dec) { bal *= s.dec; rung++;
+      if (goal && rung >= goal) { banked += bal; cashouts++; bal = start; rung = 0; } }
+    else if (s.ticket === 'miss') { bal = start; rung = 0; busts++; }
+  }
+  const putIn = start * (1 + busts + cashouts);
+  return {goal: goal || null, bal, rung, banked, cashouts, busts, putIn, net: banked + bal - putIn};
 }
 function ladOpenLegs(){
   const t = ((D && D.ladder) || {}).today || {};
@@ -7918,24 +8057,105 @@ function ladRungs(run){
   }
   return `<div class="ladder" aria-label="ladder, rung ${run.rung}">${h}</div>`;
 }
-function ladPickCard(c, i, inTicket, res){
+const ladPct = v => v == null || !isFinite(v) ? '\u2014' : Math.round(v * 100) + '%';
+/* Local clock time of an ISO stamp, e.g. 6:10 PM. */
+const ladClock = iso => { const t = Date.parse(iso); return isFinite(t) ? T_FMT.format(new Date(t)) : ''; };
+/* The earliest start among a day's legs (picks and both round robins):
+   the moment the ladder freezes. */
+function ladFirstStart(t){
+  const ts = [...(t.picks || []), ...(t.rr_legs || []), ...(t.rr8_legs || [])]
+    .map(c => Date.parse(c.ct)).filter(isFinite);
+  return ts.length ? Math.min(...ts) : null;
+}
+function ladUntil(ms){
+  const m = Math.round((ms - Date.now()) / 6e4);
+  if (m <= 0) return 'now';
+  return m < 60 ? `in ${m} min` : m < 24 * 60 ? `in ${Math.floor(m / 60)}h ${m % 60}m` : '';
+}
+function ladPickCard(c, i, inTicket, res, day, locked){
   const p = ladProp(c);
   const face = typeof avatar === 'function' ? avatar(p || c, 40) : '';
   const name = p ? headline(p) : `${esc(c.pl)} ${esc(c.sd)} ${c.ln ?? ''}`;
   const mk = esc(String(c.mk || '').replace(/_/g, ' '));
   const st = res === 'hit' ? '<b class="lres hit">hit</b>' : res === 'miss' ? '<b class="lres miss">miss</b>'
     : res === 'push' ? '<b class="lres">push</b>' : '';
-  const when = p && startTxt(p) ? ` \u00b7 ${clockHtml(p)}` : '';
+  const when = p && startTxt(p) ? ` \u00b7 ${clockHtml(p)}` : c.ct ? ` \u00b7 ${esc(ladClock(c.ct))}` : '';
   const slip = p ? slipBtn(p) : '<span class="dim slipwhy">off the board now</span>';
+  // Your price: break-even and the payout are worked out at it.
+  const f = day ? ladFzOf(day, c, i) : null;
+  const pr = f ? f.p : c.pr;
+  const be = ladBE(pr), fair = ladFair(c);
+  const short = c.prob != null && be != null && c.prob < be;
+  const out = p && typeof listedOut === 'function' ? listedOut(p) : null;
   return `<div class="lpick ${inTicket ? 'on' : ''}">
     <div class="lphd">${face}<div class="lptx"><div class="nm">${name}</div>
       <div class="sub dim">${mk} \u00b7 ${sico(c.sp)}${esc(c.sp)}${when}</div></div>
-      <div class="lpgr">${c.gr ? `<b class="grade ${gcls(c.gr)}">${esc(c.gr)}</b>` : ''}<span>${ladPr(c.pr)}</span></div></div>
-    <div class="lpnums">chance <b>${c.prob != null ? Math.round(c.prob * 100) + '%' : '\u2014'}</b>
+      <div class="lpgr">${c.gr ? `<b class="grade ${gcls(c.gr)}">${esc(c.gr)}</b>` : ''}<span>${ladPr(pr)}</span></div></div>
+    ${out ? `<div class="lwarn">${esc(c.pl)} is listed ${esc(out)}.${locked ? ' The ticket is frozen; a scratched leg is graded as the book settles it.' : ' The next update drops this pick; the next in line is below.'}</div>` : ''}
+    <div class="lpnums">chance <b>${ladPct(c.prob)}</b>
+      \u00b7 market <b>${ladPct(fair)}</b>
+      \u00b7 break-even <b>${ladPct(be)}</b>${short ? ' <span class="lbe">below break-even at this price</span>' : ''}
       \u00b7 edge <b>${c.ed != null ? (c.ed > 0 ? '+' : '') + (c.ed * 100).toFixed(1) : '\u2014'}</b>
       ${inTicket ? ' \u00b7 <span class="ltag">in the flip ticket</span>' : ''} ${st}</div>
+    ${day ? `<label class="rrfz dim">Fanatics <input type="text" inputmode="text" autocomplete="off" data-ladfz="${esc(`${day}|${i}`)}"
+        value="${f ? (f.p > 0 ? '+' : '') + f.p : ''}" placeholder="${ladPr(c.pr)}" aria-label="Fanatics price for pick ${i + 1}">${
+        f && f.src === 'feed' ? ' <span>from the feed</span>' : f ? ' <span>yours</span>' : ''}</label>` : ''}
     <div class="sliprow">${slip}${p ? `<button class="h2go" data-open="${p.i}">Open the case</button>` : ''}</div>
   </div>`;
+}
+/* Next in line (ladder.py bench): what the rule reaches for if one of
+   the three drops off before the lock. Not extra picks. */
+function ladBench(t){
+  const b = t.bench || [];
+  if (!b.length || t.locked_at) return '';
+  const row = c => { const p = ladProp(c);
+    return `<div class="rrleg"><div class="rrtx"><div class="nm">${p ? headline(p) : `${esc(c.pl)} ${esc(c.sd)} ${c.ln ?? ''}`}</div>
+      <div class="sub dim">${esc(String(c.mk || '').replace(/_/g, ' '))} \u00b7 ${sico(c.sp)}${esc(c.sp)} \u00b7 chance ${ladPct(c.prob)} \u00b7 break-even ${ladPct(ladBE(c.pr))}</div></div>
+      <div class="lpgr">${c.gr ? `<b class="grade ${gcls(c.gr)}">${esc(c.gr)}</b>` : ''}<span>${ladPr(c.pr)}</span>${p ? `<button class="chip" data-open="${p.i}">case</button>` : ''}</div></div>`; };
+  return `<details class="rrall lbench"><summary>Next in line (${b.length})</summary>
+    <p class="dim ladodds">If one of the three is scratched or pulled before the first game starts, the next update usually swaps in the first of these. They are not extra picks and are never graded.</p>
+    ${b.map(row).join('')}</details>`;
+}
+/* How the rule got from the whole slate to three (ladder.py funnel). */
+function ladFunnel(t, open){
+  const f = t.funnel;
+  if (!f || !f.props) return '';
+  const n = v => (v ?? 0).toLocaleString('en-US');
+  const rows = [[f.props, `props on the board for ${esc(ladDayUS(t) || t.day || 'the slate')}`], [f.grade, 'graded B or better'],
+    [f.chance, 'model chance 55% or more'], [f.price, 'priced -400 to +400'], [f.games, 'players with 8+ games logged'],
+    [f.eligible, `eligible, across ${n(f.matchups)} game${f.matchups === 1 ? '' : 's'} (no NBA game totals)`]];
+  return `<details class="rrall lfun"${open ? ' open' : ''}><summary>How today's picks were chosen</summary>
+    <ol class="lfunl">${rows.map(([v, l]) => `<li><b>${n(v)}</b> ${l}</li>`).join('')}</ol>
+    <p class="dim ladodds">Then one pick per game and per player, ranked by grade, then edge, then chance. The flip ticket is the mix of those picks that pays at least double with the best chance.</p></details>`;
+}
+/* Your ladder, day by day. */
+function ladHistory(run){
+  const rows = run.steps.slice().reverse().map(x => {
+    const r = x.st === 'hit' ? `<b class="lres hit">${x.bank ? 'cashed out' : 'flip'}</b>` : x.st === 'miss' ? '<b class="lres miss">bust</b>'
+      : x.st === 'open' ? '<b class="lres live">open</b>' : x.st === 'push' ? '<b class="lres">push</b>' : '<span class="dim">pass</span>';
+    return `<tr><td>${esc(x.day)}</td><td>${ladMoney(x.stake)}</td><td>${x.dec ? '\u00d7' + x.dec.toFixed(2) : ''}</td><td>${r}</td><td>${x.st === 'open' ? '' : ladMoney(x.bank || x.bal)}</td></tr>`;
+  }).join('');
+  return rows ? `<details class="rrall"><summary>Your days (${run.steps.length})</summary>
+    <table class="rrspread"><thead><tr><th>Day</th><th>Stake</th><th>Paid</th><th>Result</th><th>After</th></tr></thead><tbody>${rows}</tbody></table></details>` : '';
+}
+/* Cash-out goals: the chance a climb gets there, and what each goal
+   would have done on the graded days. Your choice, not a rule. */
+function ladGoals(L, run){
+  const R = L.replay || {}, days = R.days || [];
+  const p = R.said;
+  const hits = R.ticket_hits ?? 0, tix = R.tickets ?? 0;
+  const goals = [null, 1, 2, 3, 4, 5];
+  const rows = goals.map(g => {
+    const s = ladGoalSim(days, run.start, g);
+    const chance = g ? (p != null ? ladPct(p ** g) : '\u2014') : '';
+    return `<tr${(run.goal || null) === g ? ' class="up"' : ''}><td>${g ? 'rung ' + g : 'never'}</td><td>${chance}</td><td>${s.cashouts}</td><td>${s.net >= 0 ? '+' : ''}${ladMoney(s.net)}</td></tr>`;
+  }).join('');
+  const sel = goals.map(g => `<option value="${g || ''}"${(run.goal || null) === g ? ' selected' : ''}>${g ? 'rung ' + g : 'never (ride it)'}</option>`).join('');
+  return `<details class="rrall lgoal"><summary>Cash-out goal${run.goal ? ` \u00b7 rung ${run.goal}` : ''}</summary>
+    <label class="ladstart dim">Bank it at <select data-ladgoal="1">${sel}</select></label>
+    <table class="rrspread"><thead><tr><th>Goal</th><th>Gets there</th><th>Cash-outs</th><th>Net</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="dim ladodds">Gets there is the chance one climb reaches the goal at the model's ${p != null ? ladPct(p) : '\u2014'} a ticket; the replay actually hit ${hits} of ${tix}${tix ? ` (${ladPct(hits / tix)})` : ''}.
+      Cash-outs and net are the replay, ${ladMoney(run.start)} at a time over ${R.n_days ?? 0} graded days, counting a fresh ${ladMoney(run.start)} after every bust or cash-out. That many days says very little; it shows the shape, not which goal is best.</p></details>`;
 }
 /* ---------- round robin ----------
    D.ladder.today.rr (ladder.py round_robin): the four or five best
@@ -7965,108 +8185,250 @@ function rrSettle(d){
   }
   return {legs, back, alive, dead, open, done: open === 0, profit: back - R.stake};
 }
-function rrBox(L){
-  const t = L.today || {}, R = t.rr;
-  const head = '<h3 class="ph">Round robin \u00b7 $20</h3>';
-  if (!R) return head + `<div class="empty">Fewer than four picks priced -150 or better meet the ladder rule${t.day ? ' for ' + esc(t.day) : ''}. The round robin needs four or five; it passes rather than pad the list.</div>`;
-  const live = (L.live || []).find(d => d.day === t.day) || {};
-  const d = {...t, rr_settled: live.rr_settled};
+/* The two round robins share one box. k = 'rr' is the -150 floor box
+   (2s and 3s), k = 'rr8' the +800 box (legs +108 or longer, 3s only).
+   The +800 view is mapped onto the rr-shaped fields so rrLeg and
+   rrSettle read both the same way. */
+const RRV = {
+  rr: {R: 'rr', legs: 'rr_legs', set: 'rr_settled', title: 'Round robin \u00b7 $20', by: 'by 2s and 3s',
+    rule: 'every leg priced -150 or better', floor: -150, low: '0 or 1 hit',
+    pass: 'Fewer than four picks priced -150 or better meet the ladder rule'},
+  rr8: {R: 'rr8', legs: 'rr8_legs', set: 'rr8_settled', title: '+800 round robin \u00b7 $20', by: '3-leg parlays only',
+    rule: 'legs +108 or longer, 3-leg parlays only, so every ticket pays about +800', floor: 108, low: '0 to 2 hits',
+    pass: 'Fewer than four picks priced +108 or longer meet the ladder rule'}};
+function rrView(t, live, k){
+  const v = RRV[k];
+  return {...t, rr: t[v.R], rr_legs: t[v.legs], rr_settled: (live || {})[v.set]};
+}
+/* Your Fanatics price per leg. The feed rarely carries Fanatics, so
+   each leg takes the price you see on the app; the payouts below are
+   then worked out at those prices, the same way ladder.py does. */
+/* The ladder files days by the UTC date (its history is keyed that
+   way); the label shows the US day the first game is played on. */
+function ladDayUS(t){
+  const ds = (t.picks || []).map(c => c.ct ? usDay(c) : '').filter(Boolean).sort();
+  return ds[0] || t.day || '';
+}
+const RRFZ_KEY = 'g15_rrfz';
+function rrFzAll(){ try { return JSON.parse(localStorage.getItem(RRFZ_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function rrFzSet(key, v){
+  const all = rrFzAll();
+  if (v == null) delete all[key]; else all[key] = v;
+  // Only the last two weeks of days are kept.
+  const keep = Object.keys(all).sort().slice(-200);
+  try { localStorage.setItem(RRFZ_KEY, JSON.stringify(Object.fromEntries(keep.map(x => [x, all[x]])))); } catch (e) {}
+}
+function rrFzFeed(c){
+  const p = ladProp(c);
+  const b = p && (p.bl || []).find(x => x.b === 'fanatics' && (x.l ?? null) === (c.ln ?? null));
+  return b && b.p != null ? +b.p : null;
+}
+function rrFzOf(k, day, c, i){
+  const mine = rrFzAll()[`${k}|${day}|${i}`];
+  if (mine != null && isFinite(+mine)) return {p: +mine, src: 'yours'};
+  const f = rrFzFeed(c);
+  return f != null ? {p: f, src: 'feed'} : null;
+}
+function rrMath(legs, sizes, stake){
+  const n = legs.length, combos = [];
+  const pick = (start, r, acc) => { if (!r) { combos.push(acc); return; } for (let i = start; i < n; i++) pick(i + 1, r - 1, [...acc, i]); };
+  for (const r of sizes) pick(0, r, []);
+  if (!combos.length) return null;
+  const per = Math.round(stake / combos.length * 1e4) / 1e4;
+  const decs = legs.map(c => dec(c.pr)), ps = legs.map(c => Math.min(1, Math.max(0, c.prob ?? 0)));
+  const tickets = combos.map(cb => ({legs: cb, dec: cb.reduce((a, i) => a * decs[i], 1), prob: cb.reduce((a, i) => a * ps[i], 1)}));
+  let pp = 0, pb = 0, ev = 0; const by = {};
+  for (let m = 0; m < (1 << n); m++) {
+    let w = 1, k = 0;
+    for (let i = 0; i < n; i++) { const on = m >> i & 1; w *= on ? ps[i] : 1 - ps[i]; k += on; }
+    const back = tickets.filter(t => t.legs.every(i => m >> i & 1)).reduce((a, t) => a + per * t.dec, 0);
+    ev += w * back; if (back > stake + 1e-9) pp += w; if (back > 1e-9) pb += w;
+    const [lo, hi] = by[k] || [null, null];
+    by[k] = [lo == null ? back : Math.min(lo, back), hi == null ? back : Math.max(hi, back)];
+  }
+  let need = null;
+  for (let k = 0; k <= n; k++) if (by[k] && by[k][0] > stake + 1e-9) { need = k; break; }
+  const fair = legs.map((c, i) => c.ed != null ? Math.max(0, Math.min(1, c.prob - c.ed)) : 1 / decs[i]);
+  const evp = tickets.reduce((a, t) => a + per * t.dec * t.legs.reduce((x, i) => x * fair[i], 1), 0);
+  return {n_legs: n, sizes, stake, per, tickets, max_back: tickets.reduce((a, t) => a + per * t.dec, 0), need_hits: need,
+    by_hits: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, v.map(x => Math.round(x * 100) / 100)])),
+    p_profit: pp, p_back: pb, ev_back: ev, ev_back_price: evp};
+}
+function rrBox(L, k = 'rr'){
+  const V = RRV[k] || RRV.rr;
+  const t0 = L.today || {};
+  const live = (L.live || []).find(d => d.day === t0.day) || {};
+  const t = rrView(t0, null, k);
+  const head = `<h3 class="ph">${V.title}</h3>`;
+  if (!t.rr) return head + `<div class="empty">${V.pass}${t0.day ? ' for ' + esc(t0.day) : ''}. The round robin needs four or five; it passes rather than pad the list.</div>`;
+  // Your Fanatics prices, where entered (or carried by the feed),
+  // replace the feed price leg by leg; the box is then re-worked.
+  const fz = (t.rr_legs || []).map((c, i) => rrFzOf(k, t0.day, c, i));
+  const nfz = fz.filter(Boolean).length;
+  const legsAt = (t.rr_legs || []).map((c, i) => fz[i] ? {...c, pr: fz[i].p} : c);
+  const R = nfz ? (rrMath(legsAt, t.rr.sizes || (k === 'rr8' ? [3] : [2, 3]), t.rr.stake) || t.rr) : t.rr;
+  const d = {...t, rr: R, rr_legs: legsAt, rr_settled: live[V.set]};
   const st = rrSettle(d);
   const n = R.n_legs, nt = R.tickets.length;
   const pct = v => v == null ? '\u2014' : Math.round(v * 100) + '%';
   const status = st.done
     ? `<b class="lres rrpill ${st.profit > 0 ? 'hit' : 'miss'}">${st.profit >= 0 ? 'up' : 'down'} ${ladMoney(Math.abs(st.profit))}</b>`
-    : t.locked_at ? `<b class="lres live">in play \u00b7 ${ladMoney(st.back)} won so far, ${st.open} ticket${st.open === 1 ? '' : 's'} open</b>`
+    : t0.locked_at ? `<b class="lres live">in play \u00b7 ${ladMoney(st.back)} won so far, ${st.open} ticket${st.open === 1 ? '' : 's'} open</b>`
     : '<span class="dim">not started</span>';
-  const spread = Object.entries(R.by_hits || {}).filter(([k]) => +k >= 2).reverse().map(([k, v]) =>
-    `<tr${R.need_hits != null && +k >= R.need_hits ? ' class="up"' : ''}><td>${k} of ${n} hit</td><td>${v[0] === v[1] ? ladMoney(v[0]) : ladMoney(v[0]) + ' \u2013 ' + ladMoney(v[1])}</td></tr>`).join('');
-  // Legs are priced -150 or better, so they can differ from the
+  const minHits = Math.min(...(R.sizes || [2]));
+  const spread = Object.entries(R.by_hits || {}).filter(([h]) => +h >= minHits).reverse().map(([h, v]) =>
+    `<tr${R.need_hits != null && +h >= R.need_hits ? ' class="up"' : ''}><td>${h} of ${n} hit</td><td>${v[0] === v[1] ? ladMoney(v[0]) : ladMoney(v[0]) + ' \u2013 ' + ladMoney(v[1])}</td></tr>`).join('');
+  // Legs are priced to the box's floor, so they can differ from the
   // ladder's three; a leg that is also a ladder pick says so.
-  const onLadder = c => (t.picks || []).some(q => q.pl === c.pl && q.mk === c.mk && q.sd === c.sd && q.ln === c.ln && q.mu === c.mu);
+  const onLadder = c => (t0.picks || []).some(q => q.pl === c.pl && q.mk === c.mk && q.sd === c.sd && q.ln === c.ln && q.mu === c.mu);
   const legRow = (c, i) => {
-    const r = st.legs[i], p = ladProp(c);
+    const r = st.legs[i], p = ladProp(c), f = fz[i];
     const nm = p ? headline(p) : `${esc(c.pl)} ${esc(c.sd)} ${c.ln ?? ''}`;
     const tag = r === 'hit' ? '<b class="lres hit">hit</b>' : r === 'miss' ? '<b class="lres miss">miss</b>' : r === 'push' ? '<b class="lres">push</b>' : '';
+    const under = f && f.p < V.floor ? ` <span class="miss">below ${V.floor > 0 ? '+' : ''}${V.floor} here</span>` : '';
     return `<div class="rrleg"><span class="rrn">${i + 1}</span><div class="rrtx"><div class="nm">${nm}</div>
-      <div class="sub dim">${esc(String(c.mk || '').replace(/_/g, ' '))} \u00b7 ${sico(c.sp)}${esc(c.sp)}${onLadder(c) ? ' \u00b7 ladder pick' : ''}</div></div>
-      <div class="lpgr">${c.gr ? `<b class="grade ${gcls(c.gr)}">${esc(c.gr)}</b>` : ''}<span>${ladPr(c.pr)} \u00b7 ${pct(c.prob)}</span>${tag}</div></div>`;
+      <div class="sub dim">${esc(String(c.mk || '').replace(/_/g, ' '))} \u00b7 ${sico(c.sp)}${esc(c.sp)}${onLadder(c) ? ' \u00b7 ladder pick' : ''}</div>
+      <label class="rrfz dim">Fanatics <input type="text" inputmode="text" autocomplete="off" data-rrfz="${esc(`${k}|${t0.day}|${i}`)}"
+        value="${f ? (f.p > 0 ? '+' : '') + f.p : ''}" placeholder="${ladPr(c.pr)}" aria-label="Fanatics price for leg ${i + 1}">${
+        f && f.src === 'feed' ? ' <span>from the feed</span>' : ''}${under}</label></div>
+      <div class="lpgr">${c.gr ? `<b class="grade ${gcls(c.gr)}">${esc(c.gr)}</b>` : ''}<span>${ladPr(f ? f.p : c.pr)} \u00b7 ${pct(c.prob)}</span>${tag}</div></div>`;
   };
-  const tix = R.tickets.map(k => `<tr><td>${k.legs.map(i => i + 1).join(' + ')}</td><td>\u00d7${k.dec.toFixed(2)}</td><td>${ladMoney(R.per * k.dec)}</td><td>${pct(k.prob)}</td></tr>`).join('');
-  return head + `<div class="ladtk rrtk"><div><div class="eyebrow">${n} legs \u00b7 by 2s and 3s</div>
+  const tix = R.tickets.map(x => `<tr><td>${x.legs.map(i => i + 1).join(' + ')}</td><td>\u00d7${x.dec.toFixed(2)}</td><td>${ladMoney(R.per * x.dec)}</td><td>${pct(x.prob)}</td></tr>`).join('');
+  return head + `<div class="ladtk rrtk"><div><div class="eyebrow">${n} legs \u00b7 ${V.by}</div>
       <div class="ladtkn">${nt} tickets at ${ladMoney(R.per)} \u00b7 ${ladMoney(R.stake)} total</div>
-      <div class="dim">every leg priced -150 or better</div>
+      <div class="dim">${V.rule}</div>
+      <div class="dim">${nfz ? `payouts at your Fanatics price on ${nfz} of ${n} legs, the feed price on the rest`
+        : 'type the Fanatics price on each leg to see the payouts at your book'}</div>
       <div class="dim">all ${n} hit pays ${ladMoney(R.max_back)} \u00b7 a profit needs ${R.need_hits ?? '\u2014'} of ${n}
         \u00b7 model: ${pct(R.p_profit)} chance of a profit, ${pct(R.p_back)} of getting something back</div></div>
       <div>${status}</div></div>
     ${(d.rr_legs || []).map(legRow).join('')}
-    <table class="rrspread"><thead><tr><th>If</th><th>You get back</th></tr></thead><tbody>${spread}<tr><td>0 or 1 hit</td><td>${ladMoney(0)}</td></tr></tbody></table>
+    <table class="rrspread"><thead><tr><th>If</th><th>You get back</th></tr></thead><tbody>${spread}<tr><td>${V.low}</td><td>${ladMoney(0)}</td></tr></tbody></table>
     <p class="dim ladodds">On average the model expects ${ladMoney(R.ev_back)} back on ${ladMoney(R.stake)}; at the market's no-vig chances it is ${ladMoney(R.ev_back_price)}.
-      A round robin spreads the risk of one leg sinking the day, it does not add an edge the picks do not have.</p>
+      A round robin spreads the risk of one leg sinking the day, it does not add an edge the picks do not have.${k === 'rr8'
+      ? ' Each ticket needs three legs at roughly 45 to 50% each, so most days lose and its record is mostly luck for months. The replay did not find an edge here.' : ''}</p>
     <details class="rrall"><summary>All ${nt} tickets</summary><table class="rrspread"><thead><tr><th>Legs</th><th>Pays</th><th>Returns</th><th>Model</th></tr></thead><tbody>${tix}</tbody></table></details>`;
 }
+if (typeof document !== 'undefined') document.addEventListener('change', e => {
+  const el = e.target && e.target.closest ? e.target.closest('[data-rrfz]') : null;
+  if (!el) return;
+  const raw = String(el.value || '').trim().replace(/^\+/, '');
+  const v = raw === '' ? null : Number(raw);
+  if (v != null && !(isFinite(v) && Math.abs(v) >= 100)) { el.value = ''; return; }
+  rrFzSet(el.dataset.rrfz, v);
+  const L = (D && D.ladder) || {};
+  if ($('ladrr')) $('ladrr').innerHTML = rrBox(L);
+  if ($('ladrr8')) $('ladrr8').innerHTML = rrBox(L, 'rr8');
+});
 function rrRecord(L){
-  const R = (L.replay || {}).rr || {}, V = L.rr_live || {};
-  const dots = ((L.replay || {}).rr_days || []).map(x =>
+  const P = L.replay || {};
+  return rrRec1(P.rr || {}, L.rr_live || {}, P.rr_days || [], 'Round robin')
+    + (P.rr8 || L.rr8_live ? rrRec1(P.rr8 || {}, L.rr8_live || {}, P.rr8_days || [], '+800 round robin') : '');
+}
+function rrRec1(R, V, days, label){
+  const dots = days.map(x =>
     `<i class="ldot ${x.profit > 0 ? 'hit' : 'miss'}" title="${esc(x.day)}: ${x.profit >= 0 ? '+' : '-'}${ladMoney(Math.abs(x.profit))}"></i>`).join('');
   const roi = v => v == null ? '\u2014' : (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
-  return `<div><div class="eyebrow">Round robin \u00b7 live</div>
+  return `<div><div class="eyebrow">${label} \u00b7 live</div>
       <b>${V.days ? roi(V.roi) : '\u2014'}</b> <span class="dim">${V.days ? `${ladMoney(V.back)} back on ${ladMoney(V.staked)} over ${V.days} day${V.days === 1 ? '' : 's'}, ${V.up_days} up` : 'no settled round robin yet'}</span>
       ${(V.days || 0) < 10 ? '<div class="dim">Too few days to say anything yet.</div>' : ''}</div>
-    <div><div class="eyebrow">Round robin \u00b7 replay</div>
+    <div><div class="eyebrow">${label} \u00b7 replay</div>
       <b>${roi(R.roi)}</b> <span class="dim">${ladMoney(R.back)} back on ${ladMoney(R.staked)} over ${R.days ?? 0} graded days; ${R.up_days ?? 0} up${R.said_profit != null ? `, the model said ${Math.round(R.said_profit * 100)}% a day` : ''}</span>
       <div class="ldots">${dots}</div>
       <div class="dim">Running total from ${ladMoney(R.worst_run)} at the lowest to ${ladMoney(R.best_run)} at the highest. Same replay caveat as the ladder: today's rule over past days.</div></div>`;
+}
+/* Where each replay climb ended before its miss. */
+function ladClimbs(R){
+  const c = (R.ladder || {}).climbs || [];
+  if (!c.length) return '';
+  const by = {}; for (const x of c) by[x] = (by[x] || 0) + 1;
+  return ' Climbs before a miss: ' + Object.keys(by).map(Number).sort((a, b) => a - b)
+    .map(k => `${k} rung${k === 1 ? '' : 's'} \u00d7${by[k]}`).join(', ') + '.';
+}
+/* Live legs one at a time, from the graded record. */
+function ladLegRate(live){
+  let h = 0, n = 0;
+  for (const d of live) for (const x of ((d.settled || {}).legs || [])) { if (x === 'hit') { h++; n++; } else if (x === 'miss') n++; }
+  return n ? `; legs ${h} of ${n} (${ladPct(h / n)})` : '';
 }
 function drawLadder(){
   const L = (D && D.ladder) || {};
   const cnt = $('cLadder'); if (cnt) cnt.textContent = ((L.today || {}).picks || []).length || '';
   if (!L.rev) {
     $('ladme').innerHTML = '<div class="empty">The ladder is not in this build yet. It appears after the next update.</div>';
-    $('ladtoday').innerHTML = $('ladrec').innerHTML = ''; if ($('ladrr')) $('ladrr').innerHTML = ''; return;
+    $('ladtoday').innerHTML = $('ladrec').innerHTML = ''; if ($('ladrr')) $('ladrr').innerHTML = ''; if ($('ladrr8')) $('ladrr8').innerHTML = ''; return;
   }
   const t = L.today || {}, tk = t.ticket;
+  const tset = ((L.live || []).find(d => d.day === t.day) || {}).settled;
+  // Today's picks at your Fanatics prices where you have them.
+  const tA = ladAt(t);
+  const nfz = tk ? tk.legs.filter(i => tA.fz[i]).length : 0;
+  const tkDec = tk ? tk.legs.reduce((a, i) => a * dec(tA.picks[i].pr), 1) : null;
   // Your ladder.
   if (LAD) {
-    const run = ladRun(LAD.start, LAD.from);
-    const tres = tk ? ladTicket({...t, settled: ((L.live || []).find(d => d.day === t.day) || {}).settled}) : null;
+    const run = ladRun(LAD.start, LAD.from, LAD.goal);
+    const tres = tk ? ladTicket({...t, settled: tset}) : null;
     // An earlier ticket still open means today's stake is not known yet.
     const wait = run.steps.find(x => x.st === 'open' && x.day !== t.day);
-    const next = tk && tres.st === 'open' && t.day >= LAD.from && !wait ? run.bal * tk.dec : null;
+    const next = tk && tres.st === 'open' && t.day >= LAD.from && !wait ? run.bal * tkDec : null;
+    const toGoal = run.goal ? run.goal - run.rung : null;
     $('ladme').innerHTML = `<div class="ladcard">
       <div class="ladtop"><div><div class="eyebrow">Your ladder \u00b7 since ${esc(LAD.from)}</div>
         <div class="ladbal">${ladMoney(run.bal)}</div>
         <div class="dim">started with ${ladMoney(run.start)} \u00b7 ${run.rung} flip${run.rung === 1 ? '' : 's'} in a row
-          \u00b7 best ${run.best} \u00b7 ${run.busts} restart${run.busts === 1 ? '' : 's'}</div></div>
+          \u00b7 best ${run.best} \u00b7 ${run.busts} restart${run.busts === 1 ? '' : 's'}${run.cashouts ? ` \u00b7 banked ${ladMoney(run.banked)} in ${run.cashouts} cash-out${run.cashouts === 1 ? '' : 's'}` : ''}</div>
+        <div class="dim">put in ${ladMoney(run.putIn)} \u00b7 net <b class="${run.net >= 0 ? 'hit' : 'miss'}">${run.net >= 0 ? '+' : ''}${ladMoney(run.net)}</b>${toGoal ? ` \u00b7 ${toGoal} flip${toGoal === 1 ? '' : 's'} to your rung-${run.goal} goal` : ''}</div></div>
         <button class="chip" data-ladreset="1">Reset</button></div>
       ${ladRungs(run)}
-      ${next ? `<p class="ladnext">Today's ticket pays ${ladMoney(next)} on ${ladMoney(run.bal)} (\u00d7${tk.dec.toFixed(2)}).</p>`
+      ${next ? `<p class="ladnext">Today's ticket pays ${ladMoney(next)} on ${ladMoney(run.bal)} (\u00d7${tkDec.toFixed(2)}${nfz ? ' at your Fanatics prices' : ''}).${
+          run.goal && run.rung + 1 >= run.goal ? ' A hit reaches your goal and banks it.' : ''}</p>`
         : wait ? `<p class="ladnext dim">Waiting on the ${esc(wait.day)} ticket to settle.</p>` : ''}
+      ${ladGoals(L, run)}
+      ${ladHistory(run)}
     </div>`;
   } else {
     $('ladme').innerHTML = `<div class="ladcard"><div class="eyebrow">Start a ladder</div>
       <div class="ladstart"><label>Start with $<input id="ladamt" type="number" min="1" step="1" value="10" inputmode="decimal"></label>
       <button class="h2go" data-ladgo="1"${t.day ? '' : ' disabled'}>Start from ${esc(t.day || 'the next slate')}</button></div>
-      <p class="dim">Your ladder follows every flip ticket from the day you start. Nothing is placed for you.</p></div>`;
+      <p class="dim">Your ladder follows every flip ticket from the day you start, at your Fanatics prices where you type them. Nothing is placed for you.</p></div>`;
   }
   // Today.
-  const res = t.picks && t.picks.length ? ladTicket({...t, settled: ((L.live || []).find(d => d.day === t.day) || {}).settled}) : {st: 'pass'};
+  const res = t.picks && t.picks.length ? ladTicket({...t, settled: tset}) : {st: 'pass'};
   const legs = new Set(tk ? tk.legs : []);
-  const imp = tk ? tk.legs.reduce((a, i) => a / dec(t.picks[i].pr), 1) : null;
+  const be = tk ? 1 / tkDec : null;
+  const fairs = tk ? tk.legs.map(i => ladFair(t.picks[i])) : [];
+  const mkt = tk && fairs.every(x => x != null) ? fairs.reduce((a, x) => a * x, 1) : null;
+  const first = ladFirstStart(t);
+  const lockTxt = t.locked_at ? `locked at ${esc(ladClock(t.locked_at))}`
+    : first ? `locks at ${esc(ladClock(new Date(first).toISOString()))} when the first leg starts${ladUntil(first) ? ' (' + ladUntil(first) + ')' : ''}; picks can change until then`
+    : 'updates until the first game starts';
   const status = {hit: '<b class="lres hit">ticket hit</b>', miss: '<b class="lres miss">ticket lost</b>',
     push: '<b class="lres">ticket pushed</b>', open: t.locked_at ? '<b class="lres live">in play</b>' : '<span class="dim">not started</span>', pass: ''}[res.st] || '';
+  const tkProps = tk ? tk.legs.map(i => ladProp(t.picks[i])) : [];
+  const save = tk && tk.legs.length > 1 && tkProps.every(Boolean)
+    ? `<div class="sliprow"><button class="h2go${pkSaved(tkProps) ? ' saved' : ''}" data-psave="${tkProps.map(p => p.i).join(',')}" data-ptag="Ladder flip ticket">${pkSaved(tkProps) ? 'Saved \u2713' : 'Save ticket to Tracked'}</button></div>` : '';
+  const legRes = i => ladLeg({...t, settled: tset}, i);
   $('ladtoday').innerHTML = !(t.picks || []).length
-    ? `<h3 class="ph">Today</h3><div class="empty">No pick on the board meets the ladder rule right now. That is a pass, not a gap to fill.</div>`
-    : `<h3 class="ph">Today \u00b7 ${esc(t.day)}</h3>
+    ? `<h3 class="ph">Today</h3><div class="empty">No pick on the board meets the ladder rule right now. That is a pass, not a gap to fill.</div>${ladFunnel(t, true)}`
+    : `<h3 class="ph">Today \u00b7 ${esc(ladDayUS(t))}</h3>
     <div class="ladtk">${tk ? `<div><div class="eyebrow">Flip ticket</div>
-        <div class="ladtkn">${tk.legs.length === 1 ? 'Single' : tk.legs.length + '-leg parlay'} \u00b7 pays \u00d7${tk.dec.toFixed(2)}</div>
-        <div class="dim">model chance <b>${Math.round(tk.prob * 100)}%</b> \u00b7 the price says ${Math.round(imp * 100)}%
-          \u00b7 ${t.locked_at ? 'locked ' + esc(String(t.locked_at).slice(11, 16)) + ' UTC' : 'updates until the first game starts'}</div></div>
+        <div class="ladtkn">${tk.legs.length === 1 ? 'Single' : tk.legs.length + '-leg parlay'} \u00b7 pays \u00d7${tk.dec.toFixed(2)}${
+          nfz ? ` \u00b7 \u00d7${tkDec.toFixed(2)} at your Fanatics prices` : ''}</div>
+        ${nfz && tkDec + 1e-9 < 2 ? `<div class="lwarn">At your Fanatics prices this ticket pays under double, so a hit climbs less than a full rung.</div>` : ''}
+        <div class="dim">model chance <b>${ladPct(tk.prob)}</b> \u00b7 market (no-vig) <b>${ladPct(mkt)}</b> \u00b7 break-even <b>${ladPct(be)}</b>${
+          tk.prob < be ? ' <span class="lbe">model below break-even</span>' : ''}</div>
+        <div class="dim">${lockTxt}</div></div>
         <div>${status}</div>`
       : `<div><div class="eyebrow">No flip ticket</div><div class="dim">No mix of today's three picks pays double. The ladder passes today and stays where it is.</div></div>`}</div>
-    ${(t.picks || []).map((c, i) => ladPickCard(c, i, legs.has(i), ladLeg({...t, settled: ((L.live || []).find(d => d.day === t.day) || {}).settled}, i))).join('')}
-    ${tk ? `<p class="dim ladodds">At ${Math.round(tk.prob * 100)}% a rung, two flips in a row happen ${(100 * tk.prob ** 2).toFixed(0)}% of the time and five ${(100 * tk.prob ** 5).toFixed(1)}%.
+    ${save}
+    ${(t.picks || []).map((c, i) => ladPickCard(c, i, legs.has(i), legRes(i), t.day, !!t.locked_at)).join('')}
+    <p class="dim ladodds">${nfz ? `Prices: your Fanatics price on ${nfz === tk.legs.length ? (nfz === 1 ? 'the ticket leg' : 'every ticket leg') : `${nfz} of ${tk.legs.length} ticket legs, the feed's on the rest`}. ` : 'Type the Fanatics price on each pick to see the ticket at your book. '}The record below always uses the feed price, so it stays comparable day to day.</p>
+    ${ladBench(t)}
+    ${ladFunnel(t, false)}
+    ${tk ? `<p class="dim ladodds">At ${ladPct(tk.prob)} a rung, two flips in a row happen ${(100 * tk.prob ** 2).toFixed(0)}% of the time and five ${(100 * tk.prob ** 5).toFixed(1)}%.
       That is the ladder's real shape: most climbs end on the first rung or two.</p>` : ''}`;
   if ($('ladrr')) $('ladrr').innerHTML = rrBox(L);
+  if ($('ladrr8')) $('ladrr8').innerHTML = rrBox(L, 'rr8');
   // Record.
   const R = L.replay || {}, LL = L.live_ladder || {};
   const live = (L.live || []).filter(d => d.locked_at);
@@ -8075,14 +8437,14 @@ function drawLadder(){
     return `<i class="ldot ${st}" title="${esc(d.day)}: ${st}"></i>`; }).join('');
   $('ladrec').innerHTML = `<h3 class="ph">Record</h3>
     <div class="ladrec"><div><div class="eyebrow">Live</div>
-      <b>${lh}\u2013${lm}</b> <span class="dim">flip tickets the app showed${live.length ? ', since ' + esc(live[0].day) : ''}</span>
+      <b>${lh}\u2013${lm}</b> <span class="dim">flip tickets the app showed${live.length ? ', since ' + esc(live[0].day) : ''}${ladLegRate(live)}</span>
       <div class="ldots">${dots(live)}</div>
       ${live.length < 10 ? '<div class="dim">Too few days to say anything yet. Every day it runs adds one.</div>' : ''}</div>
     <div><div class="eyebrow">Replay</div>
-      <b>${R.ticket_hits ?? 0}\u2013${(R.tickets ?? 0) - (R.ticket_hits ?? 0)}</b> <span class="dim">flip tickets over ${R.n_days ?? 0} graded days${R.first_day ? ' (' + esc(R.first_day) + ' to ' + esc(R.last_day) + ')' : ''}${R.said != null ? `; the model said ${Math.round(R.said * 100)}% a ticket` : ''}</span>
+      <b>${R.ticket_hits ?? 0}\u2013${(R.tickets ?? 0) - (R.ticket_hits ?? 0)}</b> <span class="dim">flip tickets over ${R.n_days ?? 0} graded days${R.first_day ? ' (' + esc(R.first_day) + ' to ' + esc(R.last_day) + ')' : ''}${R.said != null ? `; ${R.tickets ? ladPct(R.ticket_hits / R.tickets) + ' hit, ' : ''}the model said ${Math.round(R.said * 100)}% a ticket` : ''}</span>
       <div class="ldots">${dots(R.days || [])}</div>
       <div class="dim">The picks one at a time: ${R.leg_hits ?? 0} of ${R.legs ?? 0} hit${R.flat_roi != null ? `, ${R.flat_roi >= 0 ? '+' : ''}${(R.flat_roi * 100).toFixed(1)}% a flat bet` : ''}.
-        Longest climb ${(R.ladder || {}).best_rung ?? 0} rung${((R.ladder || {}).best_rung ?? 0) === 1 ? '' : 's'}.
+        Longest climb ${(R.ladder || {}).best_rung ?? 0} rung${((R.ladder || {}).best_rung ?? 0) === 1 ? '' : 's'}.${ladClimbs(R)}
         A replay runs today's rule over past days with each row's grade rebuilt from what it logged; the board on those days did not use it.</div></div>
     ${R.rr ? rrRecord(L) : ''}</div>`;
 }
@@ -8092,7 +8454,7 @@ if (typeof document !== 'undefined') document.addEventListener('click', e => {
     const v = parseFloat(($('ladamt') || {}).value);
     const day = (((D && D.ladder) || {}).today || {}).day;
     if (!(v > 0) || !day) return;
-    LAD = {start: Math.round(v * 100) / 100, from: day, at: new Date().toISOString()};
+    LAD = {start: Math.round(v * 100) / 100, from: day, at: new Date().toISOString(), goal: null, fz: ladFzAll()};
     ladSave(); drawLadder(); return;
   }
   if (e.target.closest('[data-ladreset]')) {
@@ -8101,6 +8463,19 @@ if (typeof document !== 'undefined') document.addEventListener('click', e => {
   }
 });
 
+
+if (typeof document !== 'undefined') document.addEventListener('change', e => {
+  const t = e.target; if (!t || !t.closest) return;
+  const g = t.closest('[data-ladgoal]');
+  if (g && LAD) { const v = parseInt(g.value, 10); LAD.goal = v > 0 ? v : null; ladSave(); drawLadder(); return; }
+  const el = t.closest('[data-ladfz]');
+  if (!el) return;
+  const raw = String(el.value || '').trim().replace(/^\+/, '');
+  const v = raw === '' ? null : Number(raw);
+  if (v != null && !(isFinite(v) && Math.abs(v) >= 100)) { el.value = ''; return; }
+  ladFzSet(el.dataset.ladfz, v);
+  drawLadder();
+});
 
 /* ---- Moving your picks between devices ---------------------------
    No accounts and no server: the app is a static page. A device link
@@ -8287,8 +8662,8 @@ function cmpRows(a, b){
     {label: 'Edge', av: fmtEd(a.ed), bv: fmtEd(b.ed), win: cmpWinner(a.ed, b.ed, 0.002)},
     {label: 'EV per unit', av: fmtEv(a.evu), bv: fmtEv(b.evu), win: cmpWinner(a.evu, b.evu, 0.002)},
     {label: 'Projection', av: fmtProj(a), bv: fmtProj(b), win: cmpWinner(cmpClearance(a), cmpClearance(b), 0.05)},
-    {label: 'Clover score', av: a.sc != null ? `${a.sc}/15${a.ti ? ' · ' + a.ti : ''}` : '\u2014',
-      bv: b.sc != null ? `${b.sc}/15${b.ti ? ' · ' + b.ti : ''}` : '\u2014', win: cmpWinner(a.sc, b.sc, 0)},
+    {label: 'Clover score', av: a.sc != null ? `${a.sc}/15${a.ti && !a.gr ? ' · ' + a.ti : ''}` : '\u2014',
+      bv: b.sc != null ? `${b.sc}/15${b.ti && !b.gr ? ' · ' + b.ti : ''}` : '\u2014', win: cmpWinner(a.sc, b.sc, 0)},
     {label: 'Season hit', av: sa.txt, bv: sb.txt, win: cmpWinner(sa.rate, sb.rate, 0.005)},
     {label: 'Last 5', av: fmtRec(a5), bv: fmtRec(b5), win: cmpWinner(a5.rate, b5.rate, 0.005)},
     {label: 'Last 10', av: fmtRec(a10), bv: fmtRec(b10), win: cmpWinner(a10.rate, b10.rate, 0.005)},
@@ -11264,6 +11639,23 @@ function drawLabAudit(){
   const L = (D && D.livecal) || {}, P = (D && D.pcorr) || {};
   const f3 = v => v == null ? '\u2014' : (+v).toFixed(3);
   const cards = [];
+  { const TL = ((D && D.toplists) || {}).lists || {};
+    const NM = {top_over: 'Top Overs', top_under: 'Top Unders',
+      unders_fair3_top5: 'Shadow: Unders within 3% of fair, top 5 a day',
+      team_one_per_game: 'Shadow: team PLAY and LEAN, one per game'};
+    const pc = v => v == null ? '\u2014' : (100 * v).toFixed(1) + '%';
+    const rows = Object.keys(NM).map(k => {
+      const v = TL[k] || {n: 0};
+      return `<div class="rel"><span><b>${esc(NM[k])}</b>
+        <span class="dim">\u00b7 ${v.n ? `${v.n} graded over ${v.days} day${v.days === 1 ? '' : 's'} \u00b7 hit ${pc(v.hit_rate)} vs ${pc(v.fair)} fair`
+          : 'nothing graded yet'}</span></span>
+        <b class="r ${(v.units || 0) >= 0 ? 'hit' : 'miss'}">${v.n ? `${(v.units || 0) >= 0 ? '+' : ''}${(+(v.units || 0)).toFixed(2)}u` : '\u2014'}</b></div>`;
+    }).join('');
+    cards.push(`<div class="lab-aud" id="toplistcard"><h3>Top lists and shadow lists</h3>
+      <p>Stamped on each pick while it was on the board, from 2026-12-01 on. Top Overs and Top Unders rank by the
+        market-anchored chance and keep only prices within 3% of fair. The two shadow lists are tracked, never bet:
+        judge them after about 60 days, when a 3-point edge over the price could show up above the noise.</p>
+      ${rows}</div>`); }
   if (L.rows && L.rows.length) {
     const ov = L.overall || {}, E = L.espn, B = L.blend || {}, X = L.blowout || {};
     // One line per sport and kind: the chance's score before the game
@@ -12908,7 +13300,7 @@ function checkAlerts(){
       const key = `lad:${t.day}:${r.st}`;
       if (['hit', 'miss', 'push'].includes(r.st) && !ALERTED.has(key)) {
         ALERTED.add(key); fresh++;
-        const run = LAD ? ladRun(LAD.start, LAD.from) : null;
+        const run = LAD ? ladRun(LAD.start, LAD.from, LAD.goal) : null;
         toast(r.st === 'hit' ? `Ladder: flip ticket hit${run ? `, you're at ${ladMoney(run.bal)} on rung ${run.rung}` : ''}`
           : r.st === 'miss' ? `Ladder: flip ticket lost${run ? `, back to ${ladMoney(run.start)}` : ''}` : 'Ladder: ticket pushed');
         if (tabOn('ladder')) drawLadder();
