@@ -1627,7 +1627,10 @@ body.trayon #totop{bottom:calc(var(--trayh,120px) + 12px)}
 
 <div id="tab-health" hidden>
   <section>
-    <h2>Data health</h2>
+    <h2>Daily checks</h2>
+    <p class="traynote">Asked on every build: did each feature produce output? A red line is what a silent bug looks like. Checks only read; they never change a pick.</p>
+    <div id="healthchecks"></div>
+    <h2 style="margin-top:22px">Data health</h2>
     <p class="traynote" id="healthnote"></p>
     <div id="healthrows"></div>
     <div class="tscroll"><table id="healthtbl">
@@ -1926,6 +1929,15 @@ const dec = p => p > 0 ? 1 + p/100 : 1 + 100/Math.abs(p);
 function usDay(p){
   const t = p && p.ct ? Date.parse(p.ct) : NaN;
   return isFinite(t) ? new Date(t - 8 * 36e5).toISOString().slice(0, 10) : (p && p.gd) || '';
+}
+/* "Dec 4" for an ISO day, with the year when it is not this year.
+   Display only; every key and comparison keeps the ISO day. */
+function dayTxt(d){
+  const m = /^(\d{4})-(\d\d)-(\d\d)(?:$|T)/.exec(String(d ?? ''));
+  if (!m) return String(d ?? '');
+  const o = {month: 'short', day: 'numeric'};
+  if (+m[1] !== new Date().getFullYear()) o.year = 'numeric';
+  return new Date(+m[1], +m[2] - 1, +m[3], 12).toLocaleDateString('en-US', o);
 }
 const am  = d => d >= 2 ? `+${Math.round((d-1)*100)}` : `${Math.round(-100/(d-1))}`;
 // How long ago, as a bare phrase. `ago()` bakes the word "updated"
@@ -2706,7 +2718,7 @@ function boxTable(sp, name, mk, games, limit){
   const hi = new Set(BOX_MK[mk] || []);
   const head = labs.map((l, j) => used[j]
     ? `<th class="${hi.has(keys[j]) ? 'bxhi' : ''}">${esc(l)}</th>` : '').join('');
-  const body = rows.map(r => `<tr><td>${esc(String(r[0]).slice(5))}</td>
+  const body = rows.map(r => `<tr><td>${esc(dayTxt(r[0]))}</td>
       <td>${esc(r[2] || '?')}</td>${labs.map((_, j) => used[j]
         ? `<td class="${hi.has(keys[j]) ? 'bxhi' : ''}">${r[3 + j] == null ? '' : r[3 + j]}</td>`
         : '').join('')}</tr>`).join('');
@@ -2759,7 +2771,7 @@ function teamResults(p){
       // A row without a margin is a game with no score on file: a dash,
       // never "T null".
       const res = m == null ? '\u2014' : m > 0 ? 'W' : m < 0 ? 'L' : 'T';
-      return `<tr><td>${esc(String(d).slice(5))}</td>
+      return `<tr><td>${esc(dayTxt(d))}</td>
         <td>${ha === 'home' ? 'vs' : ha === 'away' ? '@' : ''} ${esc(opp || '?')}</td>
         <td class="v">${res} ${f != null && a != null ? `${f}\u2013${a}` : ''}</td>
         <td class="dim">${m == null ? '' : `${m > 0 ? '+' : ''}${m}`}</td>
@@ -2856,7 +2868,7 @@ function games(p){
   // by counting across -- the thing that sent you to ESPN to find out
   // who Grayson Allen scored against.
   const cells = rec.map(g => `<span class="g ${g.c ? 'hit' : 'miss'}"
-      title="${esc(g.d || '')}">
+      title="${esc(dayTxt(g.d || ''))}">
       <b>${g.v}</b><small>${g.ha === 'home' ? 'vs' : g.ha === 'away' ? '@' : ''}${esc(g.o || '?')}</small>
       ${g.m != null ? `<small class="mn">${g.m}'</small>` : ''}</span>`).join('');
   const vsn = ev.vs_opp_n || 0;
@@ -2891,7 +2903,7 @@ function games(p){
           ? ` vs ${esc(posLabel(ev.pos_vs_opp.position, p.sp))}` : ''}
         <small>who did the damage</small></div>
       <div class="oplog">${ev.opp_log.map(gm => `<div class="opg">
-        <span class="od">${esc((gm.date||'').slice(5))}${gm.vs ? ' ' + esc(gm.vs) : ''}</span>
+        <span class="od">${esc(dayTxt(gm.date || ''))}${gm.vs ? ' ' + esc(gm.vs) : ''}</span>
         ${gm.players
           ? gm.players.map(x => `<span class="op"><b>${x.v}</b>
               ${esc(String(x.p).split(' ').slice(-1)[0])}</span>`).join('')
@@ -2979,7 +2991,7 @@ function simH2H(p){
     <span class="dim">\u00b7 ${games.length} saved game${games.length === 1 ? '' : 's'} \u00b7 avg</span>
     <b>${mean.toFixed(1)}</b> <span class="dim">\u00b7 ${esc(p.sd)} ${p.ln}: ${w} of ${dec}</span>
     <div class="chips" style="margin-top:4px">${games.slice(0, 8).map((g, k) =>
-      `<span class="rd ${ok[k] == null ? '' : ok[k] ? 'hit' : 'miss'}">${esc(g.d.slice(5))} \u00b7 ${g.v}</span>`).join('')}</div>
+      `<span class="rd ${ok[k] == null ? '' : ok[k] ? 'hit' : 'miss'}">${esc(dayTxt(g.d))} \u00b7 ${g.v}</span>`).join('')}</div>
     <div class="mnote">A different question from the comparable games above: these are
       only the games against this opponent, whatever the circumstances.</div></div>`;
 }
@@ -3069,7 +3081,7 @@ function similar(p){
   const tbl = open ? `<div class="tscroll"><table class="gtab"><thead><tr><th>Date</th><th>Opp</th>
     <th>H/A</th><th>Result</th><th>Min</th><th>vs ${ln}</th>
     <th>Match</th><th>Qualified because</th></tr></thead><tbody>${
-    games.map(g => `<tr class="${g.close ? 'simclose' : ''}"><td>${esc((g.date||'').slice(5))}${g.close ? ' <span class="unv">\u2605</span>' : ''}</td>
+    games.map(g => `<tr class="${g.close ? 'simclose' : ''}"><td>${esc(dayTxt(g.date || ''))}${g.close ? ' <span class="unv">\u2605</span>' : ''}</td>
       <td>${esc(g.opp)}</td><td>${esc(g.hax || '—')}</td><td class="v">${g.v}</td>
       <td>${g.mins == null ? '—' : g.mins}</td>
       <td class="${g.result}">${g.result}</td>
@@ -3078,7 +3090,7 @@ function similar(p){
     : '';
   return `<div class="simbox">${head}${crit}
     <div><span class="simn">${s.n}</span> comparable game${s.n===1?'':'s'}
-      ${s.from ? `· ${esc(s.from.slice(5))} – ${esc(s.to.slice(5))}` : ''}
+      ${s.from ? `· ${esc(dayTxt(s.from))} – ${esc(dayTxt(s.to))}` : ''}
       ${s.thin ? '<span class="unv"> · small sample</span>' : ''}</div>
     ${fx}
     ${simBars(p, games)}
@@ -3100,7 +3112,7 @@ function similar(p){
     ${all.length >= 3 && all.some(g => g.close) ? `<div class="mnote">\u2605 closest 3 (opponent most like tonight's${
       tha ? `, ${esc(tha)} preferred` : ''}): ${all.filter(g => g.close)
       .sort((a, b) => a.fit - b.fit)
-      .map(g => `${esc((g.date || '').slice(5))} ${esc(g.opp)} <b>${g.v}</b> <span class="dim">(${simFitText(g)})</span>`).join(' \u00b7 ')}</div>` : ''}
+      .map(g => `${esc(dayTxt(g.date || ''))} ${esc(g.opp)} <b>${g.v}</b> <span class="dim">(${simFitText(g)})</span>`).join(' \u00b7 ')}</div>` : ''}
     <button class="tgl" data-trow="sim${p.i}" style="margin:0">${
       open ? 'hide games' : games.length === 1 ? 'show the game and why it qualified'
         : `show all ${games.length} games and why they qualified`}</button>
@@ -3325,7 +3337,7 @@ function reqBox(p){
   // Game by game, on the same rows the averages came from.
   const rows = (((p.op || {}).rows) || []).filter(x => x.opportunity && x.v != null).slice(0, r.n || 10);
   const cells = rows.map(x => ({v: x.v, o: reqOutcome(over, p.ln, x.v),
-    a: String(x.date || '').slice(5), b: `${f1(x.opportunity)} ${String(r.unit || '').toLowerCase()}`,
+    a: dayTxt(x.date || ''), b: `${f1(x.opportunity)} ${String(r.unit || '').toLowerCase()}`,
     t: `${x.v} on ${f1(x.opportunity)} ${r.unit} (${f2(x.v / x.opportunity)} per)`}));
   const dec = cells.filter(c => c.o === 'hit' || c.o === 'miss');
   const wins = dec.filter(c => c.o === 'hit').length;
@@ -3375,7 +3387,7 @@ function teamReqBox(p){
   if (RA.length < 4 || RH.length < 4) return '';
   const mk = String(p.mkk || p.mk || ''), f1 = v => v == null ? '\u2014' : (Math.round(v * 10) / 10).toString();
   const strip = (ab, rows, val, out) => `<div class="reqgrp">${esc(ab)} last ${rows.length}</div>` + reqStrip(rows.map(x => ({
-    v: val(x), o: out(x), a: `${x[2] === 'home' ? 'vs' : '@'} ${x[1]}`, b: String(x[0]).slice(5)})));
+    v: val(x), o: out(x), a: `${x[2] === 'home' ? 'vs' : '@'} ${x[1]}`, b: dayTxt(x[0])})));
   let head = '', body = '', wins = 0, dec = 0, side = null;
   const tally = o => { if (o === 'hit' || o === 'miss') { dec++; if (o === 'hit') wins++; } return o; };
   if (/total/.test(mk) && !/team_total/.test(mk)) {
@@ -3469,7 +3481,7 @@ function card(p){
       <span class="gbv">${r.v}</span>
       <span class="gbf" style="height:${h}px"></span></div>`;
   }).join('');
-  const xs = rec.map(r => `<span>${esc(r.o || (r.d || '').slice(5))}</span>`).join('');
+  const xs = rec.map(r => `<span>${esc(r.o || dayTxt(r.d || ''))}</span>`).join('');
   const cleared = rec.filter(r => won(r.v)).length;
   const lineY = line != null ? Math.round((line / top) * H) : null;
 
@@ -3625,17 +3637,21 @@ function bookPick(){
 /* The one button: bet this at your book. When your book has no link
    for this selection, says so and offers the best-priced book that
    does, rather than nothing. */
-function slipBtn(p){
+function slipBtn(p, typed){
   const mine = slipFor(p);
   if (mine) return `<a class="slipbtn" href="${esc(mine.u)}" target="_blank" rel="noopener">Bet at ${esc(BOOK_NAME[MYBOOK] || MYBOOK)} ${mine.p > 0 ? '+' : ''}${mine.p} \u2197</a>`;
   const alt = (p.bl || []).filter(b => slipUrl(b.u) && (b.l == null || b.l === p.ln))
     .sort((a, b) => dec(b.p) - dec(a.p))[0];
   const have = (p.bl || []).find(b => b.b === MYBOOK && (b.l == null || b.l === p.ln));
-  const why = have ? `${esc(BOOK_NAME[MYBOOK] || MYBOOK)} has this at ${have.p > 0 ? '+' : ''}${have.p}, no slip link sent`
-                   : `not offered at ${esc(BOOK_NAME[MYBOOK] || MYBOOK)} at this line`;
+  // A Fanatics price you typed means you found it there, so the
+  // feed's "not offered" would contradict you; it is left out.
+  const why = typed != null && MYBOOK === 'fanatics' ? ''
+    : have ? `${esc(BOOK_NAME[MYBOOK] || MYBOOK)} has this at ${have.p > 0 ? '+' : ''}${have.p}, no slip link sent`
+    : `not offered at ${esc(BOOK_NAME[MYBOOK] || MYBOOK)} at this line`;
+  const note = why ? `<span class="dim slipwhy">${why}</span>` : '';
   return alt
-    ? `<a class="slipbtn alt" href="${esc(alt.u)}" target="_blank" rel="noopener">Bet at ${esc(BOOK_NAME[alt.b] || alt.b)} ${alt.p > 0 ? '+' : ''}${alt.p} \u2197</a><span class="dim slipwhy">${why}</span>`
-    : `<span class="dim slipwhy">${why}</span>`;
+    ? `<a class="slipbtn alt" href="${esc(alt.u)}" target="_blank" rel="noopener">Bet at ${esc(BOOK_NAME[alt.b] || alt.b)} ${alt.p > 0 ? '+' : ''}${alt.p} \u2197</a>${note}`
+    : note;
 }
 function impProb(a){
   if (a == null || !isFinite(a) || a === 0) return null;
@@ -4206,7 +4222,7 @@ function shotChart(p){
   const viewChips = lg === 'NBA' ? [['shots', 'Shots'], ['zones', 'Hot zones']].map(([k, l]) =>
     `<button class="chip${view === k ? ' on' : ''}" data-shotv="${p.i}:${k}">${l}</button>`).join('') : '';
   const gameChips = span.length > 1 ? [`<button class="chip${gi == null ? ' on' : ''}" data-shotg="${p.i}:-1">All ${span.length}</button>`]
-    .concat(span.map((g, k) => `<button class="chip${gi === k ? ' on' : ''}" data-shotg="${p.i}:${k}">${esc(String(g[0]).slice(5).replace('-', '/'))} ${esc(g[1] || '')}</button>`)).join('') : '';
+    .concat(span.map((g, k) => `<button class="chip${gi === k ? ' on' : ''}" data-shotg="${p.i}:${k}">${esc(dayTxt(g[0]))} ${esc(g[1] || '')}</button>`)).join('') : '';
   const [mk, ak] = zlabel(lg, kind);
   const pct = v => v && v[1] ? Math.round(100 * v[0] / v[1]) + '%' : '\u2014';
   const zs = zoneList(lg, kind);
@@ -4230,7 +4246,7 @@ function shotChart(p){
     ${gi == null && span.length > 1 ? `<details class="shbgd"><summary>Game by game</summary>${shotByGame(lg, kind, span)}</details>` : ''}
     ${defBox(lg, kind, opp, t)}
     <div class="simcrit" style="margin:7px 0 0"><span class="unv">From ESPN
-      play-by-play, ${games.map(g => `${String(g[0]).slice(5)} v ${esc(g[1] || '?')}`).join(', ')}.
+      play-by-play, ${games.map(g => `${dayTxt(g[0])} v ${esc(g[1] || '?')}`).join(', ')}.
       ${lg === 'NBA' ? 'Rim is within 4 ft, paint within 14 ft, a corner 3 is any three less than 8 ft up the floor.'
         : lg === 'NHL' ? 'Every shot is folded to one net. Slot is between the faceoff dots out to the tops of the circles; crease is within 10 ft of the net.'
         : 'Zones are the play-by-play\u2019s own words: short/deep and left/middle/right for throws, the gap named for runs.'}</span></div></div>`;
@@ -4313,10 +4329,10 @@ function shotByGame(lg, kind, games){
     const t = zoneTally(lg, kind, [g]);
     if (lg === 'NBA') {
       const sh = g[2] || [], th = sh.filter(r => r[3] === 3), rim = sh.filter(r => shotZone(r[0], r[1], r[3]) === 'rim');
-      return `<tr><td>${esc(String(g[0]).slice(5))}</td><td class="dim">${esc(g[1] || '?')}</td><td class="v">${t.made}/${t.att}</td>
+      return `<tr><td>${esc(dayTxt(g[0]))}</td><td class="dim">${esc(g[1] || '?')}</td><td class="v">${t.made}/${t.att}</td>
         <td class="v">${th.filter(r => r[2]).length}/${th.length}</td><td class="v">${rim.filter(r => r[2]).length}/${rim.length}</td></tr>`;
     }
-    return `<tr><td>${esc(String(g[0]).slice(5))}</td><td class="dim">${esc(g[1] || '?')}</td><td class="v">${t.made}/${t.att}</td>${
+    return `<tr><td>${esc(dayTxt(g[0]))}</td><td class="dim">${esc(g[1] || '?')}</td><td class="v">${t.made}/${t.att}</td>${
       lg === 'NFL' ? `<td class="v">${t.pts}</td>` : `<td class="v">${t.pts}</td>`}</tr>`;
   }).join('');
   const [mk, ak] = zlabel(lg, kind);
@@ -4379,7 +4395,7 @@ function injuryBox(p){
         boxKey('', r.name) === boxKey('', p.pl || '') ? ' me' : ''}">
         <b class="${/out|doubt/i.test(r.status) ? 'miss' : /quest|day/i.test(r.status) ? 'unv' : ''}">${esc(r.status || '')}</b>
         ${esc(r.name)} <span class="dim">${esc(r.pos || '')}${r.injury ? ' \u00b7 ' + esc(r.injury) : ''}${
-          r.ret ? ' \u00b7 back ' + esc(String(r.ret).slice(5)) : ''}</span></div>`).join('')}</div>`
+          r.ret ? ' \u00b7 back ' + esc(dayTxt(r.ret)) : ''}</span></div>`).join('')}</div>`
       + (mine ? '' : '');
   }).join('');
   return `<div class="simbox"><h4>injuries in this game</h4>${out}
@@ -4826,7 +4842,7 @@ function drawPropShare(p){
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
   const sp = String(p.sp || '').toUpperCase();
-  shFrame(x, W, H, `${sp} \u00b7 ${String(D.slate_day_us || D.slate_day || '').slice(5).replace('-', '/')}`);
+  shFrame(x, W, H, `${sp} \u00b7 ${dayTxt(D.slate_day_us || D.slate_day || '')}`);
   shGrade(x, W - 172, 300, 92, p.gr || '', 'PICK GRADE');
   x.fillStyle = SHARE_C.ink;
   const name = p.kd === 'team' ? htmlText(headline(p)) : p.pl;
@@ -4868,7 +4884,7 @@ function drawPropShare(p){
 function drawParlayShare(legs, info){
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
-  shFrame(x, W, H, `${legs.length}-LEG PARLAY \u00b7 ${String(D.slate_day_us || D.slate_day || '').slice(5).replace('-', '/')}`);
+  shFrame(x, W, H, `${legs.length}-LEG PARLAY \u00b7 ${dayTxt(D.slate_day_us || D.slate_day || '')}`);
   x.fillStyle = SHARE_C.ink; x.font = `900 120px Archivo, system-ui, sans-serif`;
   x.fillText(am(info.d), 72, 300);
   x.fillStyle = SHARE_C.ink2; x.font = `600 28px "IBM Plex Mono", monospace`;
@@ -5263,7 +5279,7 @@ function draw(){
          are held out of the ranking rather than scored against it.`
       : TOPSIDE[BVIEW]
       ? `the ${TOP_N} ${TOPSIDE[BVIEW]}s the market rates most likely, one per player and stat, and only
-         where the price is within 3% of fair (fair chance \u00d7 decimal price \u2212 1 \u2265 \u22123%).
+         where the price is within 3% of fair (fair chance \u00d7 decimal price - 1 \u2265 -3%).
          Each row shows the market-anchored chance it is ranked by, the no-vig fair chance, and the break-even the price needs. The full backtest found this
          gate was the one filter that lifted ROI on every slice; it is still not proof of profit.`
       : BVIEW === 'team'
@@ -5700,10 +5716,10 @@ function whyChart(p){
     const h = Math.max(3, Math.round((g.v / top) * HH));
     const tag = [g.ha === 'h' ? 'home' : g.ha === 'a' ? 'away' : '', g.st === true ? 'started' : g.st === false ? 'bench' : '',
       g.mg != null ? (g.mg > 0 ? 'W' : 'L') + ' ' + Math.abs(g.mg) : '', g.m ? Math.round(g.m) + ' min' : ''].filter(Boolean).join(' \u00b7 ');
-    return `<div class="gbar ${won(p, g.v) ? 'hit' : ''}" title="${esc(g.d)} vs ${esc(g.o)} \u00b7 ${esc(tag)}">
+    return `<div class="gbar ${won(p, g.v) ? 'hit' : ''}" title="${esc(dayTxt(g.d))} vs ${esc(g.o)} \u00b7 ${esc(tag)}">
       <span class="gbv">${g.v}</span><span class="gbf" style="height:${h}px"></span></div>`;
   }).join('');
-  const xs = rec.map(g => `<span>${g.ha === 'a' ? '@' : ''}${esc(g.o || g.d.slice(5))}</span>`).join('');
+  const xs = rec.map(g => `<span>${g.ha === 'a' ? '@' : ''}${esc(g.o || dayTxt(g.d))}</span>`).join('');
   const lineY = Math.round((line / top) * HH);
   const all = f.n === 'all' ? H : H.slice(0, f.n === 'all' ? H.length : Math.max(f.n, G.length));
   const cmp = chfActive(f) ? `<div class="cfcmp">These ${G.length} games: avg <b>${r1(mean(vals))}</b>,
@@ -5865,7 +5881,7 @@ function matchupScore(p){
   const up = tiles.filter(x => x.includes('mtile up')).length, dn = tiles.filter(x => x.includes('mtile dn')).length;
   const hrow = V.length ? `<div class="mhead" style="margin-top:9px">every saved game vs ${esc(opp)}</div>
     <div class="vsrow">${V.map(g => `<div class="vsg ${won(p, g.v) ? 'hit' : won(p, g.v) === false ? 'miss' : ''}">
-      <b>${g.v}</b><span>${esc(g.d.slice(5))}${g.ha ? ' ' + (g.ha === 'h' ? 'vs' : '@') : ''}</span>${g.m ? `<span>${Math.round(g.m)}m</span>` : ''}</div>`).join('')}</div>` : '';
+      <b>${g.v}</b><span>${esc(dayTxt(g.d))}${g.ha ? ' ' + (g.ha === 'h' ? 'vs' : '@') : ''}</span>${g.m ? `<span>${Math.round(g.m)}m</span>` : ''}</div>`).join('')}</div>` : '';
   return `<div class="mbox mscore">
     <div class="mhead">matchup scorecard \u00b7 ${esc(p.sd)} ${p.ln} \u00b7 <span class="hit">${up} for</span> \u00b7 <span class="miss">${dn} against</span></div>
     <div class="mtiles">${tiles.join('')}</div>${hrow}
@@ -6050,23 +6066,61 @@ function pcMvn(h, R){
   let L = null, s = 1;
   for (let t = 0; t < 40 && !L; t++, s *= 0.9) L = pcChol(R.map((row, i) => row.map((v, j) => i === j ? 1 : v * s)));
   if (!L) return h.reduce((a, x) => a * normCdf(x), 1);
-  const N = 1500, y = new Array(d).fill(0);
+  // Same inputs, same answer: the lattice is fixed, so a repeat call
+  // (a beam extended in another order, the next recipe, a filter tap)
+  // reads the stored value instead of redoing 1,500 samples.
+  const key = h.join(',') + '|' + R.map(r => r.join(',')).join(';');
+  const hit = PC_MEMO.get(key);
+  if (hit !== undefined) return hit;
+  const N = 1500, y = new Array(d).fill(0), e0 = normCdf(h[0] / L[0][0]);
+  // Skip work that cannot change a bit of the answer. Most same-game
+  // pairs are teammates or opponents, held at zero correlation, so most
+  // of L below the diagonal is exactly 0: a zero term subtracts nothing
+  // from z, a draw no later leg reads need not be made, and a leg tied
+  // to none before it has the same factor on every sample. The order of
+  // every multiply and subtract that remains is unchanged, so the result
+  // is the same number to the last bit, only sooner.
+  const nz = [], need = new Array(d).fill(false), cst = new Array(d);
+  for (let i = 1; i < d; i++) {
+    nz[i] = [];
+    for (let j = 0; j < i; j++) if (L[i][j] !== 0) { nz[i].push(j); need[j] = true; }
+    if (!nz[i].length) cst[i] = normCdf(h[i] / L[i][i]);
+  }
   let tot = 0;
   for (let m = 1; m <= N; m++) {
-    let e = normCdf(h[0] / L[0][0]), f = e;
+    let e = e0, f = e;
     for (let i = 1; i < d && f > 0; i++) {
-      const u = (m * PC_ALPHA[(i - 1) % PC_ALPHA.length]) % 1, w = Math.abs(2 * u - 1);
-      y[i - 1] = pcInv(Math.max(1e-12, w * e));
-      let z = h[i];
-      for (let j = 0; j < i; j++) z -= L[i][j] * y[j];
-      e = normCdf(z / L[i][i]); f *= e;
+      if (need[i - 1]) {
+        const u = (m * PC_ALPHA[(i - 1) % PC_ALPHA.length]) % 1, w = Math.abs(2 * u - 1);
+        y[i - 1] = pcInv(Math.max(1e-12, w * e));
+      }
+      if (cst[i] !== undefined) e = cst[i];
+      else {
+        let z = h[i];
+        for (const j of nz[i]) z -= L[i][j] * y[j];
+        e = normCdf(z / L[i][i]);
+      }
+      f *= e;
     }
     tot += f;
   }
+  if (PC_MEMO.size > 200000) PC_MEMO.clear();
+  PC_MEMO.set(key, tot / N);
   return tot / N;
 }
-/* A leg in canonical direction, or null when it cannot be placed. */
+const PC_MEMO = new Map();
+/* A leg in canonical direction, or null when it cannot be placed.
+   Read once per prop object: the parlay search asks for the same leg
+   tens of thousands of times, and every input here is fixed for the
+   life of the board (a refreshed board brings new prop objects). */
+const PCLEG = new WeakMap();
 function pcLeg(p){
+  if (PCLEG.has(p)) return PCLEG.get(p);
+  const v = pcLegRaw(p);
+  PCLEG.set(p, v);
+  return v;
+}
+function pcLegRaw(p){
   const sp = String(p.sp || '').toUpperCase(), mk = p.mk || '', sd = String(p.sd || '');
   const team = p.kd === 'team' || PC_TEAM[mk] != null || /^team_total/.test(mk);
   if (team) {
@@ -6113,7 +6167,19 @@ function pcPrior(sp, key){
 }
 /* Correlation between two same-game legs AS PICKED, with where it came
    from. `pc` is the pair's own shared-history read, when there is one. */
+const LRHO = new WeakMap();
 function legRho(a, b, pc){
+  // Same pair, same pair history: same answer. Keyed on the two prop
+  // objects in call order, and on the history object pairCorr returned.
+  let m = LRHO.get(a);
+  if (!m) LRHO.set(a, m = new Map());
+  const hit = m.get(b);
+  if (hit && hit.pc === pc) return hit.v;
+  const v = legRhoRaw(a, b, pc);
+  m.set(b, {pc, v});
+  return v;
+}
+function legRhoRaw(a, b, pc){
   const A = pcLeg(a), B = pcLeg(b), t = A && B && A.sp === B.sp ? pcType(A, B) : null;
   let r0 = null, g = 0, key = t ? t.key : '';
   if (t) {
@@ -6164,6 +6230,76 @@ function jointProb(legs){
     est = jg == null ? NaN : est * jg;
   }
   return {ind: pr, est: Math.min(Math.min(...q), est), unmeasured, rs, warn, pairs};
+}
+/* A CEILING on jointProb(legs).est, for the parlay search only. Three
+   legs from one game can never all hit more often than any two of them
+   do, so a game with three or more legs is capped by its smallest exact
+   two-leg chance (under the same shrunken correlation pcMvn uses), plus
+   a margin wider than the lattice's own error. One- and two-leg games
+   are exact. Nothing shown on a card comes from here: it only tells the
+   search which tickets could still rank next and need the full
+   estimate. */
+const PC_BOUND_PAD = 0.02;
+function jointBound(legs){
+  const q = legs.map(calProb);
+  if (q.some(x => x == null)) return Infinity;
+  let est = 1;
+  const games = new Map();
+  legs.forEach((p, k) => { const g = p.mu || '#' + k; if (!games.has(g)) games.set(g, []); games.get(g).push(k); });
+  for (const ix of games.values()) {
+    if (ix.length === 1) { est *= q[ix[0]]; continue; }
+    const R = ix.map(() => ix.map(() => 0));
+    ix.forEach((_, a) => { R[a][a] = 1; });
+    for (let a = 0; a < ix.length; a++) for (let b = a + 1; b < ix.length; b++) {
+      const i = ix[a], j = ix[b];
+      R[a][b] = R[b][a] = legRho(legs[i], legs[j], pairCorr(legs[i], legs[j])).r;
+    }
+    const qq = ix.map(k => q[k]);
+    if (ix.length === 2 || qq.some(x => x <= 0)) { est *= pcJoint(qq, R); continue; }
+    const h = qq.map(x => pcInv(Math.min(1 - 1e-6, x)));
+    let L = null, s = 1, used = 1;
+    for (let t = 0; t < 40 && !L; t++, s *= 0.9) { used = s; L = pcChol(R.map((row, i) => row.map((v, j) => i === j ? 1 : v * s))); }
+    if (!L) { est *= h.reduce((a, x) => a * normCdf(x), 1); continue; }
+    // A leg with zero correlation to every other leg in the game is its
+    // own factor (pcMvn gives it the same factor on every sample), so
+    // only the legs tied to something need the ceiling.
+    const tied = h.map((_, a) => R[a].some((v, b) => b !== a && v !== 0));
+    let ub = 1, solo = 1;
+    h.forEach((x, a) => { if (!tied[a]) solo *= normCdf(x); });
+    for (let a = 0; a < h.length; a++) for (let b = a + 1; b < h.length; b++)
+      if (tied[a] && tied[b]) ub = Math.min(ub, pcBvn(h[a], h[b], R[a][b] * used));
+    est *= solo * Math.min(1, ub + PC_BOUND_PAD) * (1 + 1e-9);
+  }
+  return Math.min(Math.min(...q), est);
+}
+/* Tickets in EXACTLY the order a full sort by rk gives (ties keep their
+   original order), without scoring every one in full. Each candidate
+   gets a cheap ceiling first; the next ticket is handed out only once
+   no unscored candidate's ceiling could beat it. The search used to run
+   the 1,500-sample estimate on every candidate -- about 20 seconds of
+   frozen page on a desktop, longer on a phone -- to keep a few. */
+function lazyRank(cands, score, bound){
+  const n = cands.length, ub = cands.map(bound);
+  const ord = [...Array(n).keys()].sort((a, b) => (ub[b] - ub[a]) || (a - b));
+  const H = [], out = [];
+  const gt = (x, y) => x.r.rk > y.r.rk || (x.r.rk === y.r.rk && x.idx < y.idx);
+  const push = v => { H.push(v); let i = H.length - 1;
+    while (i) { const p = (i - 1) >> 1; if (!gt(H[i], H[p])) break; [H[i], H[p]] = [H[p], H[i]]; i = p; } };
+  const pop = () => { const top = H[0], last = H.pop();
+    if (H.length) { H[0] = last; let i = 0;
+      for (;;) { const l = 2 * i + 1, r = l + 1; let m = i;
+        if (l < H.length && gt(H[l], H[m])) m = l; if (r < H.length && gt(H[r], H[m])) m = r;
+        if (m === i) break; [H[i], H[m]] = [H[m], H[i]]; i = m; } }
+    return top; };
+  let ptr = 0;
+  return {n, get(i){
+    while (out.length <= i) {
+      while (ptr < n && (!H.length || !(ub[ord[ptr]] < H[0].r.rk))) { const idx = ord[ptr++]; push({r: score(cands[idx]), idx}); }
+      if (!H.length) return undefined;
+      out.push(pop().r);
+    }
+    return out[i];
+  }};
 }
 // Same-game legs allowed by default, up to three per game.
 // Legs graded B or better by default (owner request 2026-11-26). The
@@ -6305,13 +6441,21 @@ function generateParlays(F, want = 8, ex = null){
   }
   const pool = base
     .sort((a, b) => legScore(b, F.sort) * pfac(b) - legScore(a, F.sort) * pfac(a)).slice(0, Math.max(48, 8 * K));
+  const keyOf = (legs, est, d) => F.sort === 'edge' ? legs.reduce((a, p) => a + (p.ed ?? 0), 0) : F.sort === 'pay' ? est * d : est;
+  const fOf = legs => legs.reduce((a, p) => a * (lock.includes(p) ? 1 : pfac(p)), 1);
+  const rkOf = (key, f) => key >= 0 ? key * f : key / f;
+  const decOf = legs => legs.reduce((a, p) => a * dec(p.pr), 1);
   const score = legs => {
-    const j = jointProb(legs), d = legs.reduce((a, p) => a * dec(p.pr), 1);
-    const key = F.sort === 'edge' ? legs.reduce((a, p) => a + (p.ed ?? 0), 0) : F.sort === 'pay' ? j.est * d : j.est;
+    const j = jointProb(legs), d = decOf(legs);
+    const key = keyOf(legs, j.est, d);
     // rk orders the search; key is what the card reports.
-    const f = legs.reduce((a, p) => a * (lock.includes(p) ? 1 : pfac(p)), 1);
-    return {legs, j, d, ev: j.est * d - 1, key, rk: key >= 0 ? key * f : key / f};
+    return {legs, j, d, ev: j.est * d - 1, key, rk: rkOf(key, fOf(legs))};
   };
+  // rk's ceiling: exact for 'edge' (it never reads the estimate), and
+  // the joint chance's ceiling otherwise. Chance and payout are never
+  // negative, so a higher chance can only mean a higher rk.
+  const bound = legs => F.sort === 'edge' ? rkOf(keyOf(legs, 0, 1), fOf(legs))
+    : rkOf(keyOf(legs, jointBound(legs), F.sort === 'pay' ? decOf(legs) : 1), fOf(legs));
   const ok = (legs, p) => {
     if (F.onePl && legs.some(x => x.pl === p.pl)) return false;
     if (legs.some(x => x.pl === p.pl && x.mk === p.mk)) return false;
@@ -6332,16 +6476,24 @@ function generateParlays(F, want = 8, ex = null){
     return {out: [r], pool: pool.length};
   }
   let beams = lock.length ? [lock.slice()] : pool.map(p => [p]);
+  // The final step's ranking IS the result list: the top 250 at length
+  // K, best first, read lazily so a recipe that wants one ticket scores
+  // only what it takes to be sure of that one.
+  let fin = {n: 0, get: () => undefined};
   for (let k = lock.length ? lock.length + 1 : 2; k <= K; k++) {
     const nxt = [];
     for (const b of beams) {
       const last = pool.indexOf(b[b.length - 1]);
       for (let j = last + 1; j < pool.length; j++) if (ok(b, pool[j])) nxt.push(b.concat(pool[j]));
     }
-    beams = nxt.map(score).sort((a, b) => b.rk - a.rk).slice(0, 250).map(x => x.legs);
+    const rank = lazyRank(nxt, score, bound);
+    if (k === K) { fin = rank; break; }
+    beams = [];
+    for (let i = 0; i < 250; i++) { const r = rank.get(i); if (!r) break; beams.push(r.legs); }
     if (!beams.length) break;
   }
-  const res = beams.filter(b => b.length === K).map(score).sort((a, b) => b.rk - a.rk);
+  const resN = Math.min(250, fin.n);
+  const res = {length: resN, *[Symbol.iterator](){ for (let i = 0; i < resN; i++) { const r = fin.get(i); if (!r) return; yield r; } }};
   const free = K - lock.length;
   let out = [];
   // Variety among the legs the builder chose, not the locked ones:
@@ -7343,7 +7495,7 @@ function pkCurve(done, ST){
       ${pts.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.2" class="pkpt"/>`).join('')}</svg>
     <div class="pkcx">Best day ${esc(pkDayLabel(best))} ${pkU(by.get(best))} \u00b7 worst ${esc(pkDayLabel(worst))} ${pkU(by.get(worst))}</div></div>`;
 }
-const pkU = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(2) + 'u';
+const pkU = v => (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(2) + 'u';
 function drawSavedParlays(){
   const sec = $('pksec'); if (!sec) return;
   const all = [...PSAVED.values()].sort((a, b) => String(b.day || '').localeCompare(String(a.day || ''))
@@ -7931,7 +8083,7 @@ const LAD_KEY = 'green15.ladder.v1';
 let LAD = (() => { try { const v = JSON.parse(localStorage.getItem(LAD_KEY) || 'null');
   return v && v.start > 0 && v.from ? v : null; } catch (_) { return null; } })();
 function ladSave(){ try { LAD ? localStorage.setItem(LAD_KEY, JSON.stringify(LAD)) : localStorage.removeItem(LAD_KEY); } catch (_) {} }
-const ladMoney = v => v == null || !isFinite(v) ? '\u2014' : v < 0 ? '\u2212' + ladMoney(-v)
+const ladMoney = v => v == null || !isFinite(v) ? '\u2014' : v < 0 ? '-' + ladMoney(-v)
   : '$' + (v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
 const ladPr = pr => pr == null ? '' : (pr > 0 ? '+' : '') + pr;
 function ladSame(c, p){
@@ -8080,9 +8232,9 @@ function ladPickCard(c, i, inTicket, res, day, locked){
   const st = res === 'hit' ? '<b class="lres hit">hit</b>' : res === 'miss' ? '<b class="lres miss">miss</b>'
     : res === 'push' ? '<b class="lres">push</b>' : '';
   const when = p && startTxt(p) ? ` \u00b7 ${clockHtml(p)}` : c.ct ? ` \u00b7 ${esc(ladClock(c.ct))}` : '';
-  const slip = p ? slipBtn(p) : '<span class="dim slipwhy">off the board now</span>';
   // Your price: break-even and the payout are worked out at it.
   const f = day ? ladFzOf(day, c, i) : null;
+  const slip = p ? slipBtn(p, f && f.src === 'yours' ? f.p : null) : '<span class="dim slipwhy">off the board now</span>';
   const pr = f ? f.p : c.pr;
   const be = ladBE(pr), fair = ladFair(c);
   const short = c.prob != null && be != null && c.prob < be;
@@ -8121,7 +8273,7 @@ function ladFunnel(t, open){
   const f = t.funnel;
   if (!f || !f.props) return '';
   const n = v => (v ?? 0).toLocaleString('en-US');
-  const rows = [[f.props, `props on the board for ${esc(ladDayUS(t) || t.day || 'the slate')}`], [f.grade, 'graded B or better'],
+  const rows = [[f.props, `props on the board for ${esc(t.day ? ladDay(t.day) : 'the slate')}`], [f.grade, 'graded B or better'],
     [f.chance, 'model chance 55% or more'], [f.price, 'priced -400 to +400'], [f.games, 'players with 8+ games logged'],
     [f.eligible, `eligible, across ${n(f.matchups)} game${f.matchups === 1 ? '' : 's'} (no NBA game totals)`]];
   return `<details class="rrall lfun"${open ? ' open' : ''}><summary>How today's picks were chosen</summary>
@@ -8133,7 +8285,7 @@ function ladHistory(run){
   const rows = run.steps.slice().reverse().map(x => {
     const r = x.st === 'hit' ? `<b class="lres hit">${x.bank ? 'cashed out' : 'flip'}</b>` : x.st === 'miss' ? '<b class="lres miss">bust</b>'
       : x.st === 'open' ? '<b class="lres live">open</b>' : x.st === 'push' ? '<b class="lres">push</b>' : '<span class="dim">pass</span>';
-    return `<tr><td>${esc(x.day)}</td><td>${ladMoney(x.stake)}</td><td>${x.dec ? '\u00d7' + x.dec.toFixed(2) : ''}</td><td>${r}</td><td>${x.st === 'open' ? '' : ladMoney(x.bank || x.bal)}</td></tr>`;
+    return `<tr><td>${esc(ladDay(x.day))}</td><td>${ladMoney(x.stake)}</td><td>${x.dec ? '\u00d7' + x.dec.toFixed(2) : ''}</td><td>${r}</td><td>${x.st === 'open' ? '' : ladMoney(x.bank || x.bal)}</td></tr>`;
   }).join('');
   return rows ? `<details class="rrall"><summary>Your days (${run.steps.length})</summary>
     <table class="rrspread"><thead><tr><th>Day</th><th>Stake</th><th>Paid</th><th>Result</th><th>After</th></tr></thead><tbody>${rows}</tbody></table></details>` : '';
@@ -8206,9 +8358,31 @@ function rrView(t, live, k){
 /* The ladder files days by the UTC date (its history is keyed that
    way); the label shows the US day the first game is played on. */
 function ladDayUS(t){
-  const ds = (t.picks || []).map(c => c.ct ? usDay(c) : '').filter(Boolean).sort();
+  if (t.us_day) return t.us_day;
+  // The day most of the picks are played on (a UTC date can hold the
+  // evening before and the afternoon after); a tie goes to the earlier.
+  const n = {};
+  for (const c of t.picks || []) if (c.ct) { const u = usDay(c); n[u] = (n[u] || 0) + 1; }
+  const ds = Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1));
   return ds[0] || t.day || '';
 }
+/* A ladder day key (the board's UTC date) as the US game day, "Dec 3".
+   Display only: the key stays what everything is filed and graded
+   under. Two keys never show as the same day; the later one keeps its
+   own date instead. */
+let LAD_US = {};
+function ladUSMap(L){
+  const t = (L && L.today) || {}, by = {};
+  for (const d of [t].concat((L && L.live) || [], ((L && L.replay) || {}).days || []))
+    if (d && d.day && !by[d.day] && (d.picks || []).length) by[d.day] = ladDayUS(d);
+  const m = {}, used = new Set();
+  for (const k of Object.keys(by).sort()) {
+    const u = !used.has(by[k]) ? by[k] : !used.has(k) ? k : by[k];
+    m[k] = u; used.add(u);
+  }
+  LAD_US = m;
+}
+const ladDay = day => dayTxt(LAD_US[day] || day);
 const RRFZ_KEY = 'g15_rrfz';
 function rrFzAll(){ try { return JSON.parse(localStorage.getItem(RRFZ_KEY) || '{}') || {}; } catch (e) { return {}; } }
 function rrFzSet(key, v){
@@ -8327,7 +8501,7 @@ function rrRecord(L){
 }
 function rrRec1(R, V, days, label){
   const dots = days.map(x =>
-    `<i class="ldot ${x.profit > 0 ? 'hit' : 'miss'}" title="${esc(x.day)}: ${x.profit >= 0 ? '+' : '-'}${ladMoney(Math.abs(x.profit))}"></i>`).join('');
+    `<i class="ldot ${x.profit > 0 ? 'hit' : 'miss'}" title="${esc(ladDay(x.day))}: ${x.profit >= 0 ? '+' : '-'}${ladMoney(Math.abs(x.profit))}"></i>`).join('');
   const roi = v => v == null ? '\u2014' : (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
   return `<div><div class="eyebrow">${label} \u00b7 live</div>
       <b>${V.days ? roi(V.roi) : '\u2014'}</b> <span class="dim">${V.days ? `${ladMoney(V.back)} back on ${ladMoney(V.staked)} over ${V.days} day${V.days === 1 ? '' : 's'}, ${V.up_days} up` : 'no settled round robin yet'}</span>
@@ -8353,6 +8527,7 @@ function ladLegRate(live){
 }
 function drawLadder(){
   const L = (D && D.ladder) || {};
+  ladUSMap(L);
   const cnt = $('cLadder'); if (cnt) cnt.textContent = ((L.today || {}).picks || []).length || '';
   if (!L.rev) {
     $('ladme').innerHTML = '<div class="empty">The ladder is not in this build yet. It appears after the next update.</div>';
@@ -8373,7 +8548,7 @@ function drawLadder(){
     const next = tk && tres.st === 'open' && t.day >= LAD.from && !wait ? run.bal * tkDec : null;
     const toGoal = run.goal ? run.goal - run.rung : null;
     $('ladme').innerHTML = `<div class="ladcard">
-      <div class="ladtop"><div><div class="eyebrow">Your ladder \u00b7 since ${esc(LAD.from)}</div>
+      <div class="ladtop"><div><div class="eyebrow">Your ladder \u00b7 since ${esc(ladDay(LAD.from))}</div>
         <div class="ladbal">${ladMoney(run.bal)}</div>
         <div class="dim">started with ${ladMoney(run.start)} \u00b7 ${run.rung} flip${run.rung === 1 ? '' : 's'} in a row
           \u00b7 best ${run.best} \u00b7 ${run.busts} restart${run.busts === 1 ? '' : 's'}${run.cashouts ? ` \u00b7 banked ${ladMoney(run.banked)} in ${run.cashouts} cash-out${run.cashouts === 1 ? '' : 's'}` : ''}</div>
@@ -8382,14 +8557,14 @@ function drawLadder(){
       ${ladRungs(run)}
       ${next ? `<p class="ladnext">Today's ticket pays ${ladMoney(next)} on ${ladMoney(run.bal)} (\u00d7${tkDec.toFixed(2)}${nfz ? ' at your Fanatics prices' : ''}).${
           run.goal && run.rung + 1 >= run.goal ? ' A hit reaches your goal and banks it.' : ''}</p>`
-        : wait ? `<p class="ladnext dim">Waiting on the ${esc(wait.day)} ticket to settle.</p>` : ''}
+        : wait ? `<p class="ladnext dim">Waiting on the ${esc(ladDay(wait.day))} ticket to settle.</p>` : ''}
       ${ladGoals(L, run)}
       ${ladHistory(run)}
     </div>`;
   } else {
     $('ladme').innerHTML = `<div class="ladcard"><div class="eyebrow">Start a ladder</div>
       <div class="ladstart"><label>Start with $<input id="ladamt" type="number" min="1" step="1" value="10" inputmode="decimal"></label>
-      <button class="h2go" data-ladgo="1"${t.day ? '' : ' disabled'}>Start from ${esc(t.day || 'the next slate')}</button></div>
+      <button class="h2go" data-ladgo="1"${t.day ? '' : ' disabled'}>Start from ${esc(t.day ? ladDay(t.day) : 'the next slate')}</button></div>
       <p class="dim">Your ladder follows every flip ticket from the day you start, at your Fanatics prices where you type them. Nothing is placed for you.</p></div>`;
   }
   // Today.
@@ -8410,7 +8585,7 @@ function drawLadder(){
   const legRes = i => ladLeg({...t, settled: tset}, i);
   $('ladtoday').innerHTML = !(t.picks || []).length
     ? `<h3 class="ph">Today</h3><div class="empty">No pick on the board meets the ladder rule right now. That is a pass, not a gap to fill.</div>${ladFunnel(t, true)}`
-    : `<h3 class="ph">Today \u00b7 ${esc(ladDayUS(t))}</h3>
+    : `<h3 class="ph">Today \u00b7 ${esc(ladDay(t.day))}</h3>
     <div class="ladtk">${tk ? `<div><div class="eyebrow">Flip ticket</div>
         <div class="ladtkn">${tk.legs.length === 1 ? 'Single' : tk.legs.length + '-leg parlay'} \u00b7 pays \u00d7${tk.dec.toFixed(2)}${
           nfz ? ` \u00b7 \u00d7${tkDec.toFixed(2)} at your Fanatics prices` : ''}</div>
@@ -8434,14 +8609,14 @@ function drawLadder(){
   const live = (L.live || []).filter(d => d.locked_at);
   const lt = live.map(d => ladTicket(d).st), lh = lt.filter(x => x === 'hit').length, lm = lt.filter(x => x === 'miss').length;
   const dots = days => days.map(d => { const st = d.settled ? (d.settled.ticket || (d.ticket ? 'open' : 'pass')) : ladTicket(d).st;
-    return `<i class="ldot ${st}" title="${esc(d.day)}: ${st}"></i>`; }).join('');
+    return `<i class="ldot ${st}" title="${esc(ladDay(d.day))}: ${st}"></i>`; }).join('');
   $('ladrec').innerHTML = `<h3 class="ph">Record</h3>
     <div class="ladrec"><div><div class="eyebrow">Live</div>
-      <b>${lh}\u2013${lm}</b> <span class="dim">flip tickets the app showed${live.length ? ', since ' + esc(live[0].day) : ''}${ladLegRate(live)}</span>
+      <b>${lh}\u2013${lm}</b> <span class="dim">flip tickets the app showed${live.length ? ', since ' + esc(ladDay(live[0].day)) : ''}${ladLegRate(live)}</span>
       <div class="ldots">${dots(live)}</div>
       ${live.length < 10 ? '<div class="dim">Too few days to say anything yet. Every day it runs adds one.</div>' : ''}</div>
     <div><div class="eyebrow">Replay</div>
-      <b>${R.ticket_hits ?? 0}\u2013${(R.tickets ?? 0) - (R.ticket_hits ?? 0)}</b> <span class="dim">flip tickets over ${R.n_days ?? 0} graded days${R.first_day ? ' (' + esc(R.first_day) + ' to ' + esc(R.last_day) + ')' : ''}${R.said != null ? `; ${R.tickets ? ladPct(R.ticket_hits / R.tickets) + ' hit, ' : ''}the model said ${Math.round(R.said * 100)}% a ticket` : ''}</span>
+      <b>${R.ticket_hits ?? 0}\u2013${(R.tickets ?? 0) - (R.ticket_hits ?? 0)}</b> <span class="dim">flip tickets over ${R.n_days ?? 0} graded days${R.first_day ? ' (' + esc(ladDay(R.first_day)) + ' to ' + esc(ladDay(R.last_day)) + ')' : ''}${R.said != null ? `; ${R.tickets ? ladPct(R.ticket_hits / R.tickets) + ' hit, ' : ''}the model said ${Math.round(R.said * 100)}% a ticket` : ''}</span>
       <div class="ldots">${dots(R.days || [])}</div>
       <div class="dim">The picks one at a time: ${R.leg_hits ?? 0} of ${R.legs ?? 0} hit${R.flat_roi != null ? `, ${R.flat_roi >= 0 ? '+' : ''}${(R.flat_roi * 100).toFixed(1)}% a flat bet` : ''}.
         Longest climb ${(R.ladder || {}).best_rung ?? 0} rung${((R.ladder || {}).best_rung ?? 0) === 1 ? '' : 's'}.${ladClimbs(R)}
@@ -9130,7 +9305,7 @@ function simOppBox(p, res){
   const vsL = simOppGames(p, res, o => likeSet.has(teamNorm(o)));
   const so = simOppSum(p, vsO), sl = simOppSum(p, vsL);
   const chipsO = vsO.slice(0, 10).map((g, k) => `<span class="rd ${so.ok[k] == null ? '' : so.ok[k] ? 'hit' : 'miss'}"
-    title="${esc(g.name)} vs ${esc(g.opp)}, usual ${r1(g.usual)}">${esc(g.name.split(' ').slice(-1)[0])} ${esc(String(g.d).slice(5))} \u00b7 ${g.v}</span>`).join('');
+    title="${esc(g.name)} vs ${esc(g.opp)}, usual ${r1(g.usual)}">${esc(g.name.split(' ').slice(-1)[0])} ${esc(dayTxt(g.d))} \u00b7 ${g.v}</span>`).join('');
   const tchips = like.map(([t, m]) => {
     const u = S.t[t] || {};
     const tip = `pace ${r1(u.pace)} \u00b7 allows ${r1((u.a || {})[mk])}${pos && ((u.pa || {})[pos] || {})[mk] != null ? ` \u00b7 ${r1(u.pa[pos][mk])} per ${posN.replace(/s$/, '')}` : ''}`;
@@ -9140,7 +9315,7 @@ function simOppBox(p, res){
   const tbl = open && vsL.length ? `<div class="tscroll"><table class="gtab"><thead><tr><th>Player</th><th>Date</th><th>Opp</th>
     <th>Result</th><th>Usual</th><th>vs ${p.ln}</th></tr></thead><tbody>${vsL.map((g, k) => {
       const o = sl.ok[k];
-      return `<tr><td>${esc(g.name)}</td><td>${esc(String(g.d).slice(5))}</td><td>${esc(g.opp)}</td>
+      return `<tr><td>${esc(g.name)}</td><td>${esc(dayTxt(g.d))}</td><td>${esc(g.opp)}</td>
         <td class="v">${g.v}</td><td>${r1(g.usual)}</td><td class="${o == null ? '' : o ? 'hit' : 'miss'}">${o == null ? 'push' : o ? 'hit' : 'miss'}</td></tr>`;
     }).join('')}</tbody></table></div>` : '';
   const ck = (S.check || {})[mk];
@@ -9428,8 +9603,20 @@ function drawStakes(){
 function drawHealth(){
   const H = D.health || {leagues:[]};
   const bad = (H.leagues||[]).filter(l => l.state !== 'ok' && l.state !== 'idle');
-  $('cHealth').textContent = bad.length || '';
-  $('cHealth').className = 'cnt' + (bad.length ? ' neg' : '');
+  const CK = Array.isArray(D.checks) ? D.checks : [];
+  const red = CK.filter(c => c.state === 'fail').length;
+  $('cHealth').textContent = (bad.length + red) || '';
+  $('cHealth').className = 'cnt' + (bad.length + red ? ' neg' : '');
+  const CKI = {ok: ['\u25cf', 'pos'], warn: ['\u25b2', ''], fail: ['\u2715', 'neg']};
+  const me = LOAD_MS != null ? [{state: LOAD_MS > 8000 ? 'warn' : 'ok', title: 'This device',
+    detail: `board loaded in ${(LOAD_MS / 1000).toFixed(1)} s${BOARD_FROM === 'saved'
+      ? ' from the copy saved on this device (no download)' : BOARD_FROM === 'net' ? ' after a fresh download' : ''}`}] : [];
+  const all = CK.concat(me);
+  $('healthchecks').innerHTML = all.length ? all.map(c => { const [ic, cl] = CKI[c.state] || CKI.warn;
+    return `<div class="row"><div class="rowhead" style="grid-template-columns:1fr">
+      <div class="pick"><span class="nm ${cl}">${ic} ${esc(c.title)}</span>
+      <span class="sub">${esc(c.detail)}</span></div></div></div>`; }).join('')
+    : '<div class="empty">No checks published with this board (an older build).</div>';
 
   $('healthnote').innerHTML = H.ran_at
     ? `Last engine run ${ageText(H.ran_at)}${
@@ -9502,8 +9689,8 @@ function drawInjuries(){
           onBoard.has(r.name.toLowerCase()) ? ' <span class="tmv warn">on board</span>' : ''}
           <span class="injs ${r.status === 'Out' ? 'neg' : ''}">${esc(r.status || '')}</span></div>
         <div class="injm"><span>${esc(r.injury || 'injury not stated')}</span>${
-          r.ret ? ` · <span>back ${esc(r.ret.slice(5))}</span>` : ''}${
-          r.date ? ` · <span>posted ${esc(r.date.slice(5))}</span>` : ''}</div>
+          r.ret ? ` · <span>back ${esc(dayTxt(r.ret))}</span>` : ''}${
+          r.date ? ` · <span>posted ${esc(dayTxt(r.date))}</span>` : ''}</div>
         ${r.note ? `<div class="injn">${esc(r.note)}</div>` : ''}</div>`).join('')}</details>`;
   }).join('') || '<div class="empty">No player matches that filter.</div>';
 }
@@ -9535,7 +9722,7 @@ function sample(m){
     : `last ${m.recent_n}`;
 }
 function dates(a, b){
-  const f = d => (d || '').slice(5);
+  const f = d => dayTxt(d || '');
   return a && b ? (a === b ? f(a) : `${f(a)} – ${f(b)}`) : '';
 }
 /* The games to draw, with a fallback.
@@ -9592,7 +9779,7 @@ function trendChart(ser, win, row){
     return `<rect class="tbar${inWin(i) ? ' inwin' : ''}"
       x="${(x + gap / 2).toFixed(1)}" y="${(H - h).toFixed(1)}"
       width="${Math.max(1, bw - gap).toFixed(1)}" height="${h.toFixed(1)}"
-      rx="2"><title>${esc(g.d || '')}${g.o ? ' vs ' + esc(g.o) : ''}${
+      rx="2"><title>${esc(dayTxt(g.d || ''))}${g.o ? ' vs ' + esc(g.o) : ''}${
       g.h ? ' (' + (g.h === 'H' ? 'home' : 'away') + ')' : ''}: ${g.v}${
       ser.unit ? ' ' + esc(ser.unit) : ''}</title></rect>`;
   }).join('');
@@ -9623,7 +9810,7 @@ function trendChart(ser, win, row){
     ${bars}
     <text class="vlab" x="${lastX.toFixed(1)}" y="${(lastY - 4).toFixed(1)}"
       text-anchor="middle">${vals[n - 1]}</text>
-    <text class="xlab" x="${PAD}" y="${H + 15}">${esc(gs[0].d || '')}</text>
+    <text class="xlab" x="${PAD}" y="${H + 15}">${esc(dayTxt(gs[0].d || ''))}</text>
     <text class="xlab" x="${W - PAD}" y="${H + 15}"
       text-anchor="end">latest</text>
   </svg>
@@ -9683,7 +9870,7 @@ function detailFor(m){
     ${m.baseline_includes_recent
       ? 'The baseline includes these recent games.' : ''}
     ${m.floored ? `<span class="unv">He recorded none at all in this
-      window, so the percentage bottoms out at \u2212100% \u2014 it cannot
+      window, so the percentage bottoms out at -100% \u2014 it cannot
       tell this apart from any other zero. The ${num(Math.abs(m.delta))}
       ${esc(m.unit || '')} he is down is the size of it.</span>` : ''}
     ${m.prior != null ? `Against the <b>${m.prior_n}</b> game${
@@ -9704,7 +9891,7 @@ function detailFor(m){
   <table class="gtab"><thead><tr><th>Date</th><th>Opp</th><th>H/A</th>
     <th>${esc(m.unit || 'value')}</th>${dupMin ? '' : '<th>Min</th>'}</tr></thead>
     <tbody>${(m.games || []).map(g => `<tr>
-      <td>${esc((g.date || '').slice(5))}</td><td>${esc(g.opp || '\u2014')}</td>
+      <td>${esc(dayTxt(g.date || ''))}</td><td>${esc(g.opp || '\u2014')}</td>
       <td>${esc(g.ha || '\u2014')}</td><td class="v">${num(g.v)}</td>
       ${dupMin ? '' : `<td>${num(g.mins)}</td>`}</tr>`).join('')}</tbody></table>`;
 }
@@ -10376,7 +10563,7 @@ function drawGini(){
   const kinds = (G.sports || []).flatMap(s => ['player', 'team'].filter(k => s[k]).map(k =>
     Object.assign({sport: s.sport, kind: k, games: null}, s[k])));
   el.innerHTML = `
-    <div class="gnhead"><span>Graded ${esc(G.from || '')} to ${esc(G.to || '')}</span>
+    <div class="gnhead"><span>Graded ${esc(dayTxt(G.from || ''))} to ${esc(dayTxt(G.to || ''))}</span>
       <span>Raw projection, all sports <b>${(+o.raw).toFixed(3)}</b></span></div>
     <div class="tscroll"><table>${head}<tbody>
       ${giniRows([Object.assign({sport: 'All sports'}, o)], g => esc(g.sport))}
@@ -11055,7 +11242,7 @@ function askChart(games, line, ok, sp){
   const bars = games.map((g, k) => {
     const o = ok(g.v), c = o == null ? (line == null ? 'var(--clover)' : 'var(--flat)') : o ? 'var(--over)' : 'var(--under)';
     const x = k * (bw + gap), yy = y(g.v), op = teamAbbr(sp, g.opp) || String(g.opp || '').slice(0, 3).toUpperCase();
-    return `<g><title>${esc(g.d)} vs ${esc(g.opp)}: ${g.v}</title>
+    return `<g><title>${esc(dayTxt(g.d))} vs ${esc(g.opp)}: ${g.v}</title>
       <rect x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, base - yy).toFixed(1)}" rx="2.5" fill="${c}"/>
       <text x="${(x + bw / 2).toFixed(1)}" y="${(yy - 3).toFixed(1)}" class="acv">${g.v}</text>
       <text x="${(x + bw / 2).toFixed(1)}" y="${base + 12}" class="aco">${esc(op)}</text></g>`;
@@ -11582,13 +11769,13 @@ function drawLab(){
     <div class="lab-verdict ${vCls}">${vTxt}</div>
     <div class="lab-grid">
       <div class="lab-card">
-        <div class="eyebrow">Train (${lab.train_days}d · ${esc(lab.train_from)} to ${esc(lab.train_to)})</div>
+        <div class="eyebrow">Train (${lab.train_days}d · ${esc(dayTxt(lab.train_from))} to ${esc(dayTxt(lab.train_to))})</div>
         <div class="big ${cls(tr.roi)}">${fmtRoi(tr.roi)} ROI</div>
         <div class="meta"><b>${tr.w}-${tr.l}</b> (${fmtWr(tr.wr)}) across ${tr.n.toLocaleString()} decided<br>
           ${tr.np.toLocaleString()} priced · <b class="${cls(tr.p)}">${fmtU(tr.p)}</b> flat 1u</div>
       </div>
       <div class="lab-card">
-        <div class="eyebrow">Holdout (${lab.hold_days}d · ${esc(lab.hold_from)} to ${esc(lab.hold_to)})</div>
+        <div class="eyebrow">Holdout (${lab.hold_days}d · ${esc(dayTxt(lab.hold_from))} to ${esc(dayTxt(lab.hold_to))})</div>
         <div class="big ${cls(ho.roi)}">${fmtRoi(ho.roi)} ROI</div>
         <div class="meta"><b>${ho.w}-${ho.l}</b> (${fmtWr(ho.wr)}) across ${ho.n.toLocaleString()} decided<br>
           ${ho.np.toLocaleString()} priced · <b class="${cls(ho.p)}">${fmtU(ho.p)}</b> flat 1u
@@ -11652,7 +11839,7 @@ function drawLabAudit(){
         <b class="r ${(v.units || 0) >= 0 ? 'hit' : 'miss'}">${v.n ? `${(v.units || 0) >= 0 ? '+' : ''}${(+(v.units || 0)).toFixed(2)}u` : '\u2014'}</b></div>`;
     }).join('');
     cards.push(`<div class="lab-aud" id="toplistcard"><h3>Top lists and shadow lists</h3>
-      <p>Stamped on each pick while it was on the board, from 2026-12-01 on. Top Overs and Top Unders rank by the
+      <p>Stamped on each pick while it was on the board, from Dec 1 on. Top Overs and Top Unders rank by the
         market-anchored chance and keep only prices within 3% of fair. The two shadow lists are tracked, never bet:
         judge them after about 60 days, when a 3-point edge over the price could show up above the noise.</p>
       ${rows}</div>`); }
@@ -11672,7 +11859,7 @@ function drawLabAudit(){
     const wc = (L.widen_check || []).map(w => `<li>${esc(w.sp)} player props, ${w.part === 'fitted on' ? 'games it was tuned on' : 'later games it never saw'}
       (${(w.n || 0).toLocaleString()} checks): ${f3(w.brier_before)} \u2192 <b>${f3(w.brier_after)}</b></li>`).join('');
     cards.push(`<div class="lab-aud"><h3>Live chance record</h3>
-      <p>Every graded pick from ${esc((L.dates || [])[0] || '')} to ${esc((L.dates || [])[1] || '')} was replayed through the app's own live hit chance
+      <p>Every graded pick from ${esc(dayTxt((L.dates || [])[0] || ''))} to ${esc(dayTxt((L.dates || [])[1] || ''))} was replayed through the app's own live hit chance
         at the end of each quarter or period, then scored against how it finished. Lower is better on the Brier score: 0.25 is a coin flip,
         0 is perfect. Slope near 1.00 means the chances are the right size (under 1 means too sure of itself).</p>
       <p>Overall: <b>${f3(ov.brier_pregame)}</b> before the game \u2192 <b>${f3(ov.brier)}</b> live, across
@@ -11717,7 +11904,7 @@ function drawLabAudit(){
         <span class="lc-br">${(+r.brier_independent).toFixed(4)}<br><b class="${ba < r.brier_independent ? 'hit' : ba > r.brier_independent ? 'miss' : ''}">${(+ba).toFixed(4)}</b></span></div>`;
     }).join('');
     cards.push(`<div class="lab-aud"><h3>Same-game parlay correlation</h3>
-      <p>Measured on ${P.games ?? 0} graded games (${esc((P.dates || [])[0] || '')} to ${esc((P.dates || [])[1] || '')}): how often two legs from one game
+      <p>Measured on ${P.games ?? 0} graded games (${esc(dayTxt((P.dates || [])[0] || ''))} to ${esc(dayTxt((P.dates || [])[1] || ''))}): how often two legs from one game
         both hit, compared with multiplying their chances. These numbers join same-game legs in the parlay builder and in a saved parlay's live chance.
         Teammates and opponents measured close to zero, so they stay independent.</p>
       ${top}
@@ -11940,14 +12127,25 @@ $('pClear').onclick = () => { SEL.clear(); draw(); parlay(); };
 // DecompressionStream fall back to the plain file, published whenever
 // it fits.
 async function loadData() {
+  const T0 = performance.now();
+  try { return await loadDataInner(); } finally { LOAD_MS = Math.round(performance.now() - T0); }
+}
+async function loadDataInner() {
   const bust = '?v=' + Date.now();
   if ('DecompressionStream' in window) {
+    const ver = await boardVersion();
+    const kept = await savedBoard(ver);
+    if (kept) {
+      try { const d = expandShared(JSON.parse(await gunzipText(kept))); BOARD_FROM = 'saved'; return d; }
+      catch (e) { /* a damaged copy: download instead */ }
+    }
     try {
-      const r = await fetch('./green15_data.json.gz' + bust, {cache:'no-store'});
+      const r = await fetch('./green15_data.json.gz' + (ver ? '?v=' + ver : bust), ver ? {} : {cache:'no-store'});
       if (r.ok) {
         const buf = new Uint8Array(await r.arrayBuffer());
         const d = expandShared(JSON.parse(await gunzipText(buf)));
-        offlineSave(buf);
+        offlineSave(buf, ver);
+        BOARD_FROM = 'net';
         return d;
       }
     } catch (e) { /* fall through to the plain file */ }
@@ -11957,16 +12155,41 @@ async function loadData() {
   return expandShared(await r.json());
 }
 
+/* DOWNLOAD ONCE PER BOARD. Every visit used to fetch the whole board
+   again with caching off -- about 6 MB each open. Now a few-byte
+   green15_version.json (always fresh) names the current board; when
+   this phone's saved copy is that same board it opens from the copy,
+   and when it is not, the board is fetched under its version so the
+   browser can keep it. No version file (an older build) means the old
+   always-download path. A saved copy is used only on an exact match:
+   never an older board as if it were current. */
+async function boardVersion(){
+  try {
+    const r = await fetch('./green15_version.json?t=' + Date.now(), {cache: 'no-store'});
+    return r.ok ? ((await r.json()) || {}).v || null : null;
+  } catch (_) { return null; }
+}
+async function savedBoard(ver){
+  if (!ver || !('caches' in window)) return null;
+  try {
+    const c = await caches.open(OFF_CACHE), r = await c.match(OFF_KEY);
+    if (!r || r.headers.get('x-version') !== ver) return null;
+    return new Uint8Array(await r.arrayBuffer());
+  } catch (_) { return null; }
+}
+let BOARD_FROM = '', LOAD_MS = null;
+
 /* OFFLINE MODE. The last board this phone downloaded is kept in the
    Cache API. Startup falls back to it only when the network fails, and
    says so in the header; a fresh download always wins. Prices on a
    saved board are as old as the stamp says -- nothing is re-dated. */
 const OFF_CACHE = 'green15-board-v1', OFF_KEY = './green15_last_board.json.gz';
-function offlineSave(buf){
+function offlineSave(buf, ver){
   try {
     if (!('caches' in window)) return;
     caches.open(OFF_CACHE).then(c => c.put(OFF_KEY, new Response(buf,
-      {headers: {'content-type': 'application/octet-stream', 'x-saved-at': new Date().toISOString()}})))
+      {headers: {'content-type': 'application/octet-stream', 'x-saved-at': new Date().toISOString(),
+                 'x-version': ver || ''}})))
       .catch(() => {});
   } catch (_) { /* private mode or no storage: no offline copy */ }
 }
@@ -11999,23 +12222,27 @@ async function loadBoard() {
 // Evidence that is identical across props -- a team's trend windows,
 // the opponent's recent log -- is stored once in board.ev_shared and
 // referenced as {"$s": key}. Put it back before anything reads a card.
+/* The inverse of build_app.pack_board, run once on load, so every
+   reader below sees the board exactly as it was built:
+     ev_shared  repeated blocks stored once -> {"$s": key} put back,
+                inside ev and, for board.top_shared, on the prop itself
+     lv_text    each leaf's sentence stored once -> index put back
+     ev_alias   ev's copy of a card block (ev.similar = p.sim ...) left
+                out when identical -> pointed back at the prop's key */
 function expandShared(data) {
   const b = (data && data.board) || {};
-  const sh = b.ev_shared;
-  if (sh) {
-    for (const p of (b.props || [])) {
-      const ev = p.ev;
-      if (!ev) continue;
-      for (const k in ev) {
-        const v = ev[k];
-        if (v && typeof v === 'object' && !Array.isArray(v)
-            && typeof v.$s === 'string' && Object.keys(v).length === 1) {
-          ev[k] = sh[v.$s] !== undefined ? sh[v.$s] : null;
-        }
-      }
-    }
-    delete b.ev_shared;
+  const sh = b.ev_shared || {}, tops = b.top_shared || [], txt = b.lv_text, alias = b.ev_alias || {};
+  const isRef = v => v && typeof v === 'object' && !Array.isArray(v)
+    && typeof v.$s === 'string' && Object.keys(v).length === 1;
+  const full = v => v && typeof v === 'object' && (Array.isArray(v) ? v.length > 0 : Object.keys(v).length > 0);
+  for (const p of (b.props || [])) {
+    const ev = p.ev;
+    if (ev) for (const k in ev) if (isRef(ev[k])) ev[k] = sh[ev[k].$s] !== undefined ? sh[ev[k].$s] : null;
+    for (const k of tops) if (isRef(p[k])) p[k] = sh[p[k].$s] !== undefined ? sh[p[k].$s] : null;
+    if (txt) for (const l of (p.lv || [])) if (Array.isArray(l) && typeof l[2] === 'number') l[2] = txt[l[2]] ?? '';
+    if (ev) for (const k in alias) if (!(k in ev) && full(p[alias[k]])) ev[k] = p[alias[k]];
   }
+  delete b.ev_shared; delete b.top_shared; delete b.lv_text; delete b.ev_alias;
   return data;
 }
 
