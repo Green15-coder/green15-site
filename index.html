@@ -583,6 +583,8 @@ details.tgame .tgn{margin-left:auto;font-family:var(--m);font-size:10px;color:va
 .tmv b{font-weight:600}
 .tmv.up b{color:var(--over)} .tmv.down b{color:var(--under)}
 .tmv.warn{border-color:var(--mark);color:var(--mark)}
+.tnote{grid-column:1/-1;font-family:var(--m);font-size:10.5px;line-height:1.5;
+  color:var(--mark);margin-top:2px}
 .oppane{margin-top:7px;border-top:1px solid var(--rule);padding-top:6px}
 .oprow{display:flex;align-items:center;gap:6px;margin-top:3px}
 .oprow>b{flex:0 0 34px;font-family:var(--m);font-size:8.5px;font-weight:400;
@@ -914,6 +916,7 @@ tr.sub td{font-size:11.5px;color:var(--ink-2)}
 .ladcard .rrall{margin-top:10px}
 .lbench .rrleg .chip{padding:2px 8px;font-size:11px}
 .larea{border-color:var(--mark);color:var(--ink)}
+.lweak{border-color:var(--under);color:var(--under)}
 #ladarea .rrleg .chip{padding:2px 8px;font-size:11px}
 .lareat td.num,.lareat th.num{text-align:right}
 .lareat th,.lareat td{padding:5px 4px} .lareat td:first-child{font-family:var(--s, inherit);font-size:12.5px}
@@ -1567,6 +1570,7 @@ body.trayon #totop{bottom:calc(var(--trayh,120px) + 12px)}
     <div id="ladme"></div>
     <div id="ladtoday"></div>
     <div id="ladarea"></div>
+    <div id="ladshadow"></div>
     <div id="ladrr"></div>
     <div id="ladrr8"></div>
     <div id="ladrec"></div>
@@ -3232,6 +3236,30 @@ function dvRead(dv){
   if (dn(d0)) return S('opportunity down, production flat', 'fewer chances, production holding for now');
   return S('flat', 'neither has moved much');
 }
+const ROLE_GREW_PCT = 15;
+function roleGrew(p, dv){
+  return String((p || {}).sp || '').toUpperCase() === 'NBA' && dv && dv.opportunity_pct != null
+    && +dv.opportunity_pct >= ROLE_GREW_PCT;
+}
+/* Rules v13: in the NBA, "chances up, production down" below that
+   jump has leaned neither way, so the panel does not read it as a
+   reason for the Over (clover.lag_neutral). */
+function lagNeutral(p, dv){
+  return String((p || {}).sp || '').toUpperCase() === 'NBA' && dv
+    && dv.state === 'opportunity up, production down' && !roleGrew(p, dv);
+}
+/* The Trending row's note for a role jump (owner-approved 2026-12-04).
+   A big green percentage beside an NBA player reads as a reason for
+   his Over, and on 462 player-games a jump this size ran the other
+   way. Whichever market the row's reading came from, the opportunity
+   stat is shots for scoring props and minutes for the rest. */
+function trendRoleNote(r){
+  const dv = r && r.dv ? dvRead(r.dv) : null;
+  if (!roleGrew({sp: r && r.sport}, dv)) return '';
+  return `<div class="tnote">Shots or minutes up ${Math.round(+dv.opportunity_pct)}% in his
+    last three. In the NBA a jump of ${ROLE_GREW_PCT}% or more has run against
+    Overs; tracked for Unders, not counted yet.</div>`;
+}
 const perFmt = v => v == null ? null : (v >= 10 ? Math.round(v) : v >= 1 ? +v.toFixed(1) : +v.toFixed(2));
 function oppRow(p, rec){
   const op = p.op || {};
@@ -3246,6 +3274,8 @@ function oppRow(p, rec){
     <b>${esc(label)}</b><div class="opcells">${
       rec.map(g => cell(g, pick)).join('')}</div></div>`;
   const dv = bad ? {} : dvRead(p.dv);
+  /* Same rule as the Usage leaf (clover.role_grew, rules v12). */
+  const grew = roleGrew(p, dv), over = /^o/i.test(p.sd || '');
   const isMin = /^min/i.test(op.label || '');
   return `<div class="oppane">
     ${bad || isMin ? '' : line(op.label || 'opp', r => r.opportunity)}
@@ -3253,10 +3283,12 @@ function oppRow(p, rec){
     ${bad ? line('per min', r => perFmt(r.per_min ?? (r.mins && r.v != null ? r.v / r.mins : null)))
           : line(isMin ? 'per min' : 'per', r => perFmt(r.per_opp))}
     ${dv.state ? `<div class="opnote ${
-      dv.state.startsWith('together') ? '' : 'warn'}">${esc(dv.state)} —
+      dv.state.startsWith('together') && !(grew && over) ? '' : 'warn'}">${esc(dv.state)} —
       opportunity ${dv.opportunity_pct > 0 ? '+' : ''}${dv.opportunity_pct}%,
       production ${dv.production_pct > 0 ? '+' : ''}${dv.production_pct}%
-      over ${dv.n} games. ${esc(dv.note)}.</div>` : ''}
+      over ${dv.n} games. ${esc(dv.note)}.${grew ? ` In the NBA a jump of ${ROLE_GREW_PCT}% or more has run against
+      Overs${over ? '' : '; tracked for Unders, not counted yet'}.` : lagNeutral(p, dv)
+      ? ` In the NBA, below a ${ROLE_GREW_PCT}% jump this has leaned neither way.` : ''}</div>` : ''}
     ${op.targets != null || op.carries != null ? `<div class="opnote">
       ${op.targets != null ? `targets ${op.targets}/g` : ''}${
         op.targets != null && op.carries != null ? ' · ' : ''}${
@@ -3575,6 +3607,7 @@ function card(p){
     thinNote(p),
     stale ? `Price read ${ageText(p.at)} — re-check before betting.` : '',
     coldOf(p) ? `<b>Cold market</b>: ${coldText(coldOf(p))}` : '',
+    ladWeakOf(p) ? `<b>Weak area</b>: ${esc(ladAreaName(ladWeakOf(p)))} \u2014 ${esc(weakText(ladWeakOf(p)))}. A warning, not a rule.` : '',
   ].filter(Boolean);
   // The tags under the sentence are not decoration: the sentence is
   // composed from these leaves' own inputs, so a red leaf under a
@@ -5025,12 +5058,19 @@ function altRungs(p){
     const best = bk.reduce((a, r) => !a || dec(r[3]) > dec(a[3]) ? r : a, null);
     const mine = bk.find(r => r[2] === MYBOOK) || null;
     const px = l === p.ln ? p.pr : best ? best[3] : null;
-    return {l, main: l === p.ln, m, fair: m >= 0.02 && m <= 0.98 ? am(1 / m) : null,
+    return {l, main: l === p.ln, fzNo: fzAltNo(p, l), m, fair: m >= 0.02 && m <= 0.98 ? am(1 / m) : null,
       px, book: l === p.ln ? null : best ? best[2] : null, mine, link: (mine && slipUrl(mine[4]) ? mine : best && slipUrl(best[4]) ? best : null),
       edge: px != null ? m - 1 / dec(px) : null,
       h5: L5.length ? [L5.filter(g => hitAt(g.v, l)).length, L5.length] : null,
       h10: L10.length ? [L10.filter(g => hitAt(g.v, l)).length, L10.length] : null};
   });
+}
+/* Fanatics takes no Under on an alternate line above the main line
+   (and, in the NBA, no alternate-line Under at all). */
+function fzAltNo(p, l){
+  if (!/^under$/i.test(p.sd || '') || l === p.ln) return '';
+  if (l > p.ln) return 'Fanatics: no Under above the main line';
+  return String(p.sp || '').toUpperCase() === 'NBA' ? 'Fanatics: no NBA alternate-line Unders' : '';
 }
 const rungName = (p, l) => /^under$/i.test(p.sd || '') ? `U ${l}` : `${Math.floor(l) + 1}+`;
 /* Ladder outcome bands: the final stat decides which nested rungs
@@ -5060,19 +5100,20 @@ function altBox(p){
   if (!R) return `<div class="empty">${p.ln == null ? 'No line to build from.' : 'Not enough to fit this prop: there is no model chance or no measured spread for it. Pass on alt rungs here.'}</div>`;
   const feed = altBook(p).length > 0, sel = ALTSEL.get(p.i) || new Map();
   const rows = R.map(r => {
-    const on = sel.has(r.l), ec = r.edge == null ? '' : r.edge > 0.02 ? 'hit' : r.edge < -0.02 ? 'miss' : '';
+    const fzNo = MYBOOK === 'fanatics' && r.fzNo;
+    const on = sel.has(r.l) && !fzNo, ec = r.edge == null ? '' : r.edge > 0.02 ? 'hit' : r.edge < -0.02 ? 'miss' : '';
     return `<tr class="${r.main ? 'altmain' : ''}${on ? ' alton' : ''}">
-      <td><label class="altpick"><input type="checkbox" data-altpick="${p.i}" data-altl="${r.l}"${on ? ' checked' : ''}>
-        <b>${rungName(p, r.l)}</b></label>${r.main ? '<small class="altsub">main line</small>' : ''}</td>
+      <td><label class="altpick"><input type="checkbox" data-altpick="${p.i}" data-altl="${r.l}"${on ? ' checked' : ''}${fzNo ? ' disabled' : ''}>
+        <b>${rungName(p, r.l)}</b></label>${r.main ? '<small class="altsub">main line</small>' : ''}${fzNo ? `<small class="altsub miss">${esc(r.fzNo)}</small>` : ''}</td>
       <td><b>${pc(r.m)}</b><small class="altsub">${r.fair ? 'fair ' + r.fair : ''}</small></td>
       <td>${r.px != null ? `${r.px > 0 ? '+' : ''}${r.px}` : '<span class="dim">\u2014</span>'}<small class="altsub ${ec}">${
         r.edge != null ? 'edge ' + (r.edge > 0 ? '+' : '') + (100 * r.edge).toFixed(1) : ''}${r.book ? ` ${esc(BOOK[r.book] || BOOK_NAME[r.book] || r.book)}` : ''}</small></td>
       <td>${r.h5 ? `${r.h5[0]}/${r.h5[1]}` : '\u2014'}</td>
       <td class="dim">${r.h10 ? `${r.h10[0]}/${r.h10[1]}` : '\u2014'}</td>
       <td>${r.link ? `<a class="pleg-go" href="${esc(r.link[4])}" target="_blank" rel="noopener" title="open at ${esc(BOOK_NAME[r.link[2]] || r.link[2])}">\u2197</a>` : ''}
-        <button class="chip altrk" data-alttrk="${p.i}" data-altl="${r.l}" title="track this rung">track</button></td></tr>`;
+        ${fzNo ? '' : `<button class="chip altrk" data-alttrk="${p.i}" data-altl="${r.l}" title="track this rung">track</button>`}</td></tr>`;
   }).join('');
-  const picks = R.filter(r => sel.has(r.l)).map(r => ({...r, stk: sel.get(r.l)}));
+  const picks = R.filter(r => sel.has(r.l) && !(MYBOOK === 'fanatics' && r.fzNo)).map(r => ({...r, stk: sel.get(r.l)}));
   const lb = ladderBands(p, picks);
   const ladder = !picks.length ? `<p class="trknote">Tick two or three rungs to build a ladder: one bet per rung, each paying on its own.
       The table below then shows what you take home for every way the game can finish.</p>`
@@ -5096,7 +5137,7 @@ function altTrack(p, l){
   const r = (altRungs(p) || []).find(x => x.l === l); if (!r) return;
   if (r.main) { trkMark(p, 'watch'); return; }
   const fake = {...p, ln: l, pr: r.px ?? null, mp: r.m, fp: null, ap: null, gr: null, ti: null, sc: null,
-    bcp: r.m, alt: 1, bl: []};
+    bcp: r.m, alt: 1, mln: p.ln, bl: []};
   trkMark(fake, 'watch');
   toast(`Tracking ${p.pl} ${rungName(p, l)} ${(p.mk || '').replace(/_/g, ' ')} (alt line). See the Tracked tab.`);
 }
@@ -5392,7 +5433,7 @@ function rowHtml(p0){
         <button class="pick wav" data-open="${p.i}" aria-expanded="${open}">
           ${avatar(p, 36)}<span class="ptx">
           <span class="nm">${headline(p)}</span>
-          <span class="sub">${esc((p.mk||'').replace(/_/g,' '))} · ${sico(p.sp)}${esc(p.sp)}
+          <span class="sub">${esc((p.mk||'').replace(/_/g,' '))} · ${sico(p.sp)}${esc(p.sp)}${weakTag(p)}
             ${vs(p)}${startTxt(p) ? ` · ${clockHtml(p)}` : ''}
             · <span class="dim ${thin?'thin':''}" style="font-size:.92em">${gamesText(p)}</span>${trkPip(p)}${
             (SORT === 'tr' || F.trend.size) && trendTag(p) ? ` · ${trendTag(p)}` : ''}${
@@ -6352,10 +6393,14 @@ function fzStatus(p){
   const sp = String(p.sp || '').toUpperCase();
   if (p.kd !== 'team' && p.sd === 'Under') {
     if (FZ_OVER_ONLY.has(`${sp}|${p.mk}`)) return {st: 'blocked', why: 'Fanatics posts this as a 1+ Over only'};
+    if (p.alt && p.mln != null && +p.ln > +p.mln) return {st: 'blocked', why: `no Under on a higher alternate line (main line ${p.mln})`};
     if (sp === 'NBA' && p.alt) return {st: 'blocked', why: 'no NBA alternate-line Unders'};
     const m = sp === 'NBA' ? fzMinutes(p) : null;
     if (m != null && m < FZ_NBA_UNDER_MIN) return {st: 'blocked', why: `no NBA Unders under 12 minutes (he averages ${m.toFixed(1)})`};
   }
+  // Fanatics' line below ours makes our Under a higher alternate there.
+  if (rows.length && p.kd !== 'team' && p.sd === 'Under' && rows[0].l != null && p.ln != null && +p.ln > +rows[0].l)
+    return {st: 'blocked', l: rows[0].l, p: +rows[0].p, why: `no Under on a higher alternate line (Fanatics' line is ${rows[0].l})`};
   if (rows.length) return {st: 'line', l: rows[0].l, p: +rows[0].p, why: `Fanatics has ${rows[0].l ?? 'another line'}, not ${p.ln}`};
   return {st: 'unknown'};
 }
@@ -6755,7 +6800,7 @@ function parlayCard(r, tag){
       return `<li><span class="sp sp-${esc(String(p.sp).toUpperCase())}">${esc(String(p.sp).toUpperCase())}</span>
       <b>${esc(p.pl)}</b> ${esc(p.sd)} ${spreadSign(p, p.ln)} ${esc((p.mk || '').replace(/_/g, ' '))}${
         lockN && SEL.has(p.i) ? ' <span class="ptag">locked</span>' : ''}
-      <span class="dim">${esc(gameLabel(p.mu))} \u00b7 ${p.pr > 0 ? '+' : ''}${p.pr}${fzLegTxt(p)} \u00b7 model ${pc(p.mp)} \u00b7 cal ${pc(calProb(p))}${
+      <span class="dim">${esc(gameLabel(p.mu))} \u00b7 ${p.pr > 0 ? '+' : ''}${p.pr}${fzLegTxt(p)}${weakTag(p)} \u00b7 model ${pc(p.mp)} \u00b7 cal ${pc(calProb(p))}${
         recentVals(p).length >= 3 ? ` \u00b7 L3 ${recentVals(p).slice(0, 3).filter(x => won(p, x)).length}/3` : ''}</span>${
         sl ? `<a class="pleg-go" href="${esc(sl.u)}" target="_blank" rel="noopener" title="Open in ${esc(BOOK_NAME[MYBOOK] || MYBOOK)}">${esc(BOOK[MYBOOK] || MYBOOK)} \u2197</a>` : ''}</li>`;
     }).join('')}</ol>
@@ -8341,7 +8386,7 @@ function ladPickCard(c, i, inTicket, res, day, locked){
       \u00b7 break-even <b>${ladPct(be)}</b>${short ? ' <span class="lbe">below break-even at this price</span>' : ''}
       \u00b7 edge <b>${c.ed != null ? (c.ed > 0 ? '+' : '') + (c.ed * 100).toFixed(1) : '\u2014'}</b>
       ${c.fz === 'priced' ? ` \u00b7 <span class="dim">Fanatics price${c.pr_feed != null && c.pr_feed !== c.pr ? ` (best book ${ladPr(c.pr_feed)})` : ''}</span>` : c.fz === 'unknown' ? ' \u00b7 <span class="dim">Fanatics price not in the feed; check the app</span>' : ''}
-      ${inTicket ? ' \u00b7 <span class="ltag">in the flip ticket</span>' : ''}${ladAreaOf(c) ? ' \u00b7 <span class="ltag larea">best area</span>' : ''} ${st}</div>
+      ${inTicket ? ' \u00b7 <span class="ltag">in the flip ticket</span>' : ''}${ladAreaOf(c) ? ' \u00b7 <span class="ltag larea">best area</span>' : ''}${weakTag(c)} ${st}</div>
     ${day ? `<label class="rrfz dim">Fanatics <input type="text" inputmode="text" autocomplete="off" data-ladfz="${esc(`${day}|${i}`)}"
         value="${f ? (f.p > 0 ? '+' : '') + f.p : ''}" placeholder="${ladPr(c.pr)}" aria-label="Fanatics price for pick ${i + 1}">${
         f && f.src === 'feed' ? ' <span>from the feed</span>' : f ? ' <span>yours</span>' : ''}</label>` : ''}
@@ -8361,13 +8406,26 @@ function ladAreaOf(c){
   const k = ladAreaKey(c);
   return k ? A.find(a => a.key === k) || null : null;
 }
+/* Weak areas (ladder.py best_areas "weak"): the mirror test, 2+ standard
+   errors below the market's chance in both halves. A warning only;
+   nothing is removed from any list. */
+function ladWeakOf(c){
+  const W = ((((typeof D !== 'undefined' && D) || {}).ladder || {}).areas || {}).weak || [];
+  const k = ladAreaKey(c);
+  return k ? W.find(a => a.key === k) || null : null;
+}
+function weakText(w){ return `${w.n.toLocaleString('en-US')} graded picks hit ${ladPct(w.hit)} against a market chance of ${ladPct(w.fair)}, return ${(w.roi * 100).toFixed(1)}%`; }
+function weakTag(c){
+  const w = ladWeakOf(c);
+  return w ? ` \u00b7 <span class="ltag lweak" title="${esc(weakText(w))}">weak area</span>` : '';
+}
 function ladAreaName(a){ return `${esc(a.sp)} ${esc(a.mk === 'pra' ? 'PRA' : mkShort(a.mk))} ${esc(a.sd)}`; }
 /* One compact row: bench, best-area picks. */
 function ladRow(c, extra){
   const p = ladProp(c), a = ladAreaOf(c);
   return `<div class="rrleg"><div class="rrtx"><div class="nm">${p ? headline(p) : `${esc(c.pl)} ${esc(c.sd)} ${c.ln ?? ''}`}</div>
       <div class="sub dim">${esc(String(c.mk || '').replace(/_/g, ' '))} \u00b7 ${sico(c.sp)}${esc(c.sp)} \u00b7 chance ${ladPct(c.prob)} \u00b7 break-even ${ladPct(ladBE(c.pr))}${
-        a && extra !== 'area' ? ' \u00b7 <span class="ltag larea">best area</span>' : ''}${extra === 'area' && c.ct ? ` \u00b7 ${esc(ladClock(c.ct))}` : ''}</div></div>
+        a && extra !== 'area' ? ' \u00b7 <span class="ltag larea">best area</span>' : ''}${weakTag(c)}${extra === 'area' && c.ct ? ` \u00b7 ${esc(ladClock(c.ct))}` : ''}</div></div>
       <div class="lpgr">${c.gr ? `<b class="grade ${gcls(c.gr)}">${esc(c.gr)}</b>` : ''}<span>${ladPr(c.pr)}</span>${p ? `<button class="chip" data-open="${p.i}">case</button>` : ''}</div></div>`;
 }
 function ladAreas(L){
@@ -8383,6 +8441,7 @@ function ladAreas(L){
     <div class="ladcard">
     <p class="dim ladodds">Where our graded picks have won more often than the prices said they would: ${r.min_n}+ picks, one side per prop,
       a hit rate at least ${r.min_z} standard errors above the market's no-vig chance, and above it in both the older and the newer half of the record.
+      One player in one game counts once, however many alternate lines he had.
       Worked out again every update, so an area can join or drop off.</p>
     ${A.length ? `<table class="rrspread lareat"><thead><tr><th>Area</th><th class="num">Picks</th><th class="num">Hit</th><th class="num">Market</th><th class="num">Return</th></tr></thead><tbody>${rows}</tbody></table>`
       : '<div class="empty">No area clears the bar right now. That is a pass, not a gap to fill.</div>'}
@@ -8391,9 +8450,34 @@ function ladAreas(L){
       Picks in these areas carry a <span class="ltag larea">best area</span> tag. They do not change the ladder rule.</p>
     ${tp.length ? `<p class="dim ladodds">Today's ladder: ${nLad} of ${tp.length} pick${tp.length === 1 ? '' : 's'} in a best area.</p>` : ''}
     ${A.length ? `<details class="rrall"${ap.length ? ' open' : ''}><summary>Best-area picks today (${ap.length})</summary>
-      <p class="dim ladodds">The ladder rule run on the best areas only: B or better, 55%+ chance, -400 to +400, 8+ games, market chance at or above break-even, one per game and per player. Games not started. Shown for you to look at; not extra ladder picks, never logged or graded.</p>
+      <p class="dim ladodds">The ladder rule run on the best areas only: B or better, 55%+ market chance, -400 to +400, 8+ games, market chance at or above break-even, one per game and per player. Games not started. Shown for you to look at; not extra ladder picks, never logged or graded. The top three go to the shadow ladder below, which is logged and graded.</p>
       ${ap.length ? ap.map(c => ladRow(c, 'area')).join('') : '<div class="empty">Nothing in a best area meets the ladder rule on the board right now.</div>'}
       ${both ? `<p class="dim ladodds">${both} of these ${both === 1 ? 'is' : 'are'} also on today's ladder.</p>` : ''}</details>` : ''}
+    </div>`;
+}
+/* Best-area shadow ladder (ladder.py rev 6): the ladder rule on the
+   best areas only, logged and graded, never bet. Its record sits next
+   to the real ladder's picks on the same days. */
+function ladShadow(L){
+  const S = L.shadow;
+  if (!S) return '';
+  const t = S.today, R = S.record || {}, sh = R.shadow || {}, ld = R.ladder || {};
+  const roi = x => x.roi == null ? '\u2014' : `${x.roi > 0 ? '+' : ''}${(100 * x.roi).toFixed(1)}%`;
+  const rec = (x, nm) => `<tr><td>${nm}</td><td class="num">${x.legs ? `${x.hits}/${x.legs}` : '\u2014'}</td><td class="num">${x.legs ? ladPct(x.hits / x.legs) : '\u2014'}</td>
+    <td class="num ${x.roi > 0 ? 'hit' : x.roi < 0 ? 'miss' : ''}">${roi(x)}</td></tr>`;
+  const tk = t && t.ticket;
+  return `<h3 class="ph">Best-area shadow ladder</h3>
+    <div class="ladcard">
+    <p class="dim ladodds">The ladder rule run each day on the best areas only, worked out from the graded record before that day.
+      Three picks and a flip ticket, frozen when the first game starts and graded like the ladder. Never bet and never mixed into the ladder's record.
+      It is the live test of whether best areas help, since a look back at past days flatters them.</p>
+    ${t && (t.picks || []).length ? `<div class="eyebrow">Today${t.locked_at ? ' \u00b7 locked' : ''}</div>${t.picks.map(c => ladRow(c, 'area')).join('')}
+      <p class="dim ladodds">${tk ? `Flip ticket: ${tk.legs.length}-leg, pays \u00d7${(+tk.dec).toFixed(2)}, chance ${ladPct(tk.prob)}.` : 'No mix of these picks pays double today.'}</p>`
+      : '<div class="empty">No best-area pick meets the ladder rule today. That is a pass.</div>'}
+    ${R.days ? `<table class="rrspread lareat"><thead><tr><th>Over ${R.days} settled day${R.days === 1 ? '' : 's'}</th><th class="num">Legs</th><th class="num">Hit</th><th class="num">Flat return</th></tr></thead><tbody>
+      ${rec(sh, 'Shadow ladder')}${R.ladder_days ? rec(ld, `Real ladder, same ${R.ladder_days} day${R.ladder_days === 1 ? '' : 's'}`) : ''}</tbody></table>
+      <p class="dim ladodds">Flip tickets: ${R.ticket_hits}/${R.tickets} hit. Flat return is $1 a leg at the logged price. A few weeks of days are needed before the gap means anything.</p>`
+      : '<p class="dim ladodds">No settled days yet. The first result comes in after today\u2019s games.</p>'}
     </div>`;
 }
 function ladBench(t){
@@ -8410,7 +8494,7 @@ function ladFunnel(t, open){
   if (!f || !f.props) return '';
   const n = v => (v ?? 0).toLocaleString('en-US');
   const rows = [[f.props, `props on the board for ${esc(t.day ? ladDay(t.day) : 'the slate')}`], [f.grade, 'graded B or better'],
-    [f.chance, 'model chance 55% or more'], [f.price, 'priced -400 to +400'], [f.games, 'players with 8+ games logged'],
+    [f.chance, 'market chance 55% or more'], [f.price, 'priced -400 to +400'], [f.games, 'players with 8+ games logged'],
     ...(f.fanatics != null ? [[f.fanatics, `offered at Fanatics${f.fz_priced != null ? ` (${n(f.fz_priced)} with a Fanatics price in the feed)` : ''}`]] : []),
     ...(f.break_even != null ? [[f.break_even, 'market chance at or above the price\u2019s break-even']] : []),
     [f.eligible, `eligible, across ${n(f.matchups)} game${f.matchups === 1 ? '' : 's'} (no NBA game totals)`]];
@@ -8485,7 +8569,7 @@ const RRV = {
     rule: 'every leg priced -150 or better', floor: -150, low: '0 or 1 hit',
     pass: 'Fewer than four picks priced -150 or better meet the ladder rule'},
   rr8: {R: 'rr8', legs: 'rr8_legs', set: 'rr8_settled', title: '+800 round robin \u00b7 $20', by: '3-leg parlays only',
-    rule: 'legs +108 or longer, 3-leg parlays only, so every ticket pays about +800', floor: 108, low: '0 to 2 hits',
+    rule: 'legs +108 or longer, 3-leg parlays only, so every ticket pays about +800 (this box keeps the 55% floor on the model chance: the market almost never gives a +108 leg 55%)', floor: 108, low: '0 to 2 hits',
     pass: 'Fewer than four picks priced +108 or longer meet the ladder rule'}};
 function rrView(t, live, k){
   const v = RRV[k];
@@ -8600,7 +8684,7 @@ function rrBox(L, k = 'rr'){
     const tag = r === 'hit' ? '<b class="lres hit">hit</b>' : r === 'miss' ? '<b class="lres miss">miss</b>' : r === 'push' ? '<b class="lres">push</b>' : '';
     const under = f && f.p < V.floor ? ` <span class="miss">below ${V.floor > 0 ? '+' : ''}${V.floor} here</span>` : '';
     return `<div class="rrleg"><span class="rrn">${i + 1}</span><div class="rrtx"><div class="nm">${nm}</div>
-      <div class="sub dim">${esc(String(c.mk || '').replace(/_/g, ' '))} \u00b7 ${sico(c.sp)}${esc(c.sp)}${onLadder(c) ? ' \u00b7 ladder pick' : ''}${ladAreaOf(c) ? ' \u00b7 <span class="ltag larea">best area</span>' : ''}</div>
+      <div class="sub dim">${esc(String(c.mk || '').replace(/_/g, ' '))} \u00b7 ${sico(c.sp)}${esc(c.sp)}${onLadder(c) ? ' \u00b7 ladder pick' : ''}${ladAreaOf(c) ? ' \u00b7 <span class="ltag larea">best area</span>' : ''}${weakTag(c)}</div>
       <label class="rrfz dim">Fanatics <input type="text" inputmode="text" autocomplete="off" data-rrfz="${esc(`${k}|${t0.day}|${i}`)}"
         value="${f ? (f.p > 0 ? '+' : '') + f.p : ''}" placeholder="${ladPr(c.pr)}" aria-label="Fanatics price for leg ${i + 1}">${
         f && f.src === 'feed' ? ' <span>from the feed</span>' : ''}${under}</label></div>
@@ -8742,6 +8826,7 @@ function drawLadder(){
     ${tk ? `<p class="dim ladodds">At ${ladPct(tk.prob)} a rung, two flips in a row happen ${(100 * tk.prob ** 2).toFixed(0)}% of the time and five ${(100 * tk.prob ** 5).toFixed(1)}%.
       That is the ladder's real shape: most climbs end on the first rung or two.</p>` : ''}`;
   if ($('ladarea')) $('ladarea').innerHTML = ladAreas(L);
+  if ($('ladshadow')) $('ladshadow').innerHTML = ladShadow(L);
   if ($('ladrr')) $('ladrr').innerHTML = rrBox(L);
   if ($('ladrr8')) $('ladrr8').innerHTML = rrBox(L, 'rr8');
   // Record.
@@ -10062,6 +10147,7 @@ function trendRow(r, id, name, sub, rank){
       r.dv && r.dv.state ? (dv => `<span class="tmv ${
         dv.state.startsWith('together') ? '' : 'warn'}"
         title="${esc(dv.note || '')}">${esc(dv.state)}</span>`)(dvRead(r.dv)) : ''}</div>
+    ${trendRoleNote(r)}
     ${trendChart(seriesFor(r, top.stat), +TWIN || 3, top)}
     ${r.player ? trendShots(r) : ''}
     <button class="tgl" data-trow="${id}">${open ? 'hide games' : 'show games'}</button>
@@ -11969,7 +12055,8 @@ function drawLabAudit(){
   { const TL = ((D && D.toplists) || {}).lists || {};
     const NM = {top_over: 'Top Overs', top_under: 'Top Unders',
       unders_fair3_top5: 'Shadow: Unders within 3% of fair, top 5 a day',
-      team_one_per_game: 'Shadow: team PLAY and LEAN, one per game'};
+      team_one_per_game: 'Shadow: team PLAY and LEAN, one per game',
+      role_grew_unders: 'Shadow: Role grew Unders (NBA, shots or minutes up 15%+)'};
     const pc = v => v == null ? '\u2014' : (100 * v).toFixed(1) + '%';
     const rows = Object.keys(NM).map(k => {
       const v = TL[k] || {n: 0};
@@ -11978,6 +12065,10 @@ function drawLabAudit(){
           : 'nothing graded yet'}</span></span>
         <b class="r ${(v.units || 0) >= 0 ? 'hit' : 'miss'}">${v.n ? `${(v.units || 0) >= 0 ? '+' : ''}${(+(v.units || 0)).toFixed(2)}u` : '\u2014'}</b></div>`;
     }).join('');
+    const FZ = (TL.role_grew_unders || {}).fanatics || {};
+    const fzRow = FZ.of ? `<p class="dim">Role grew Unders at the Fanatics price: Fanatics quoted the same line on
+      ${FZ.n} of ${FZ.of} picks${FZ.n ? `; hit ${pc(FZ.hit_rate)} against a ${pc(FZ.break_even)} break-even,
+      ${(FZ.units || 0) >= 0 ? '+' : ''}${(+(FZ.units || 0)).toFixed(2)}u` : ''}.</p>` : '';
     const RB = ((D && D.toplists) || {}).rebuilt || {};
     const rbRows = Object.keys(NM).filter(k => (RB[k] || {}).n).map(k => {
       const v = RB[k];
@@ -11988,9 +12079,12 @@ function drawLabAudit(){
     cards.push(`<div class="lab-aud" id="toplistcard"><h3>Top lists and shadow lists</h3>
       <p>Stamped on each pick while it was on the board. Top Overs and Top Unders rank by the
         market-anchored chance and keep only prices within 3% of fair. From Dec 4 a pick must also clear its own
-        break-even, and plus-money Overs sit at the bottom. The two shadow lists are tracked, never bet:
-        judge them after about 60 days, when a 3-point edge over the price could show up above the noise.</p>
+        break-even, and plus-money Overs sit at the bottom. The shadow lists are tracked, never bet:
+        judge them after about 60 days, when a 3-point edge over the price could show up above the noise.
+        Role grew Unders started Dec 4: NBA Unders on the main line when a player's shots or minutes are up
+        15% or more over his last three games, one per player, points first.</p>
       ${rows}
+      ${fzRow}
       ${rbRows ? `<h4 class="tl-rb">Dec 1\u20132, rebuilt after the games</h4>
       <p class="dim">The lists were broken on those days, so nothing was shown. These are the lists the rules would have
         made, ranked afterwards from each pick's last price before the game. Kept apart from the record above and
