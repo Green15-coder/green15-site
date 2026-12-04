@@ -4800,6 +4800,8 @@ function priceBox(p){
     ${line('fair price on the model chance', gAmTxt(fairAm), better == null ? '' : better ? 'hit' : 'miss')}
     ${line('edge (model minus market)', gs1(p.ed), p.ed == null ? '' : p.ed > 0 ? 'hit' : 'miss')}
     ${p.mp != null && p.ap != null && Math.abs(p.mp - p.ap) >= 0.0005 ? line('raw model before the anchor', g1(p.mp)) : ''}
+    ${p.bc != null && Math.abs(p.bc - (p.ap ?? p.fp ?? p.bc)) >= 0.0005 ? line('chance after the favourite / long-shot correction', g1(p.bc)) : ''}
+    ${longShotWarn(p) ? `<div class="reqnote miss">NHL long-shot Over: at a market chance of 35% or less these have won about 3 points under it. The Top lists rank on the corrected chance.</div>` : ''}
     ${p.rg && p.rg.length === 2 && p.rg[0] !== p.rg[1] ? line(`price range across ${p.bk || 'the'} books`, `${gAmTxt(p.rg[0])} to ${gAmTxt(p.rg[1])}`) : ''}
     <div class="reqnote">${better == null ? '' : better
       ? `The price pays better than the model's fair ${gAmTxt(fairAm)}.`
@@ -5388,16 +5390,35 @@ const BOARD = {sig: '', list: [], n: 0};
 const TOPSIDE = {topover: 'Over', topunder: 'Under'};
 const TOP_N = 15, PRICE_GATE = -0.03;
 function decOdds(a){ a = Number(a); return a >= 100 ? 1 + a / 100 : a <= -100 ? 1 + 100 / -a : null; }
-function priceQ(p){ const d = decOdds(p.pr); return d && p.fp != null ? p.fp * d - 1 : null; }
-function topChance(p){ return p.ap ?? p.fp ?? null; }
+// T4 (toplists.py): the price the gate and break-even are tested at is
+// Fanatics' when the feed has it at this line; a side Fanatics will not
+// take, or posts only at another line, is off the list.
+function topPrice(p){ const f = fzStatus(p); return f.st === 'priced' && decOdds(f.p) ? f.p : p.pr; }
+function priceQ(p){ const d = decOdds(topPrice(p)); return d && p.fp != null ? p.fp * d - 1 : null; }
+// The band-calibrated chance (band_cal.py) where the run stamped one.
+function topChance(p){ return p.bc ?? p.ap ?? p.fp ?? null; }
+const PTS_TIE = 62;
+function topFzOk(p){
+  const st = fzStatus(p).st;
+  if (st === 'blocked' || st === 'line') return false;
+  // An NBA Under with no Fanatics price and no minutes to check: a pass.
+  return !(st === 'unknown' && String(p.sp || '').toUpperCase() === 'NBA' && p.sd === 'Under' && fzMinutes(p) == null);
+}
+// NHL goals/points/assists Overs at a fair chance of 35% or less won
+// 2.4-3.8 points under it (edges study): flagged, not removed.
+function longShotWarn(p){
+  return String(p.sp || '').toUpperCase() === 'NHL' && p.sd === 'Over' && p.kd !== 'team'
+    && ['goals', 'points', 'assists'].includes(p.mk) && p.fp != null && p.fp <= 0.35 + 1e-9;
+}
 function topSides(list, side){
   const by = new Map();
   for (const p of list) {
     if (p.kd === 'team' || p.sd !== side || topChance(p) == null) continue;
+    if (!topFzOk(p)) continue;
     const q = priceQ(p);
     if (q == null || q < PRICE_GATE - 1e-9) continue;
-    // T3: the anchored chance must also cover the price's break-even.
-    const d = decOdds(p.pr);
+    // The chance must also cover the break-even of the price tested.
+    const d = decOdds(topPrice(p));
     if (!d || topChance(p) < 1 / d - 1e-9) continue;
     const day = p.gd || '';
     if (!by.has(day)) by.set(day, []);
@@ -5405,9 +5426,13 @@ function topSides(list, side){
   }
   const out = [];
   for (const day of [...by.keys()].sort()) {
-    // Plus-money Overs rank below every other Over (T3), not removed.
+    // Plus-money Overs rank below every other Over, not removed. Pick
+    // points 62+ only break ties inside one whole point of chance.
     const ls = p => p.sd === 'Over' && Number(p.pr) >= 100 ? 1 : 0;
-    const xs = by.get(day).sort((a, b) => ls(a) - ls(b) || topChance(b) - topChance(a) || (priceQ(b) - priceQ(a)));
+    const hi = p => ((p.gp || {}).pts ?? 0) >= PTS_TIE - 1e-9 ? 1 : 0;
+    const xs = by.get(day).sort((a, b) => ls(a) - ls(b)
+      || Math.round(100 * topChance(b)) - Math.round(100 * topChance(a))
+      || hi(b) - hi(a) || topChance(b) - topChance(a) || (priceQ(b) - priceQ(a)));
     const seen = new Set(); let k = 0;
     for (const p of xs) {
       const key = `${p.sp}|${(p.pl || '').toLowerCase()}|${p.mk}`;
@@ -5419,10 +5444,12 @@ function topSides(list, side){
   return out;
 }
 function topTag(p){
-  if (!TOPSIDE[BVIEW]) return '';
-  const d = decOdds(p.pr), q = priceQ(p), c = topChance(p);
-  if (!d || c == null) return '';
-  return ` · <span class="dim">chance ${(100 * c).toFixed(1)}% · fair ${(100 * p.fp).toFixed(1)}% · needs ${(100 / d).toFixed(1)}% · price ${q >= 0 ? '+' : ''}${(100 * q).toFixed(1)}% vs fair</span>`;
+  const warn = longShotWarn(p) ? ` · <span class="miss" title="NHL long-shot Overs have won about 3 points under the market's chance">long-shot Over: market reads high</span>` : '';
+  if (!TOPSIDE[BVIEW]) return warn;
+  const tp = topPrice(p), d = decOdds(tp), q = priceQ(p), c = topChance(p);
+  if (!d || c == null) return warn;
+  const at = fzStatus(p).st === 'priced' ? ` at Fanatics ${tp > 0 ? '+' : ''}${tp}` : '';
+  return ` · <span class="dim">chance ${(100 * c).toFixed(1)}% · fair ${(100 * p.fp).toFixed(1)}% · needs ${(100 / d).toFixed(1)}%${at} · price ${q >= 0 ? '+' : ''}${(100 * q).toFixed(1)}% vs fair</span>${warn}`;
 }
 function rowHtml(p0){
     const sw = SWAP.get(p0.i);
@@ -6383,7 +6410,7 @@ const FZ_OVER_ONLY = new Set(['NHL|goals', 'NHL|points', 'NHL|assists']);
 const FZ_NBA_UNDER_MIN = 12;
 function fzMinutes(p){
   const m = (((p && p.ev) || {}).recent || []).slice(0, 5).map(g => g && g.m).filter(v => v != null && isFinite(v));
-  return m.length ? m.reduce((a, b) => a + +b, 0) / m.length : null;
+  return m.length ? m.reduce((a, b) => a + +b, 0) / m.length : (p && p.m5 != null ? +p.m5 : null);
 }
 function fzStatus(p){
   if (!p) return {st: 'unknown'};
@@ -12065,6 +12092,9 @@ function drawLabAudit(){
           : 'nothing graded yet'}</span></span>
         <b class="r ${(v.units || 0) >= 0 ? 'hit' : 'miss'}">${v.n ? `${(v.units || 0) >= 0 ? '+' : ''}${(+(v.units || 0)).toFixed(2)}u` : '\u2014'}</b></div>`;
     }).join('');
+    const fzTop = ['top_over', 'top_under'].map(k => [NM[k], (TL[k] || {}).fanatics || {}]).filter(([, f]) => f.n)
+      .map(([nm, f]) => `<p class="dim">${esc(nm)} at the Fanatics price: ${f.n} of ${f.of} picks quoted at Fanatics on the same line;
+        hit ${pc(f.hit_rate)} against a ${pc(f.break_even)} break-even, ${(f.units || 0) >= 0 ? '+' : ''}${(+(f.units || 0)).toFixed(2)}u.</p>`).join('');
     const FZ = (TL.role_grew_unders || {}).fanatics || {};
     const fzRow = FZ.of ? `<p class="dim">Role grew Unders at the Fanatics price: Fanatics quoted the same line on
       ${FZ.n} of ${FZ.of} picks${FZ.n ? `; hit ${pc(FZ.hit_rate)} against a ${pc(FZ.break_even)} break-even,
@@ -12082,8 +12112,11 @@ function drawLabAudit(){
         break-even, and plus-money Overs sit at the bottom. The shadow lists are tracked, never bet:
         judge them after about 60 days, when a 3-point edge over the price could show up above the noise.
         Role grew Unders started Dec 4: NBA Unders on the main line when a player's shots or minutes are up
-        15% or more over his last three games, one per player, points first.</p>
+        15% or more over his last three games, one per player, points first. From Dec 4 evening (T4) both lists are
+        Fanatics-based: a side Fanatics will not take is left off, the price test uses Fanatics' price when the feed has
+        it, the chance is corrected for the favourite and long-shot lean, and pick points 62+ only break ties.</p>
       ${rows}
+      ${fzTop}
       ${fzRow}
       ${rbRows ? `<h4 class="tl-rb">Dec 1\u20132, rebuilt after the games</h4>
       <p class="dim">The lists were broken on those days, so nothing was shown. These are the lists the rules would have
