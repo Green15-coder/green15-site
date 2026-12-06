@@ -10642,15 +10642,25 @@ function drawLeafValue(){
       c.pooled ? (c.pooled === 'up' ? 'it carries' : 'it runs backwards')
                : '<i>no effect</i>'}, but ${per}.</div>`;
   }).join('');
+  const pricedBasis = root.conflict_basis === 'priced';
   const conflictBox = cf ? `<div class="callout warn" style="margin:0 0 10px">
-    <b>These leaves do not mean the same thing in every sport.</b>
+    <b>These leaves do not point the same way in every sport${
+    pricedBasis ? ' after the price' : ''}.</b>
     ${cf}<div class="dim" style="margin-top:6px">Fourteen of the fifteen
     leaves apply the same constants to every league. Whether one threshold
     can mean the same thing in all of them is untested \u2014 these tabs are
     the test, not a known bias. Props clear their line 48.4% of the time in
     NBA and 49.2% in NHL, both at the coin flip a priced line should be, so
     nothing here says a threshold is wrong yet. Read the per-sport tab
-    before reweighting any leaf named above.</div></div>` : '';
+    before reweighting any leaf named above.</div></div>`
+    : (pricedBasis && (root.leaves || []).some(l => l.enough)) ? `<div class="callout" style="margin:0 0 10px">
+    <b>No leaf points the wrong way in any sport after the price.</b>
+    <div class="dim" style="margin-top:6px">Every \u00b1 here counts each
+    player-game once: one player's alternate lines and markets share one
+    set of minutes, so they are not separate results. Raw lifts still
+    differ by sport because the bets differ (green Injury in NHL is all
+    Overs), and the priced lift is the one that says which way a leaf
+    points.</div></div>` : '';
 
   // Rows scored under retired thresholds are held out, not pooled.
   const stale = root.rules_stale
