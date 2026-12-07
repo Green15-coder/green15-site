@@ -1596,9 +1596,11 @@ body.trayon #totop{bottom:calc(var(--trayh,120px) + 12px)}
     <div class="hrow"><h2>Staking</h2>
       <div class="search" style="max-width:190px">
         <span class="eyebrow">Bankroll</span>
-        <input id="bank" type="number" min="1" step="1" value="100"
+        <input id="bank" type="number" min="1" step="1" value="30"
                inputmode="decimal" style="text-align:right">
       </div></div>
+    <div id="singles20"></div>
+    <h3 style="margin:16px 0 6px">Kelly sizing</h3>
     <p class="traynote" id="stakenote"></p>
     <div class="tscroll"><table>
       <thead><tr><th>Selection</th><th>Price</th><th>% of roll</th><th>Stake</th></tr></thead>
@@ -9810,9 +9812,58 @@ if (typeof document !== 'undefined') {
 }
 
 /* ---------- staking ---------- */
+/* TOP 20 SINGLES (rev S1). Twenty straight bets at -150 to +100,
+   ranked on chance minus break-even, one prop per player, only sides
+   Fanatics takes. Each single is the roll / 20, re-set every day. The
+   record under it is the same rule on graded days, so one good week
+   is always read next to the rest. */
+function drawSingles(roll){
+  const S = D.singles || {};
+  const el = $('singles20');
+  if (!el) return;
+  const N = S.n || 20, per = roll / N;
+  const fmt = (p) => (p > 0 ? '+' : '') + p;
+  const pct = (x) => (100 * x).toFixed(1) + '%';
+  const sign = (x) => (x > 0 ? '+' : x < 0 ? '-' : '') + '$' + Math.abs(x).toFixed(2);
+  const today = S.today || [];
+  const rows = today.map((r, i) => `<tr>
+    <td>${i + 1}. ${esc(r.pl)} ${esc(r.sd)} ${r.ln ?? ''}
+      <small class="dim">${esc(r.sp)} ${esc((r.mk || '').replace(/_/g, ' '))}</small></td>
+    <td>${fmt(r.pr)}</td>
+    <td>${pct(r.ch)} <small class="dim">needs ${pct(r.be)}</small></td>
+    <td class="pos">$${per.toFixed(2)}</td></tr>`).join('')
+    || `<tr><td colspan="4" class="dim">No singles for ${esc(S.day || 'today')} yet \u2014 the list fills when the slate is logged.</td></tr>`;
+  const H = S.history || [];
+  const hrows = H.map(h => `<tr><td>${esc(dayTxt(h.day))}</td><td>${h.w}-${h.l}</td>
+    <td class="${h.units >= 0 ? 'pos' : 'neg'}">${h.units >= 0 ? '+' : ''}${h.units.toFixed(2)}u</td>
+    <td>$${h.stake.toFixed(2)}</td><td class="${h.pnl >= 0 ? 'pos' : 'neg'}">${sign(h.pnl)}</td>
+    <td>$${h.bank.toFixed(2)}</td></tr>`).join('');
+  const A = S.all;
+  el.innerHTML = `<h3 style="margin:4px 0 6px">Top ${N} singles \u2014 ${fmt(S.min_price ?? -150)} or better</h3>
+    <p class="traynote">Twenty straight bets, priced ${fmt(S.min_price ?? -150)} to ${fmt(S.max_price ?? 100)},
+      ranked by how far the chance clears what the price needs. One prop per player, and only sides
+      Fanatics takes. Each single is your roll \u00f7 ${N}: <b>$${per.toFixed(2)}</b> on a
+      $${roll.toFixed(0)} roll. Re-set it each day to the new roll.</p>
+    <div class="tscroll"><table>
+      <thead><tr><th>Single</th><th>Price</th><th>Chance</th><th>Stake</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    ${H.length ? `<details style="margin-top:8px" open><summary><b>Last ${H.length} graded days, $${(S.start || 30).toFixed(0)} start:
+      $${(S.bank || 0).toFixed(2)}</b></summary>
+      <div class="tscroll"><table><thead><tr><th>Day</th><th>W-L</th><th>Units</th><th>Each</th><th>Day</th><th>Roll</th></tr></thead>
+      <tbody>${hrows}</tbody></table></div></details>` : ''}
+    ${A ? `<div class="callout warn" style="margin-top:8px">
+      <b>Every graded day since ${esc(dayTxt(A.since))}: ${A.w}-${A.l}, ${A.units >= 0 ? '+' : ''}${A.units}u
+      (${A.roi >= 0 ? '+' : ''}${A.roi}% per bet).</b> This rule was the best of twelve on the week of Nov 29 \u2013 Dec 5,
+      so that week flatters it; the line above is every graded day. At roll \u00f7 ${N} a single, $${(S.start || 30).toFixed(0)}
+      on day one would be $${A.bank_full.toFixed(2)} now; at roll \u00f7 100 (a fifth of the roll a day)
+      it would be $${A.bank_fifth.toFixed(2)}. Staking the whole roll every day makes a small losing rate
+      into a large loss.</div>` : ''}`;
+}
+
 function drawStakes(){
   const S = D.stakes || {rows:[], blocked:{}};
-  const roll = Math.max(1, parseFloat($('bank').value) || 100);
+  const roll = Math.max(1, parseFloat($('bank').value) || 30);
+  drawSingles(roll);
   if (S.error) { $('stakenote').textContent = S.error; return; }
 
   $('stakenote').innerHTML =
