@@ -1929,7 +1929,7 @@ body.trayon #totop{bottom:calc(var(--trayh,120px) + 12px)}
 let D = null, PROPS = [], SEL = new Map(), OPEN = new Set();
 const F = {sport:new Set(), tier:new Set(), side:new Set(), bar:new Set(),
            trk:new Set(), mk:new Set(), odds:new Set(), trend:new Set(),
-           game:new Set(), start:new Set(), def:new Set(), grade:new Set()};
+           game:new Set(), start:new Set(), def:new Set(), grade:new Set(), rot:new Set()};
 const $ = id => document.getElementById(id);
 
 const dec = p => p > 0 ? 1 + p/100 : 1 + 100/Math.abs(p);
@@ -2048,6 +2048,9 @@ const FILTERS = [
      what it concedes in this stat (to his position when there is a
      position split), 1 = concedes least. A row with no ranked or
      graded defence is a pass under this filter, never a guess. */
+  /* Team minutes rank over his last five team games (NBA minutes,
+     NHL ice time), 1 = most. The Top 20 singles take NBA top 7 only. */
+  ['Rotation','rot', () => PROPS.some(p => p.rk) ? ['top 5','top 7','8th or lower'] : []],
   ['Defense','def', () => DEF_OPTS.filter(o =>
     PROPS.some(p => defTags(p).has(o)))],
   /* Several prop types at once -- points AND rebounds AND assists --
@@ -2188,7 +2191,7 @@ function drawHero(){
   // list the reader is no longer looking at.
   const plain = !($('q').value || '').trim()
     && !F.sport.size && !F.tier.size && !F.side.size && !F.bar.size
-    && !F.trk.size && !F.mk.size && !F.odds.size && !F.trend.size && !F.game.size && !F.start.size && !F.def.size && !F.grade.size
+    && !F.trk.size && !F.mk.size && !F.odds.size && !F.trend.size && !F.game.size && !F.start.size && !F.def.size && !F.grade.size && !F.rot.size
     && BVIEW !== 'pending' && BVIEW !== 'team' && !TOPSIDE[BVIEW] && SORT === 'score';
   if (!plain) { el.innerHTML = ''; return; }
   const top = PROPS.filter(p => p.elig !== false && p.kd !== 'team' && (SHOWLOW || !belowFloor(p)))
@@ -2225,7 +2228,7 @@ function drawHero(){
 // one row of buttons instead of five rows of chips to scroll past.
 const CLEAR_LABEL = {sport: 'all sports', tier: 'all tiers', side: 'both sides',
   bar: 'no minimum', trend: 'any trend', game: 'all games', start: 'any start', trk: 'tracked or not', mk: 'all props', odds: 'any price',
-  def: 'any defense'};
+  def: 'any defense', rot: 'any rotation'};
 
 /* Board order. The evidence score is the default because it is what
    the tiers are built on; model probability, edge and price are a
@@ -2383,6 +2386,10 @@ function matches(p){
   if (F.odds.size  && !F.odds.has(priceBand(p.pr))) return false;
   if (F.game.size  && !F.game.has(p.mu)) return false;
   if (F.start.size && !F.start.has(startTxt(p) || 'time unknown')) return false;
+  if (F.rot.size) {
+    const k = p.rk || 0;
+    if (![...F.rot].some(v => v === 'top 5' ? k && k <= 5 : v === 'top 7' ? k && k <= 7 : k > 7)) return false;
+  }
   if (F.def.size) {
     const t = defTags(p);
     if (![...F.def].some(v => t.has(v))) return false;
@@ -5577,6 +5584,15 @@ function sheetProp(){
   const p = (sw != null && (PROPS.find(q => q.i === sw) || ALLP.find(q => q.i === sw))) || p0;
   return {p0, p};
 }
+/* Rotation rank (team minutes or ice time, last five team games) and
+   the opponent's points-type allowance to his position (NBA, last ten
+   games). Display only: no grade or bet rule reads either. */
+function featLine(p){
+  const g = p.dp && (p.dp.grp === 'G' ? 'guards' : p.dp.grp === 'C' ? 'centers' : 'forwards');
+  const bits = [p.rk ? `Rotation #${p.rk} on his team` : '',
+    p.dp ? `${esc(p.dp.opp || 'Opponent')} allows ${p.dp.pg} a game to ${g}, #${p.dp.rank} most of ${p.dp.of} (${(+p.dp.ratio).toFixed(2)}x avg)` : ''].filter(Boolean);
+  return bits.length ? `<span class="sub dim">${bits.join(' \u00b7 ')}</span>` : '';
+}
 function renderSheet(){
   const el = $('sheet'), sb = $('sheetbody');
   const pp = SHEET != null ? sheetProp() : null;
@@ -5586,7 +5602,7 @@ function renderSheet(){
   const on = SEL.has(p.i);
   $('sheettitle').innerHTML = `${avatar(p, 44, 'avsheet')}<span class="nm">${headline(p)}</span>
     <span class="sub">${esc((p.mk || '').replace(/_/g, ' '))} \u00b7 ${sico(p.sp)}${esc(p.sp)} ${vs(p)}${
-      startTxt(p) ? ` \u00b7 ${clockHtml(p)}` : ''}${startedNow(p) || gameFinal(p) ? ' \u00b7 <b class="lvdot">started</b>' : ''}</span>`;
+      startTxt(p) ? ` \u00b7 ${clockHtml(p)}` : ''}${startedNow(p) || gameFinal(p) ? ' \u00b7 <b class="lvdot">started</b>' : ''}</span>${featLine(p)}`;
   const add = $('sheetadd');
   add.dataset.sel = p.i; add.setAttribute('aria-pressed', String(on));
   add.textContent = on ? '\u2713 in slip' : '+ slip';
@@ -9827,13 +9843,41 @@ function drawSingles(roll){
   const pct = (x) => (100 * x).toFixed(1) + '%';
   const sign = (x) => (x > 0 ? '+' : x < 0 ? '-' : '') + '$' + Math.abs(x).toFixed(2);
   const today = S.today || [];
+  const ageTxt = (m) => m == null ? '' : m < 60 ? `${m} min` : `${(m / 60).toFixed(m < 600 ? 1 : 0)}h`;
+  const ags = today.map(r => r.ag).filter(v => v != null), ag0 = ags.length ? Math.min(...ags) : null;
+  const lab = (r) => r.kd === 'team' ? `${esc(r.sd)} ${r.ln > 0 ? '+' : ''}${r.ln ?? ''} <small class="dim">${esc(r.mu || '')}</small>` : `${esc(r.pl)} ${esc(r.sd)} ${r.ln ?? ''}`;
+  const extra = (r) => [
+    r.rk ? `<small><b>Rotation #${r.rk}</b></small>` : '',
+    r.dp ? `<small class="dim">${esc(r.dp.opp || 'Opp')} allows ${r.dp.pg} a game to ${esc(r.dp.grp === 'G' ? 'guards' : r.dp.grp === 'C' ? 'centers' : 'forwards')}, #${r.dp.rank} most of ${r.dp.of} (${(+r.dp.ratio).toFixed(2)}x avg)</small>` : '',
+    r.ag != null && r.ag - ag0 >= 60 ? `<small class="dim">priced ${ageTxt(r.ag)} ago, check the Fanatics price</small>` : '',
+    r.clv != null ? `<small class="${r.clv > 0 ? 'pos' : r.clv < 0 ? 'neg' : 'dim'}">close ${r.clv > 0 ? '+' : ''}${r.clv}</small>` : ''
+  ].filter(Boolean).join('<br>');
   const rows = today.map((r, i) => `<tr>
-    <td>${i + 1}. ${esc(r.pl)} ${esc(r.sd)} ${r.ln ?? ''}
-      <small class="dim">${esc(r.sp)} ${esc((r.mk || '').replace(/_/g, ' '))}</small></td>
+    <td>${i + 1}. ${lab(r)}
+      <small class="dim">${esc(r.sp)} ${esc((r.mk || '').replace(/_/g, ' '))}</small>${extra(r) ? '<br>' + extra(r) : ''}</td>
     <td>${fmt(r.pr)}</td>
     <td style="white-space:nowrap">${pct(r.ch)}<br><small class="dim">needs ${pct(r.be)}</small>${r.mf != null ? `<br><small class="dim">market ${pct(r.mf)}</small>` : ''}${r.bk ? `<br><small class="dim">${r.bk} books</small>` : ''}</td>
     <td class="pos">$${per.toFixed(2)}</td></tr>`).join('')
     || `<tr><td colspan="4" class="dim">No singles for ${esc(S.day || 'today')} yet \u2014 the list fills when the slate is logged.</td></tr>`;
+  const rrBox = (B, rec, title, what) => {
+    const legs = B ? (B.legs || []).map((r, i) => `<tr><td>${i + 1}. ${lab(r)}
+      <small class="dim">${esc(r.sp)} ${esc((r.mk || '').replace(/_/g, ' '))}</small></td><td>${fmt(r.pr)}</td></tr>`).join('') : '';
+    const R = rec ? `<p class="traynote"><b>Record since ${esc(dayTxt(rec.since))}: ${rec.days} days, ${sign(rec.profit)} on $${rec.staked.toFixed(0)}
+      (${rec.roi >= 0 ? '+' : ''}${rec.roi}%), up on ${rec.up} of ${rec.days} days.</b> A few big days carry it; expect long dry runs.</p>` : '';
+    return `<details style="margin-top:8px"${B ? ' open' : ''}><summary><b>${title}</b></summary>
+      <p class="traynote">${what}</p>
+      ${B ? `<p class="traynote">${B.tickets} tickets at $${B.per.toFixed(2)} each, $${B.stake.toFixed(0)} total.
+        If every leg hits: $${B.max_back.toFixed(2)} back.</p>
+        <div class="tscroll"><table><thead><tr><th>Leg</th><th>Price</th></tr></thead><tbody>${legs}</tbody></table></div>`
+        : `<p class="traynote dim">Not enough legs today (needs ${(S.rr_rule || {}).min_legs || 4}); no box.</p>`}
+      ${R}</details>`;
+  };
+  const RRr = S.rr_rule || {};
+  const rrHtml = rrBox(S.rr, S.rr_rec, `$${RRr.stake || 20} round robin \u2014 top ${RRr.legs || 5} singles`,
+      `The top ${RRr.legs || 5} of today's list (one per game), every 2-leg and 3-leg parlay, all at Fanatics prices. Skipped under ${RRr.min_legs || 4} legs.`)
+    + rrBox(S.rr8, S.rr8_rec, `+800 box \u2014 3-leg parlays, legs ${fmt((RRr.rr8_price || [108])[0])} to ${fmt((RRr.rr8_price || [0, 150])[1])}`,
+      `Same filters as the singles (no NHL players, NBA top ${S.rot_max || 7} in minutes), legs priced ${fmt((RRr.rr8_price || [108])[0])} to ${fmt((RRr.rr8_price || [0, 150])[1])}, every 3-leg parlay. High swing: most days lose.`);
+  const C = (S.all || {}).clv;
   const H = S.history || [];
   const hrows = H.map(h => `<tr><td>${esc(dayTxt(h.day))}</td><td>${h.w}-${h.l}</td>
     <td class="${h.units >= 0 ? 'pos' : 'neg'}">${h.units >= 0 ? '+' : ''}${h.units.toFixed(2)}u</td>
@@ -9841,13 +9885,17 @@ function drawSingles(roll){
     <td>$${h.bank.toFixed(2)}</td></tr>`).join('');
   const A = S.all;
   el.innerHTML = `<h3 style="margin:4px 0 6px">Top ${N} singles \u2014 ${fmt(S.min_price ?? -150)} or better</h3>
-    <p class="traynote">Up to ${N} straight bets, priced ${fmt(S.min_price ?? -150)} to ${fmt(S.max_price ?? 100)},
+    <p class="traynote">Up to ${N} straight bets, priced ${fmt(S.min_price ?? -150)} to ${fmt(S.max_price ?? 120)},
       ranked by how far the chance clears what the price needs. One prop per player, only sides
       Fanatics takes, and only props at least ${S.min_books || 3} books price, so the chance is a market
-      consensus. A chance more than ${Math.round(100 * (S.max_value ?? 0.06))} points over what the price
+      consensus. ${(S.no_players || []).length ? `No ${esc(S.no_players.join(', '))} player props (they lost in every version tested). ` : ''}NBA players
+      must be top ${S.rot_max || 7} on their team in minutes over the last five games; NBA spreads are in.
+      A chance more than ${Math.round(100 * (S.max_value ?? 0.06))} points over what the price
       needs is left off as a stale price. Each single is your roll \u00f7 ${N}: <b>$${per.toFixed(2)}</b> on a
       $${roll.toFixed(0)} roll, even on a short day. Re-set it each day to the new roll. "Market" is the
-      books' own no-vig chance; when it sits under "needs", the books price the bet as a loser.</p>
+      books' own no-vig chance; when it sits under "needs", the books price the bet as a loser.
+      "Close" is how far the line moved your way by game time (beating the close is the early sign of an edge).</p>
+    ${ag0 != null ? `<p class="traynote"><b>Prices logged ${ageTxt(ag0)} ago${ag0 >= 180 ? '; check each price at Fanatics before betting' : ''}.</b></p>` : ''}
     <div class="tscroll"><table>
       <thead><tr><th>Single</th><th>Price</th><th>Chance</th><th>Stake</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
@@ -9861,7 +9909,9 @@ function drawSingles(roll){
       No ranking tested beats the books' price over every graded day; one good week is not an edge. At roll \u00f7 ${N} a single, $${(S.start || 30).toFixed(0)}
       on day one would be $${A.bank_full.toFixed(2)} now; at roll \u00f7 100 (a fifth of the roll a day)
       it would be $${A.bank_fifth.toFixed(2)}. Staking the whole roll every day turns a near-even record
-      into a loss: a losing day shrinks every stake after it.</div>` : ''}`;
+      into a loss: a losing day shrinks every stake after it.${A.flat30 != null ? ` A flat $30 a day split across the list: ${sign(A.flat30)}.` : ''}
+      ${C ? `<br>Beat the closing line on ${C.beat} of ${C.n} graded picks, lost it on ${C.lost} (avg ${C.avg >= 0 ? '+' : ''}${C.avg}).` : ''}</div>` : ''}
+    ${rrHtml}`;
 }
 
 function drawStakes(){
