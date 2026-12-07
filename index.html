@@ -10,6 +10,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F3EE">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101309">
+<link rel="preconnect" href="https://qwjwddeofaukumejrvcv.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: a ledger you can interrogate. Sticky tabs, a filter rail,
@@ -1462,16 +1467,869 @@ body.trayon #totop{bottom:calc(var(--trayh,120px) + 12px)}
 .pleg-go{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-family:var(--m);
   font-size:10.5px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--over)}
 .pleg-go:hover{background:color-mix(in srgb,var(--over) 12%,transparent)}
+/* SIGN-IN GATE AND ADMIN (v12.0). Invite-only accounts on Supabase;
+   every open is logged so the admin can see who uses the app, who
+   invited whom, and when one account shows up on many devices. */
+.g15g{position:fixed;inset:0;z-index:9000;background:var(--paper);color:var(--ink);overflow-y:auto;
+  display:flex;align-items:flex-start;justify-content:center;padding:max(40px,env(safe-area-inset-top)) 16px 40px}
+.g15g[hidden]{display:none}
+.g15g .gbox{width:100%;max-width:380px;margin-top:6vh}
+.g15g .glogo{display:flex;align-items:center;gap:10px;font-family:var(--d);font-weight:900;font-size:28px;margin-bottom:6px}
+.g15g .glogo svg{width:30px;height:33px;color:var(--clover)}
+.g15g .gsub{color:var(--ink-2);font-size:13.5px;line-height:1.45;margin:0 0 18px}
+.g15g .gseg{display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--raise);margin-bottom:14px}
+.g15g .gseg button{flex:1;border:0;background:transparent;color:var(--ink-2);font:600 13px var(--b);padding:8px;border-radius:8px;cursor:pointer}
+.g15g .gseg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.g15g label{display:block;font-size:12px;color:var(--ink-2);margin:10px 0 4px}
+.g15g input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--rule);
+  background:var(--card);color:var(--ink);font:15px var(--b)}
+.g15g input:focus{outline:2px solid var(--clover);outline-offset:1px}
+.g15g .gbtn{width:100%;margin-top:16px;padding:12px;border:0;border-radius:10px;background:var(--clover);
+  color:var(--on-clover);font:700 15px var(--b);cursor:pointer}
+.g15g .gbtn[disabled]{opacity:.6;cursor:default}
+.g15g .gmsg{min-height:18px;margin-top:10px;font-size:13px;line-height:1.4;color:var(--under)}
+.g15g .gmsg.ok{color:var(--over)}
+.g15g .gfoot{margin-top:18px;font-size:12px;color:var(--ink-2);line-height:1.5}
+.g15g .glink{background:none;border:0;padding:0;color:var(--clover);font:inherit;text-decoration:underline;cursor:pointer}
+.acctbtn{margin-left:6px}
+.g15p{position:fixed;inset:0;z-index:8000;background:var(--paper);color:var(--ink);overflow-y:auto;
+  padding:max(14px,env(safe-area-inset-top)) 14px 60px}
+.g15p[hidden]{display:none}
+.g15p .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:980px;margin:0 auto 12px}
+.g15p .ph h2{font-family:var(--d);font-size:22px;margin:0}
+.g15p .pbody{max-width:980px;margin:0 auto}
+.g15p .pclose{border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:600 13px var(--b);cursor:pointer}
+.g15p .pcard{border:1px solid var(--rule);background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.g15p .pcard h3{font-family:var(--d);font-size:15px;margin:0 0 8px}
+.g15p .pnote{font-size:12px;color:var(--ink-2);line-height:1.45;margin:4px 0 0}
+.g15p .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.g15p .kpi{border:1px solid var(--rule);background:var(--card);border-radius:12px;padding:10px 12px}
+.g15p .kpi .kl{font-size:11.5px;color:var(--ink-2)} .g15p .kpi .kn{font-family:var(--m);font-size:22px;font-weight:600;margin-top:2px}
+.g15p .kpi.warn .kn{color:var(--under)}
+.g15p .urow{border-top:1px solid var(--rule);padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:13px}
+.g15p .urow:first-of-type{border-top:0}
+.g15p .uname{font-weight:600} .g15p .umeta{grid-column:1/-1;color:var(--ink-2);font-size:12px;line-height:1.5;font-family:var(--m)}
+.g15p .ubtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:flex-start}
+.g15p .sbtn{border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:8px;padding:5px 9px;font:600 12px var(--b);cursor:pointer}
+.g15p .sbtn.bad{color:var(--under)} .g15p .sbtn.good{color:var(--over)}
+.g15p .tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;margin-left:6px;vertical-align:1px}
+.g15p .tag.adm{background:var(--clover-soft);color:var(--clover)}
+.g15p .tag.blk{background:color-mix(in srgb,var(--under) 16%,transparent);color:var(--under)}
+.g15p .tag.flag{background:var(--hold-bg);color:var(--hold)}
+.g15p .tree{font-size:13px;line-height:1.7} .g15p .tree ul{margin:0;padding-left:18px} .g15p .tree .tm{color:var(--ink-2);font-size:11.5px;font-family:var(--m)}
+.g15p .feed{font-family:var(--m);font-size:11.5px;line-height:1.7;max-height:420px;overflow:auto}
+.g15p .feed div{border-top:1px solid var(--rule);padding:3px 0}
+.g15p .frm{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.g15p .frm label{font-size:11.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:3px}
+.g15p .frm input{padding:7px 9px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font:13px var(--b);width:150px}
+.g15p .frm input[type=number]{width:70px}
+.g15p .code{font-family:var(--m);font-weight:600;letter-spacing:.5px}
+.g15p .share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.g15p .share input{flex:1;min-width:200px;padding:8px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font:12.5px var(--m)}
+.g15p .seg2{display:flex;gap:4px;margin:0 0 12px;flex-wrap:wrap}
+.g15p .seg2 button{border:1px solid var(--rule);background:var(--card);color:var(--ink-2);border-radius:999px;padding:6px 12px;font:600 12.5px var(--b);cursor:pointer}
+.g15p .seg2 button[aria-pressed="true"]{background:var(--clover);color:var(--on-clover);border-color:var(--clover)}
+/* MOTION (v12.1). One layer, all of it off under reduced motion.
+   Rows animate only when they are NEW to the list (a filter change,
+   a new board), never on the once-a-minute clock redraw. */
+@media (prefers-reduced-motion:no-preference){
+  [id^="tab-"]:not([hidden]){animation:g15tab .32s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes g15tab{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  #rows>.row.rin{animation:g15up .42s cubic-bezier(.2,.8,.2,1) var(--d,0ms) both}
+  @keyframes g15up{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  .row.rin .grade{animation:g15pop .5s cubic-bezier(.3,1.6,.5,1) calc(var(--d,0ms) + 160ms) both}
+  @keyframes g15pop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+  .grade.g-Ap,.grade.g-A{position:relative;overflow:hidden}
+  .grade.g-Ap::after,.grade.g-A::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+    transform:translateX(-120%);animation:g15shine 3.6s ease-in-out 1.2s infinite}
+  @keyframes g15shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+  nav.tabs button{transition:color .2s ease,border-color .25s ease,transform .12s ease}
+  nav.tabs button:active{transform:scale(.94)}
+  nav.tabs button[aria-selected="true"]{animation:g15tabpop .3s cubic-bezier(.3,1.5,.5,1)}
+  @keyframes g15tabpop{from{transform:scale(.92)}to{transform:none}}
+  .add,.pick,.refbtn,.sbtn,.gbtn,.more,button.chip{transition:transform .12s ease,background .18s ease,color .18s ease,border-color .18s ease}
+  .add:active,.refbtn:active,.sbtn:active,.gbtn:active,.more:active{transform:scale(.93)}
+  .pick:active{transform:scale(.985)}
+  .add[aria-pressed="true"]{animation:g15pop .38s cubic-bezier(.3,1.6,.5,1)}
+  header h1 .logo{animation:g15bloom .9s cubic-bezier(.3,1.4,.5,1) .1s both;transform-origin:50% 45%}
+  @keyframes g15bloom{from{transform:rotate(-120deg) scale(.3);opacity:0}to{transform:translateY(-.02em);opacity:1}}
+  header h1:active .logo{animation:g15twirl .7s cubic-bezier(.3,1.3,.5,1)}
+  @keyframes g15twirl{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .live .dot{animation:g15pulse 2.2s ease-out infinite}
+  @keyframes g15pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--clover) 55%,transparent)}70%,100%{box-shadow:0 0 0 7px transparent}}
+  .strip:empty{min-height:58px;background:linear-gradient(90deg,var(--card) 25%,var(--raise,var(--rule)) 50%,var(--card) 75%);
+    background-size:200% 100%;animation:g15skel 1.3s linear 8}
+  #rows:empty:not(.done){min-height:0}
+  @keyframes g15skel{from{background-position:200% 0}to{background-position:-200% 0}}
+  .sheet{animation:g15sheet .38s cubic-bezier(.2,.9,.25,1.05) both}
+  @keyframes g15sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .g15g .glogo svg{animation:g15bloom 1s cubic-bezier(.3,1.4,.5,1) both}
+  .g15g .gbox>*{animation:g15up .5s cubic-bezier(.2,.8,.2,1) both}
+  .g15g .gbox>*:nth-child(2){animation-delay:.12s}
+  .g15p:not([hidden]) .pbody>*{animation:g15up .4s cubic-bezier(.2,.8,.2,1) both}
+  .g15p .pbody>*:nth-child(2){animation-delay:.05s} .g15p .pbody>*:nth-child(3){animation-delay:.1s}
+  .g15p .pbody>*:nth-child(4){animation-delay:.15s} .g15p .pbody>*:nth-child(5){animation-delay:.2s}
+}
+/* Leaf burst + toast: the reward moment (Clover Points, a code made). */
+.g15leaf{position:fixed;z-index:9500;width:14px;height:16px;pointer-events:none;color:var(--clover);
+  left:0;top:0;will-change:transform,opacity}
+.g15toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:9400;
+  transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--paper);border-radius:999px;
+  padding:10px 16px;font:700 13.5px var(--b);box-shadow:0 10px 30px -10px rgba(0,0,0,.5);
+  transition:transform .4s cubic-bezier(.3,1.4,.5,1),opacity .3s ease;max-width:calc(100vw - 32px);text-align:center}
+.g15toast.on{transform:translate(-50%,0);opacity:1}
+/* CLOVER POINTS (referral program, May 2026 spec). */
+.g15p .clv{position:relative;overflow:hidden;background:
+  radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--clover) 18%,transparent),transparent 60%),var(--card)}
+.g15p .clvhero{display:flex;align-items:center;gap:14px}
+.g15p .clvlogo{width:62px;height:68px;color:var(--clover);flex:0 0 auto;transform-origin:50% 45%}
+.g15p .clvlogo.s0{transform:scale(.62)} .g15p .clvlogo.s1{transform:scale(.78)} .g15p .clvlogo.s2{transform:scale(.92)}
+.g15p .clvlogo.s3{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--clover) 60%,transparent))}
+.g15p .clvk{font-size:11.5px;color:var(--ink-2);letter-spacing:.04em;text-transform:uppercase}
+.g15p .clvn{font-family:var(--d);font-weight:900;font-size:40px;line-height:1;letter-spacing:-.02em}
+.g15p .clvst{font-size:13px;font-weight:600;margin-top:3px}
+.g15p .fnd{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:999px;font:700 11px var(--m);
+  color:#3b2a00;background:linear-gradient(100deg,#d9a92b,#ffe9a3 45%,#d9a92b);background-size:220% 100%}
+.g15p .clvbar{height:10px;border-radius:99px;background:var(--raise,var(--rule));overflow:hidden;margin:14px 0 4px}
+.g15p .clvbar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--clover),color-mix(in srgb,var(--clover) 55%,#fff));transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.g15p .stg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 2px;font-size:11px;text-align:center;color:var(--ink-2)}
+.g15p .stg span{padding:5px 2px;border-radius:8px;border:1px solid var(--rule)}
+.g15p .stg span.on{border-color:var(--clover);color:var(--clover);font-weight:700;background:var(--clover-soft)}
+.g15p .bdg{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px}
+.g15p .bdg div{border:1px solid var(--rule);border-radius:12px;padding:10px 8px;text-align:center;font-size:12px;line-height:1.35}
+.g15p .bdg b{display:block;font-size:13px;margin-bottom:2px}
+.g15p .bdg div.lock{opacity:.42;filter:grayscale(1)}
+.g15p .bdg div.got{border-color:var(--clover);background:var(--clover-soft)}
+.g15p .bdg svg{width:26px;height:28px;color:var(--clover);display:block;margin:0 auto 4px}
+.g15p .lb{counter-reset:lb}
+.g15p .lb div{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:8px 6px;border-top:1px solid var(--rule);font-size:13px}
+.g15p .lb div:first-child{border-top:0}
+.g15p .lb div.me{background:var(--clover-soft);border-radius:8px;font-weight:700}
+.g15p .lb .rk{font:700 12px var(--m);color:var(--ink-2)} .g15p .lb .lpt{font:700 13px var(--m);color:var(--clover)}
+.g15p .rules{margin:6px 0 0;padding-left:18px;font-size:12.5px;line-height:1.7}
+@media (prefers-reduced-motion:no-preference){
+  .g15p .clvlogo{animation:g15grow 1.1s cubic-bezier(.3,1.4,.5,1) both}
+  @keyframes g15grow{from{transform:rotate(-90deg) scale(.2);opacity:0}}
+  .g15p .fnd{animation:g15gold 3s linear infinite}
+  @keyframes g15gold{from{background-position:220% 0}to{background-position:-20% 0}}
+  .g15p .bdg div.got svg{animation:g15sway 3s ease-in-out infinite;transform-origin:50% 90%}
+  @keyframes g15sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+  .g15p .lb div{animation:g15up .4s cubic-bezier(.2,.8,.2,1) both}
+}
+/* GAME + ADMIN CONTROL (v12.2): check-in, Lucky Spin, shop, cosmetics,
+   announcement banner, admin settings and model-care tables. */
+.g15ann{display:flex;align-items:center;gap:10px;margin:6px 0 2px;padding:9px 12px;border-radius:12px;font:600 13px/1.4 var(--b);
+  border:1px solid var(--rule);background:var(--card)}
+.g15ann span{flex:1} .g15ann button{border:0;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px}
+.g15ann.info{border-color:var(--clover);background:var(--clover-soft)}
+.g15ann.good{border-color:var(--up-edge);background:var(--up-bg);color:var(--up-ink)}
+.g15ann.warn{border-color:var(--hold);background:var(--hold-bg);color:var(--hold)}
+.g15p .gact{width:100%;margin-top:10px;border:0;border-radius:12px;padding:12px;font:800 14px var(--d);letter-spacing:.01em;cursor:pointer;
+  background:var(--clover);color:var(--on-clover);box-shadow:0 8px 20px -12px var(--clover)}
+.g15p .gact:disabled{opacity:.55;cursor:default;box-shadow:none}
+.g15p .gckh{display:flex;gap:12px;align-items:center}
+.g15p .gckn{font:700 15px var(--b);margin-top:2px} .g15p .gckn b{font:900 26px var(--d)}
+.g15p .flame{width:38px;height:48px;flex:0 0 auto;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:var(--rule);opacity:.5}
+.g15p .flame.lit{opacity:1;background:radial-gradient(60% 50% at 50% 70%,#fff6c2,#ffb21e 45%,#ff5a1f 80%,transparent 81%);
+  filter:drop-shadow(0 0 10px rgba(255,140,30,.55))}
+.g15p .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.g15p .wk i{height:9px;border-radius:99px;background:var(--raise,var(--rule))}
+.g15p .wk i.on{background:linear-gradient(90deg,#ffb21e,#ff5a1f)} .g15p .wk i.big{outline:1px dashed var(--ink-2);outline-offset:2px}
+.g15p .wheel{display:flex;justify-content:center;margin:4px 0 2px}
+.g15p .wsv{width:min(260px,78vw);height:auto;overflow:visible}
+.g15p .wrot{transform-origin:0 0;transform-box:view-box}
+.g15p .ws{stroke:var(--card);stroke-width:1.5} .g15p .ws0{fill:var(--clover)} .g15p .ws1{fill:color-mix(in srgb,var(--clover) 62%,var(--card))}
+.g15p .ws2{fill:#d9a92b} .g15p .ws.wnone{fill:var(--raise,var(--rule))}
+.g15p .wt{font:800 10px var(--b);fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
+.g15p .whub{fill:var(--ink)} .g15p .wptr{fill:var(--ink);filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.g15p .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
+.g15p .shop .it{border:1px solid var(--rule);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2)}
+.g15p .shop .it b{color:var(--ink);font-size:13px} .g15p .shop .it .sbtn{margin-top:auto;align-self:flex-start}
+.g15p .shop .it.eqd{border-color:var(--clover);background:var(--clover-soft)}
+.g15p .sw{height:34px;border-radius:9px;margin-bottom:4px;background:var(--raise,var(--rule))}
+.g15p .sw.theme_gold{background:linear-gradient(120deg,#8A6A12,#E0B54A)} .g15p .sw.theme_ice{background:linear-gradient(120deg,#1F6F99,#6CC4EE)}
+.g15p .sw.theme_ruby{background:linear-gradient(120deg,#A3324A,#F07A8E)} .g15p .sw.theme_midnight{background:linear-gradient(120deg,#20285f,#9AA6FF)}
+.g15p .sw.frame_gold{background:var(--card);box-shadow:inset 0 0 0 3px #d9a92b} .g15p .sw.frame_emerald{background:var(--card);box-shadow:inset 0 0 0 3px #2fae6a}
+.g15p .sw.shimmer{background:linear-gradient(100deg,var(--clover),#fff 50%,var(--clover));background-size:220% 100%}
+.g15p .sw.crest{background:radial-gradient(circle at 50% 55%,#d9a92b 0 30%,transparent 31%),var(--raise,var(--rule))}
+.g15p .lbn.fr{padding:1px 7px;border-radius:999px;box-shadow:0 0 0 2px #d9a92b} .g15p .lbn.fr.frame_emerald{box-shadow:0 0 0 2px #2fae6a}
+.g15p .lbn.shim{background:linear-gradient(100deg,var(--ink) 30%,var(--clover) 50%,var(--ink) 70%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.g15p .crest{display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px;border-radius:2px 2px 6px 6px;
+  background:linear-gradient(#ffe9a3,#d9a92b)}
+.g15p .pos{color:var(--over);font-weight:700} .g15p .neg{color:var(--under);font-weight:700}
+.g15p .frm.col{flex-direction:column;align-items:stretch} .g15p .frm.col input:not([type=checkbox]),.g15p .frm textarea,.g15p .frm select{width:100%;max-width:440px}
+.g15p .frm textarea,.g15p .frm select{padding:7px 9px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font:13px var(--b)}
+.g15p .frm select{width:auto}
+.g15p .frm label.chk{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+.g15p .frm label.chk input{width:auto}
+.g15p .tabsel{border:1px solid var(--rule);border-radius:10px;display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 10px}
+.g15p .tabsel legend{font-size:11.5px;color:var(--ink-2);padding:0 4px}
+.g15p .tw{overflow-x:auto} .g15p .mt{border-collapse:collapse;width:100%;font:12.5px var(--m)}
+.g15p .mt th,.g15p .mt td{padding:6px 8px;border-top:1px solid var(--rule);text-align:right;white-space:nowrap}
+.g15p .mt th:first-child,.g15p .mt td:first-child{text-align:left} .g15p .mt th{color:var(--ink-2);font-weight:600;border-top:0}
+a.sbtn{text-decoration:none;display:inline-block}
+/* Glass header and card lift (v12.2). */
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .dock{background:color-mix(in srgb,var(--paper) 80%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px)}
+  .dock nav.tabs{background:transparent}
+}
+@media (hover:hover) and (pointer:fine){
+  .g15p .pcard,.pcard{transition:transform .2s ease,box-shadow .2s ease}
+  .g15p .pcard:hover,.pcard:hover{transform:translateY(-2px);box-shadow:0 14px 30px -22px rgba(0,0,0,.55)}
+}
+@media (prefers-reduced-motion:no-preference){
+  nav.tabs button{position:relative}
+  nav.tabs button::after{content:'';position:absolute;left:12px;right:12px;bottom:-3px;height:3px;border-radius:3px;background:var(--clover);
+    transform:scaleX(0);transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
+  nav.tabs button[aria-selected="true"]::after{transform:scaleX(1)}
+  .g15ann{animation:g15up .45s cubic-bezier(.2,.8,.2,1) both}
+  .g15p .flame.lit{animation:g15flick 1.6s ease-in-out infinite;transform-origin:50% 90%}
+  @keyframes g15flick{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.06,1.1) rotate(2deg)}}
+  .g15p .wk i.on{animation:g15pop .4s cubic-bezier(.3,1.6,.5,1) both}
+  .g15p .gact:not(:disabled){transition:transform .12s ease} .g15p .gact:not(:disabled):active{transform:scale(.97)}
+  .g15p #g15spin:not(:disabled){animation:g15glow 2.4s ease-in-out infinite}
+  @keyframes g15glow{50%{box-shadow:0 8px 26px -6px var(--clover)}}
+  .g15p .lbn.shim,.g15p .sw.shimmer{animation:g15gold 2.6s linear infinite}
+  .g15p .shop .it{animation:g15up .4s cubic-bezier(.2,.8,.2,1) both}
+}
 </style>
 </head>
 <body>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<div id="g15gate" class="g15g" role="dialog" aria-modal="true" aria-labelledby="g15gt">
+  <div class="gbox">
+    <div class="glogo" id="g15gt"><svg viewBox="-20 -20 40 44" aria-hidden="true"><g fill="currentColor"><path id="lg15g" d="M0 -1 C-2 -5 -2.5 -10 -6.5 -14.5 C-10 -18 -16 -15 -14.5 -10 C-13.5 -6.5 -6 -3.5 0 -1Z"/><use href="#lg15g" transform="scale(-1 1)"/><use href="#lg15g" transform="rotate(180) scale(-1 1)"/><use href="#lg15g" transform="rotate(180)"/></g><path d="M0 1 C1 8 3 14 7 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Green15</div>
+    <div id="g15gv">
+      <p class="gsub">Checking your sign-in…</p>
+    </div>
+  </div>
+</div>
+<div id="g15panel" class="g15p" hidden role="dialog" aria-modal="true" aria-labelledby="g15pt">
+  <div class="ph"><h2 id="g15pt">Account</h2><button class="pclose" type="button" id="g15pclose">Close</button></div>
+  <div class="pbody" id="g15pb"></div>
+</div>
+<script data-g15="auth">
+/* SIGN-IN GATE (v12.0). Green15 is invite only. An account is an
+   email + password created with an invite code; each account gets its
+   own invite link, so every new person is tied to whoever shared it.
+   Each open is logged by the server (time, device, network) for the
+   admin view. The board does not load until this resolves. */
+window.G15A = (() => {
+  const SB_URL = 'https://qwjwddeofaukumejrvcv.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF3andkZGVvZmF1a3VtZWpydmN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzMjkwODUsImV4cCI6MjA5NDkwNTA4NX0.PdYCIGDyhgPaYb8x6tX4E-vnHTZITXgumkCwgp2CjOU';
+  const FN = SB_URL + '/functions/v1/g15-access';
+  const g = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dev = (() => { try { let d = localStorage.getItem('g15dev');
+    if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('g15dev', d); } return d; } catch (_) { return 'nostore'; } })();
+  const sb = window.supabase && window.supabase.createClient
+    ? window.supabase.createClient(SB_URL, SB_KEY, {auth: {persistSession: true, autoRefreshToken: true, storageKey: 'g15auth'}}) : null;
+  let ME = null, resolveReady;
+  const ready = new Promise(r => { resolveReady = r; });
+  const keepMe = m => { try { localStorage.setItem('g15me', JSON.stringify(m)); } catch (_) {} };
+  const cachedMe = () => { try { return JSON.parse(localStorage.getItem('g15me') || 'null'); } catch (_) { return null; } };
+  const inviteFromUrl = (() => { try { return (new URLSearchParams(location.search).get('invite') || '').toUpperCase(); } catch (_) { return ''; } })();
+
+  async function call(action, body, token) {
+    const h = {'Content-Type': 'application/json', apikey: SB_KEY};
+    h.Authorization = 'Bearer ' + (token || SB_KEY);
+    const r = await fetch(FN, {method: 'POST', headers: h, body: JSON.stringify(Object.assign({action, device: dev}, body || {}))});
+    let j = {}; try { j = await r.json(); } catch (_) {}
+    if (!r.ok && !j.error && !j.status) j.error = 'HTTP ' + r.status;
+    return j;
+  }
+  async function token() { if (!sb) return null; const s = await sb.auth.getSession(); return s.data.session ? s.data.session.access_token : null; }
+  async function ping(kind, tab) { const t = await token(); return t ? call('ping', {kind, tab}, t) : {error: 'signed out'}; }
+
+  async function open() {
+    await loadSettings().catch(() => {});
+    const a = SET.app || {};
+    if (a.maintenance && !(ME && ME.role === 'admin')) {
+      g('g15gv').innerHTML = `<p class="gsub">${esc(a.maintenance_msg || 'Green15 is getting an upgrade. Back soon.')}</p><button class="gbtn" type="button" id="g15rl">Try again</button>`;
+      g('g15rl').onclick = () => location.reload();
+      return;
+    }
+    applySettings();
+    g('g15gate').hidden = true;
+    const b = g('acctbtn'); if (b) b.hidden = false;
+    resolveReady(true);
+  }
+  function blocked() {
+    g('g15gv').innerHTML = '<p class="gsub">This account no longer has access to Green15. If you think this is a mistake, contact the person who invited you.</p>';
+    if (sb) sb.auth.signOut();
+    try { localStorage.removeItem('g15me'); } catch (_) {}
+  }
+  function form(mode, msg, ok) {
+    const join = mode === 'join';
+    g('g15gv').innerHTML = `
+      <p class="gsub">${join ? 'Green15 is invite only. Use the invite code or link someone shared with you.' : 'Sign in to see today\'s board.'}</p>
+      <div class="gseg" role="group"><button type="button" data-m="in" aria-pressed="${!join}">Sign in</button><button type="button" data-m="join" aria-pressed="${join}">Join with invite</button></div>
+      <form id="g15f" novalidate>
+        ${join ? '<label for="g15n">Your name</label><input id="g15n" autocomplete="name" required>' : ''}
+        <label for="g15e">Email</label><input id="g15e" type="email" autocomplete="email" inputmode="email" required>
+        <label for="g15pw">Password${join ? ' (8 or more characters)' : ''}</label><input id="g15pw" type="password" autocomplete="${join ? 'new-password' : 'current-password'}" required>
+        ${join ? `<label for="g15c">Invite code</label><input id="g15c" autocapitalize="characters" value="${esc(inviteFromUrl)}" required>` : ''}
+        <button class="gbtn" type="submit" id="g15go">${join ? 'Create account' : 'Sign in'}</button>
+        <div class="gmsg${ok ? ' ok' : ''}" id="g15m" role="status">${esc(msg || '')}</div>
+      </form>
+      <p class="gfoot">${join ? 'Your account gets its own invite link to share.' : 'Forgot your password? Ask the person who invited you to have it reset.'}</p>`;
+    for (const b of g('g15gv').querySelectorAll('.gseg button')) b.onclick = () => form(b.dataset.m);
+    g('g15f').onsubmit = async e => {
+      e.preventDefault();
+      const m = g('g15m'), go = g('g15go');
+      const email = g('g15e').value.trim(), pw = g('g15pw').value;
+      if (!sb) { m.textContent = 'Could not reach sign-in. Check your connection and reload.'; return; }
+      go.disabled = true; m.className = 'gmsg'; m.textContent = join ? 'Creating your account…' : 'Signing in…';
+      try {
+        if (join) {
+          const r = await call('signup', {email, password: pw, name: g('g15n').value, code: g('g15c').value});
+          if (r.error) { m.textContent = r.error; go.disabled = false; return; }
+        }
+        const s = await sb.auth.signInWithPassword({email, password: pw});
+        if (s.error) { m.textContent = /invalid/i.test(s.error.message) ? 'Email or password is wrong.' : s.error.message; go.disabled = false; return; }
+        const p = await ping('login');
+        if (p.status === 'blocked') return blocked();
+        if (p.status !== 'active') { m.textContent = 'This account is not set up. Ask the admin.'; go.disabled = false; return; }
+        ME = p; keepMe(p);
+        try { if (inviteFromUrl) history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
+        open();
+      } catch (err) { m.textContent = 'Could not reach sign-in. Check your connection and try again.'; go.disabled = false; }
+    };
+  }
+  async function start() {
+    if (!sb) {
+      const c = cachedMe();
+      if (c && c.status === 'active') { ME = c; return open(); }
+      g('g15gv').innerHTML = '<p class="gsub">Could not reach sign-in. Check your connection, then reload.</p>';
+      return;
+    }
+    let t = null;
+    try { t = await token(); } catch (_) { t = null; }
+    if (!t) return form(inviteFromUrl ? 'join' : 'in');
+    try {
+      const p = await ping('open');
+      if (p.status === 'blocked') return blocked();
+      if (p.status === 'active') { ME = p; keepMe(p); return open(); }
+      if (p.error === 'signed out' || p.status === 'missing') { await sb.auth.signOut(); return form('in'); }
+      throw new Error(p.error || 'ping');
+    } catch (_) {
+      // Network trouble with a saved session: open on the last known
+      // account rather than lock a phone out of a board it can read.
+      const c = cachedMe();
+      if (c && c.status === 'active') { ME = c; return open(); }
+      form('in', 'Could not reach sign-in. Try again.');
+    }
+  }
+  const seenTabs = new Set();
+  function tab(name) { if (!ME || seenTabs.has(name)) return; seenTabs.add(name); ping('tab', name).catch(() => {}); }
+
+  /* ACCOUNT AND ADMIN PANEL */
+  const ago = ts => { if (!ts) return 'never'; const m = Math.round((Date.now() - new Date(ts).getTime()) / 60000);
+    return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+  const when = ts => ts ? new Date(ts).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
+  const day = ts => ts ? new Date(ts).toLocaleDateString([], {month: 'short', day: 'numeric', year: 'numeric'}) : '';
+  const base = () => location.origin + location.pathname;
+  const link = code => base() + '?invite=' + encodeURIComponent(code);
+  function shareBox(code, note) {
+    const u = link(code);
+    return `<div class="share"><input readonly value="${esc(u)}" aria-label="Invite link"><button class="sbtn" type="button" data-copy="${esc(u)}">Copy</button>${navigator.share ? `<button class="sbtn" type="button" data-share="${esc(u)}">Share</button>` : ''}</div>${note ? `<p class="pnote">${note}</p>` : ''}`;
+  }
+  function wireShare(root) {
+    for (const b of root.querySelectorAll('[data-copy]')) b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch (_) { b.previousElementSibling && b.previousElementSibling.select(); } };
+    for (const b of root.querySelectorAll('[data-share]')) b.onclick = () => navigator.share({title: 'Green15', text: 'Join me on Green15', url: b.dataset.share}).catch(() => {});
+  }
+
+  /* CLOVER POINTS (v12.1). The May 2026 referral plan, built on the
+     invite links: 10 points per person who joins with your link, +5
+     once they are active (opened Green15 on 3 different days), and
+     milestone bonuses at 3, 7 and 14. Points are counted by the
+     database from the invite tree; the phone only shows them. No cash:
+     the rewards are status (stage, badges, founder number, the board). */
+  const LEAF = 'M0 -1 C-2 -5 -2.5 -10 -6.5 -14.5 C-10 -18 -16 -15 -14.5 -10 C-13.5 -6.5 -6 -3.5 0 -1Z';
+  const clover = cls => `<svg class="${cls || ''}" viewBox="-20 -20 40 44" aria-hidden="true"><g fill="currentColor">${
+    ['', 'scale(-1 1)', 'rotate(180) scale(-1 1)', 'rotate(180)'].map(t => `<path d="${LEAF}"${t ? ` transform="${t}"` : ''}/>`).join('')
+    }</g><path d="M0 1 C1 8 3 14 7 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  const STAGES = [['Seed', 0], ['Sprout', 10], ['Bloom', 40], ['Emerald Crown', 100]];
+  const stageOf = n => { let i = 0; for (let k = 0; k < STAGES.length; k++) if (n >= STAGES[k][1]) i = k; return i; };
+  const BADGES = [['Lucky Start', 1, 'first person joined with your link'], ['Hot Streak', 3, '3 people joined'],
+    ['High Roller', 7, '7 people joined'], ['Green 15', 15, '15 people joined']];
+  const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function burst(x, y, n) {
+    if (RM()) return;
+    for (let i = 0; i < (n || 18); i++) {
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('viewBox', '-16 -18 18 20'); s.setAttribute('class', 'g15leaf');
+      s.innerHTML = `<path fill="currentColor" d="${LEAF}"/>`;
+      document.body.appendChild(s);
+      const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110, r = (Math.random() - .5) * 720;
+      const an = s.animate([
+        {transform: `translate(${x}px,${y}px) rotate(0) scale(.6)`, opacity: 1},
+        {transform: `translate(${x + Math.cos(a) * d}px,${y + Math.sin(a) * d - 30}px) rotate(${r / 2}deg) scale(1.1)`, opacity: 1, offset: .55},
+        {transform: `translate(${x + Math.cos(a) * d * 1.2}px,${y + Math.sin(a) * d + 70}px) rotate(${r}deg) scale(.8)`, opacity: 0}],
+        {duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)'});
+      an.onfinish = () => s.remove();
+    }
+  }
+  let toastT;
+  function toast(msg) {
+    let t = g('g15toast');
+    if (!t) { t = document.createElement('div'); t.id = 'g15toast'; t.className = 'g15toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; requestAnimationFrame(() => t.classList.add('on'));
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3600);
+  }
+  function countTo(el, to, ms) {
+    if (!el) return; if (RM() || !to) { el.textContent = to.toLocaleString(); return; }
+    const t0 = performance.now(), D = ms || 900;
+    const f = now => { const q = Math.min(1, (now - t0) / D); el.textContent = Math.round(to * (1 - Math.pow(1 - q, 3))).toLocaleString(); if (q < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
+  const lastPts = () => { try { const v = localStorage.getItem('g15pts'); return v == null ? null : +v; } catch (_) { return null; } };
+  const keepPts = n => { try { localStorage.setItem('g15pts', String(n)); } catch (_) {} };
+  async function myPoints() { const r = await sb.rpc('g15_my_clover'); return r.error ? null : r.data; }
+  // On open: if points went up since this phone last looked, celebrate.
+  async function checkPoints() {
+    if (!ME) return;
+    const c = await myPoints().catch(() => null); if (!c) return;
+    applyTheme(c.equipped || {});
+    const was = lastPts(); keepPts(c.points);
+    if (was != null && c.points > was) {
+      const b = g('acctbtn'), r = b ? b.getBoundingClientRect() : {left: innerWidth / 2, top: 60, width: 0, height: 0};
+      burst(r.left + r.width / 2, r.top + r.height / 2, 22);
+      toast(`+${c.points - was} Clover Points. You have ${c.points.toLocaleString()} now.`);
+    }
+  }
+  /* GAME LAYER (v12.2). Daily check-in streak, Lucky Spin, reward shop
+     and cosmetics, all settled by the database (the phone never decides
+     a result or a balance). Points stay status only: no cash value. */
+  const ITEMS = {
+    shimmer: ['Name shimmer', 'Your name shines on the leaderboard', 'shimmer'],
+    frame_gold: ['Gold frame', 'A gold ring on your leaderboard row', 'frame'],
+    frame_emerald: ['Emerald frame', 'An emerald ring on your leaderboard row', 'frame'],
+    theme_gold: ['Gold theme', 'Gold accents across the app', 'theme'],
+    theme_ice: ['Ice theme', 'Ice blue accents across the app', 'theme'],
+    theme_ruby: ['Ruby theme', 'Ruby accents across the app', 'theme'],
+    theme_midnight: ['Midnight theme', 'Indigo accents across the app', 'theme'],
+    crest: ['Founder crest', 'A crest beside your name everywhere', 'crest'],
+  };
+  const WHEEL = [['pts5', '+5'], ['pts10', '+10'], ['frame_gold', 'Frame'], ['pts25', '+25'], ['theme_ice', 'Ice'],
+    ['pts10', '+10'], ['shimmer', 'Shine'], ['pts50', '+50'], ['theme_ruby', 'Ruby'], ['pts5', '+5'], ['none', 'Miss']];
+  const THEMES = {theme_gold: ['#8A6A12', '#E0B54A'], theme_ice: ['#1F6F99', '#6CC4EE'],
+    theme_ruby: ['#A3324A', '#F07A8E'], theme_midnight: ['#3F4DB0', '#9AA6FF']};
+  const isDark = () => getComputedStyle(document.documentElement).getPropertyValue('--paper').trim().toLowerCase() === '#101309';
+  let EQ = (() => { try { return JSON.parse(localStorage.getItem('g15eq') || '{}') || {}; } catch (_) { return {}; } })();
+  function applyTheme(eq) {
+    if (eq) { EQ = eq; try { localStorage.setItem('g15eq', JSON.stringify(eq)); } catch (_) {} }
+    const st = document.documentElement.style, t = THEMES[EQ.theme];
+    for (const k of ['--clover', '--clover-soft', '--on-clover', '--bar']) st.removeProperty(k);
+    if (!t) return;
+    const d = isDark(), c = t[d ? 1 : 0];
+    st.setProperty('--clover', c); st.setProperty('--bar', c);
+    st.setProperty('--clover-soft', `color-mix(in srgb, ${c} 18%, ${d ? '#171B10' : '#FBFAF6'})`);
+    st.setProperty('--on-clover', d ? '#0A0C08' : '#FFFFFF');
+  }
+  applyTheme();
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme()); } catch (_) {}
+  try { new MutationObserver(() => applyTheme()).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']}); } catch (_) {}
+  const nameTag = (nm, eq) => { eq = eq || {};
+    return `<span class="lbn${eq.frame ? ' fr ' + esc(eq.frame) : ''}${eq.shimmer ? ' shim' : ''}">${eq.crest ? '<i class="crest" aria-label="Founder crest"></i>' : ''}${esc(nm)}</span>`; };
+  function wheelSvg() {
+    const n = WHEEL.length, R = 92, seg = 360 / n;
+    const pt = a => [Math.sin(a * Math.PI / 180) * R, -Math.cos(a * Math.PI / 180) * R];
+    return `<svg viewBox="-100 -100 200 200" class="wsv" aria-hidden="true"><g class="wrot" id="g15wrot">${WHEEL.map(([it, lab], i) => {
+      const [x1, y1] = pt(i * seg), [x2, y2] = pt((i + 1) * seg), mid = (i + .5) * seg;
+      return `<path d="M0 0 L${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}Z" class="ws ws${i % 3}${it === 'none' ? ' wnone' : ''}"/>`
+        + `<text transform="rotate(${mid}) translate(0 -62) rotate(90)" class="wt">${esc(lab)}</text>`;
+    }).join('')}</g><circle r="16" class="whub"/><path d="M0 -100 L-8 -84 L8 -84Z" class="wptr"/></svg>`;
+  }
+  function gameCards(c) {
+    const cfg = c.cfg || {}, shop = c.shop || {}, owned = new Set(c.owned || []), eq = c.equipped || {};
+    const st = c.streak || 0, wk = st % 7 === 0 && st ? 7 : st % 7, cost = +cfg.spin_cost || 20;
+    const ck = `<div class="pcard gck"><div class="gckh"><div class="flame${st ? ' lit' : ''}" aria-hidden="true"></div><div>
+        <div class="clvk">Daily check-in</div><div class="gckn"><b id="g15stk">${st}</b> day${st == 1 ? '' : 's'} in a row</div>
+        <div class="pnote">+${cfg.checkin || 1} a day, +${cfg.streak7 || 5} more on every 7th day. Miss a day and the streak starts over.</div></div></div>
+      <div class="wk">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= wk ? 'on' : ''}${i === 7 ? ' big' : ''}"></i>`).join('')}</div>
+      <button class="gact" type="button" id="g15ck"${c.checked_today ? ' disabled' : ''}>${c.checked_today ? 'Checked in today' : 'Check in'}</button></div>`;
+    const spin = `<div class="pcard gsp"><h3>Lucky Spin</h3><div class="wheel">${wheelSvg()}</div>
+      <p class="pnote">${cost} points a spin from your balance. The database draws the result. A cosmetic you already own pays 10 points instead.</p>
+      <button class="gact" type="button" id="g15spin"${c.balance < cost ? ' disabled' : ''}>${c.balance < cost ? `Need ${cost - c.balance} more to spin` : `Spin for ${cost}`}</button>
+      <div class="pnote" id="g15spr" role="status"></div></div>`;
+    const keys = Object.keys(ITEMS).filter(k => shop[k] != null);
+    const sh = `<div class="pcard"><h3>Reward shop</h3><p class="pnote">Spend your balance (<b>${(c.balance || 0).toLocaleString()}</b>) on looks. Lifetime points and your rank never go down when you spend.</p>
+      <div class="shop">${keys.map(k => { const [nm, w, slot] = ITEMS[k], on = eq[slot] === k;
+        return `<div class="it${owned.has(k) ? ' own' : ''}${on ? ' eqd' : ''}"><div class="sw ${esc(k)}"></div><b>${nm}</b><span>${w}</span>
+          ${owned.has(k) ? `<button class="sbtn${on ? '' : ' good'}" type="button" data-eq="${slot}" data-it="${on ? '' : k}">${on ? 'Take off' : 'Use'}</button>`
+            : `<button class="sbtn" type="button" data-buy="${k}"${c.balance < shop[k] ? ' disabled' : ''}>${shop[k]} pts</button>`}</div>`; }).join('')}</div></div>`;
+    const lg = `<div class="pcard"><h3>Rewards history</h3><div class="seg2 lgf" role="group">${[['', 'All'], ['checkin', 'Check-ins'], ['spin', 'Spins'], ['redeem', 'Shop'], ['admin', 'From admin']].map(([v, l], i) => `<button type="button" data-lf="${v}" aria-pressed="${!i}">${l}</button>`).join('')}</div>
+      <div class="feed" id="g15lg">${logRows(c.log || [], '')}</div></div>`;
+    return ck + spin + sh + lg;
+  }
+  function logRows(log, f) {
+    const rs = log.filter(x => !f || x.kind === f);
+    return rs.length ? rs.map(x => `<div><span class="${x.delta > 0 ? 'pos' : x.delta < 0 ? 'neg' : ''}">${x.delta > 0 ? '+' : ''}${x.delta}</span> \u00b7 ${when(x.at)} \u00b7 ${esc(x.kind === 'redeem' ? 'bought ' + ((ITEMS[x.item] || [x.item])[0]) : x.kind === 'spin' && x.item !== 'cost' ? (x.item === 'none' ? 'spin: no win' : /^pts/.test(x.item) ? 'spin win' : 'spin: ' + ((ITEMS[x.item] || [x.item])[0])) : x.note || x.kind)}</div>`).join('')
+      : '<div class="pnote">Nothing here yet.</div>';
+  }
+  function wireGame(box, c) {
+    const again = () => showPoints(true).catch(() => {});
+    const ck = g('g15ck');
+    if (ck) ck.onclick = async () => {
+      ck.disabled = true; const r = await sb.rpc('g15_checkin');
+      const d = r.data || {};
+      if (r.error || d.error) { ck.textContent = (d.error || 'Try again'); ck.disabled = false; return; }
+      if (d.gain) { const q = ck.getBoundingClientRect(); burst(q.left + q.width / 2, q.top, d.gain > 1 ? 26 : 14);
+        toast(`+${d.gain} for checking in. ${d.streak} day${d.streak == 1 ? '' : 's'} in a row.`); }
+      again();
+    };
+    const sp = g('g15spin');
+    if (sp) sp.onclick = async () => {
+      sp.disabled = true; g('g15spr').textContent = '';
+      const r = await sb.rpc('g15_spin'); const d = r.data || {};
+      if (r.error || d.error) { g('g15spr').textContent = d.error || 'Spin failed. Try again.'; sp.disabled = false; return; }
+      const idx = WHEEL.map((w, i) => [w[0], i]).filter(w => w[0] === d.item).map(w => w[1]);
+      const i = idx.length ? idx[Math.floor(Math.random() * idx.length)] : WHEEL.length - 1, seg = 360 / WHEEL.length;
+      const to = 360 * 6 - (i + .5) * seg + (Math.random() - .5) * seg * .6;
+      const rot = g('g15wrot'), done = () => {
+        const nm = d.item === 'none' ? null : (ITEMS[d.item] || [null])[0];
+        g('g15spr').textContent = d.item === 'none' ? 'No win this time.' : d.dup ? 'You already own that, so you got 10 points.' : nm ? `You won the ${nm}. It is in your shop list to use.` : `You won ${d.gain} points.`;
+        if (d.item !== 'none') { const q = sp.getBoundingClientRect(); burst(q.left + q.width / 2, q.top - 80, 30); toast(d.gain ? `+${d.gain} from Lucky Spin` : `Lucky Spin: ${nm}`); }
+        setTimeout(again, 1600);
+      };
+      if (RM() || !rot.animate) { done(); return; }
+      const an = rot.animate([{transform: 'rotate(0deg)'}, {transform: `rotate(${to}deg)`}], {duration: 3400, easing: 'cubic-bezier(.12,.75,.15,1)', fill: 'forwards'});
+      an.onfinish = done;
+    };
+    for (const b of box.querySelectorAll('[data-buy]')) b.onclick = async () => {
+      b.disabled = true; const r = await sb.rpc('g15_redeem', {it: b.dataset.buy}); const d = r.data || {};
+      if (r.error || d.error) { b.textContent = d.error || 'Failed'; return; }
+      const q = b.getBoundingClientRect(); burst(q.left + q.width / 2, q.top, 18); toast(`${ITEMS[b.dataset.buy][0]} is yours.`); again();
+    };
+    for (const b of box.querySelectorAll('[data-eq]')) b.onclick = async () => {
+      b.disabled = true; const r = await sb.rpc('g15_equip', {slot: b.dataset.eq, it: b.dataset.it || null}); const d = r.data || {};
+      if (r.error || d.error) { b.textContent = d.error || 'Failed'; return; }
+      again();
+    };
+    for (const b of box.querySelectorAll('[data-lf]')) b.onclick = () => {
+      for (const o of box.querySelectorAll('[data-lf]')) o.setAttribute('aria-pressed', o === b);
+      g('g15lg').innerHTML = logRows(c.log || [], b.dataset.lf);
+    };
+  }
+
+  /* APP SETTINGS (v12.2). The admin's Control view writes these; every
+     phone reads them right after sign-in: an announcement banner, a
+     maintenance screen for everyone but the admin, and hidden tabs. */
+  let SET = (() => { try { return JSON.parse(localStorage.getItem('g15set') || 'null') || {}; } catch (_) { return {}; } })();
+  async function loadSettings() {
+    if (!sb) return SET;
+    const q = sb.from('g15_settings').select('key,value');
+    const r = await Promise.race([q, new Promise(res => setTimeout(() => res(null), 2500))]).catch(() => null);
+    if (r && !r.error && r.data) { SET = Object.fromEntries(r.data.map(x => [x.key, x.value || {}])); try { localStorage.setItem('g15set', JSON.stringify(SET)); } catch (_) {} }
+    return SET;
+  }
+  function applySettings() {
+    const a = SET.app || {}, adm = ME && ME.role === 'admin';
+    let bn = g('g15ann');
+    if (a.announce && String(a.announce).trim()) {
+      if (!bn) { bn = document.createElement('div'); bn.id = 'g15ann'; bn.setAttribute('role', 'status');
+        const h = document.querySelector('header'); (h && h.parentNode ? h.parentNode : document.body).insertBefore(bn, h ? h.nextSibling : document.body.firstChild); }
+      const key = 'g15annx:' + a.announce; let gone = false; try { gone = sessionStorage.getItem(key) === '1'; } catch (_) {}
+      bn.className = 'g15ann ' + (a.announce_kind === 'warn' ? 'warn' : a.announce_kind === 'good' ? 'good' : 'info');
+      bn.hidden = gone;
+      bn.innerHTML = `<span>${esc(a.announce)}</span><button type="button" aria-label="Dismiss">\u00d7</button>`;
+      bn.querySelector('button').onclick = () => { bn.hidden = true; try { sessionStorage.setItem(key, '1'); } catch (_) {} };
+    } else if (bn) bn.remove();
+    const hide = new Set(adm ? [] : (a.hidden_tabs || []));
+    for (const b of document.querySelectorAll('nav.tabs [data-tab]')) {
+      const off = hide.has(b.dataset.tab) && b.dataset.tab !== 'board';
+      b.hidden = off;
+      if (off && b.getAttribute('aria-selected') === 'true') { const bd = document.querySelector('nav.tabs [data-tab="board"]'); if (bd) bd.click(); }
+    }
+  }
+  function cloverCard(c, lb) {
+    const si = stageOf(c.points), nx = STAGES[si + 1];
+    const lo = STAGES[si][1], pct = nx ? Math.round(100 * (c.points - lo) / (nx[1] - lo)) : 100;
+    const toNext = nx ? `${nx[1] - c.points} point${nx[1] - c.points == 1 ? '' : 's'} to ${nx[0]}` : 'Top stage reached';
+    const fl = c.founder_left, FC = c.founder_cap || 1500;
+    const P = Object.assign({ref: 10, active: 5, active_days: 3, m3: 10, m7: 25, m14: 50, checkin: 1, streak7: 5}, c.cfg || {});
+    return `<div class="pcard clv">
+      <div class="clvhero">${clover('clvlogo s' + si)}<div>
+        <div class="clvk">Clover Points</div><div class="clvn" id="g15pts">0</div>
+        <div class="clvst">${STAGES[si][0]} \u00b7 rank #${c.rank} of ${c.members}</div>
+        <div class="pnote">${(c.balance == null ? c.points : c.balance).toLocaleString()} to spend \u00b7 lifetime counts toward your stage</div>
+        ${c.founder_no ? `<span class="fnd">Founder #${c.founder_no}</span>` : ''}</div></div>
+      <div class="clvbar"><i id="g15ptbar" data-w="${Math.max(3, Math.min(100, pct))}"></i></div>
+      <div class="pnote">${toNext}</div>
+      <div class="stg">${STAGES.map(([n, at], i) => `<span class="${i === si ? 'on' : ''}">${n}<br>${at}+</span>`).join('')}</div></div>
+    ${gameCards(c)}
+    <div class="pcard"><h3>How you earn</h3><ul class="rules">
+      <li><b>${P.ref}</b> for each person who joins with your invite link</li>
+      <li><b>+${P.active}</b> once they are active (opened Green15 on ${P.active_days} different days)</li>
+      <li><b>+${P.m3}</b> at 3 people, <b>+${P.m7}</b> at 7, <b>+${P.m14}</b> at 14</li>
+      <li><b>+${P.checkin}</b> for each daily check-in, <b>+${P.streak7}</b> more every 7th day in a row</li></ul>
+      <p class="pnote">Only real new accounts count. A sign-up from a phone you have used, or an account that gets blocked, earns nothing.</p></div>
+    <div class="pcard"><h3>Clover Collection</h3><div class="bdg">${BADGES.map(([n, at, w]) => `<div class="${c.refs >= at ? 'got' : 'lock'}">${clover()}<b>${n}</b>${w}</div>`).join('')}</div></div>
+    <div class="pcard"><h3>Founder spots</h3><div class="pnote">The first ${FC.toLocaleString()} members get a founder number for good. ${fl > 0 ? `<b>${fl.toLocaleString()}</b> left.` : 'All taken.'}</div>
+      <div class="clvbar"><i data-w="${Math.max(2, Math.round(100 * (FC - fl) / FC))}"></i></div></div>
+    <div class="pcard"><h3>People you brought in</h3>${(c.recent || []).length ? (c.recent || []).map(r => `<div class="urow"><div><span class="uname">${esc(r.nm)}</span></div><div class="pnote">${r.active ? '<b style="color:var(--over)">active +5</b>' : 'joined, not active yet'}</div><div class="umeta">joined ${day(r.at)}</div></div>`).join('') : `<p class="pnote">Nobody yet. Share your link to earn your first ${P.ref}.</p>`}</div>
+    <div class="pcard"><h3>Top referrers</h3>${(lb || []).length ? `<div class="lb">${lb.map((r, i) => `<div class="${r.me ? 'me' : ''}" style="animation-delay:${i * 50}ms"><span class="rk">#${i + 1}</span><span>${nameTag(r.display, r.equipped)}${r.me ? ' (you)' : ''} <span class="pnote">\u00b7 ${r.refs} joined</span></span><span class="lpt">${r.points}</span></div>`).join('')}</div>` : '<p class="pnote">No points yet. The first person to bring someone in takes the top spot.</p>'}</div>`;
+  }
+  async function showPoints(keep) {
+    const box = g('g15clv'); if (!box) return;
+    const pb = g('g15panel'), y = pb ? pb.scrollTop : 0;
+    const [c, lb] = await Promise.all([myPoints().catch(() => null), sb.rpc('g15_leaderboard').then(r => r.data || []).catch(() => [])]);
+    if (!c) { box.innerHTML = ''; return; }
+    box.innerHTML = cloverCard(c, lb);
+    applyTheme(c.equipped || {}); wireGame(box, c);
+    if (keep && pb) pb.scrollTop = y;
+    countTo(g('g15pts'), c.points, keep ? 500 : 900);
+    requestAnimationFrame(() => requestAnimationFrame(() => { for (const i of box.querySelectorAll('.clvbar i')) i.style.width = i.dataset.w + '%'; }));
+    const was = lastPts(); keepPts(c.points);
+    if (was != null && c.points > was) {
+      const r = g('g15pts').getBoundingClientRect(); setTimeout(() => burst(r.left + 30, r.top + 20, 24), 500);
+    }
+  }
+  window.g15burst = burst; window.g15toast = toast;
+  ready.then(() => setTimeout(() => checkPoints().catch(() => {}), 1800));
+  async function account() {
+    g('g15pt').textContent = 'Account'; g('g15panel').hidden = false;
+    const p = (await ping('tab', 'account').catch(() => null)) || ME || {};
+    if (p.status === 'active') { ME = p; keepMe(p); }
+    const left = p.max_uses == null ? 'no limit' : Math.max(0, p.max_uses - (p.uses || 0)) + ' of ' + p.max_uses + ' left';
+    g('g15pb').innerHTML = `
+      <div class="pcard"><h3>${esc(p.name || '')}</h3><div class="pnote">${esc(p.email || '')}${p.role === 'admin' ? '<span class="tag adm">admin</span>' : ''}</div></div>
+      <div id="g15clv"><div class="pcard clv"><p class="pnote">Loading your Clover Points\u2026</p></div></div>
+      <div class="pcard"><h3>Your invite link</h3><div class="pnote">Code <span class="code">${esc(p.my_code || '')}</span> \u00b7 used ${p.uses || 0} time${p.uses == 1 ? '' : 's'} \u00b7 ${left}</div>
+        ${shareBox(p.my_code || '', 'Anyone who joins with this link is listed as invited by you.')}</div>
+      <div class="pcard" style="display:flex;gap:8px;flex-wrap:wrap">${p.role === 'admin' ? '<button class="sbtn good" type="button" id="g15adm">Open admin</button>' : ''}<button class="sbtn bad" type="button" id="g15out">Sign out</button></div>`;
+    wireShare(g('g15pb'));
+    g('g15out').onclick = async () => { try { await sb.auth.signOut(); } catch (_) {} try { localStorage.removeItem('g15me'); } catch (_) {} location.reload(); };
+    if (g('g15adm')) g('g15adm').onclick = () => admin('people');
+    showPoints().catch(() => { const b = g('g15clv'); if (b) b.innerHTML = ''; });
+  }
+
+  /* ADMIN CONTROL CENTER (v12.2): Control (app settings, point values,
+     shop prices), Points (grants and the full rewards log), Pipeline
+     (run the daily jobs from the phone) and Model care (scorecard,
+     calibration, shadow tests, approve / reject). */
+  const TABS = [['compare', 'Compare'], ['parlays', 'Parlays'], ['ladder', 'Ladder'], ['trending', 'Trending'], ['games', 'Today'],
+    ['stake', 'Stake'], ['record', 'Record'], ['lab', 'Lab'], ['ask', 'Ask'], ['track', 'Tracked'], ['health', 'Health']];
+  const PLAB = {ref: 'Per person who joins', active: 'Bonus once they are active', active_days: 'Days opened to count as active',
+    m3: 'Bonus at 3 people', m7: 'Bonus at 7 people', m14: 'Bonus at 14 people', founder_cap: 'Founder spots',
+    checkin: 'Daily check-in', streak7: 'Bonus every 7th day', spin_cost: 'Lucky Spin cost'};
+  const JOBS = [['grade', 'Grade last night', 'Free. Settles every pick with ESPN results.'], ['leaves', 'Leaf calibration', 'Free. Reads the ledger only.'],
+    ['modelcare', 'Model care', 'Free. Scorecard and shadow tests.'], ['close-lines', 'Closing lines', 'Uses a few odds credits.'],
+    ['generate', 'Build today\'s board', 'Uses odds credits. Runs on its own each morning.']];
+  const pct = v => v == null ? '-' : v + '%';
+  async function adminView(v, users, PT) {
+    if (v === 'control') {
+      const r = await sb.from('g15_settings').select('key,value'); const S = Object.fromEntries(((r && r.data) || []).map(x => [x.key, x.value || {}]));
+      const a = S.app || {}, p = S.points || {}, s = S.shop || {}, ht = new Set(a.hidden_tabs || []);
+      return `<div class="pcard"><h3>App</h3><form class="frm col" id="g15sa">
+          <label>Announcement banner (blank = none)<textarea id="g15an" rows="2" maxlength="240">${esc(a.announce || '')}</textarea></label>
+          <label>Banner style<select id="g15ak">${['info', 'good', 'warn'].map(k => `<option${a.announce_kind === k ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
+          <label class="chk"><input type="checkbox" id="g15mt"${a.maintenance ? ' checked' : ''}> Maintenance mode (everyone but you sees a message instead of the board)</label>
+          <label>Maintenance message<input id="g15mm" value="${esc(a.maintenance_msg || '')}" maxlength="200"></label>
+          <label class="chk"><input type="checkbox" id="g15so"${a.signups_open !== false ? ' checked' : ''}> New sign-ups open</label>
+          <label>Invites each new member gets<input id="g15dl" type="number" min="0" value="${a.default_invite_limit == null ? 5 : a.default_invite_limit}"></label>
+          <fieldset class="tabsel"><legend>Hide tabs from members (you still see them)</legend>${TABS.map(([k, l]) => `<label class="chk"><input type="checkbox" data-ht="${k}"${ht.has(k) ? ' checked' : ''}> ${l}</label>`).join('')}</fieldset>
+          <button class="sbtn good" type="submit">Save app settings</button><span class="pnote" id="g15sam"></span></form></div>
+        <div class="pcard"><h3>Clover Points values</h3><form class="frm" id="g15sp">${Object.keys(PLAB).map(k => `<label>${PLAB[k]}<input type="number" min="0" data-pk="${k}" value="${p[k] == null ? '' : p[k]}"></label>`).join('')}
+          <button class="sbtn good" type="submit">Save points</button><span class="pnote" id="g15spm"></span></form>
+          <p class="pnote">Changes count from now on for check-ins and spins. Referral points are recounted from the invite tree, so a new value applies to everyone's past referrals too.</p></div>
+        <div class="pcard"><h3>Shop prices</h3><form class="frm" id="g15ss">${Object.keys(ITEMS).map(k => `<label>${ITEMS[k][0]}<input type="number" min="1" data-sk="${k}" value="${s[k] == null ? '' : s[k]}"></label>`).join('')}
+          <button class="sbtn good" type="submit">Save prices</button><span class="pnote" id="g15ssm"></span></form><p class="pnote">Leave an item blank to take it out of the shop.</p></div>`;
+    }
+    if (v === 'points') {
+      const r = await sb.from('g15_rewards').select('user_id,at,kind,item,delta,note').order('at', {ascending: false}).limit(300);
+      const log = (r && r.data) || [], nm = id => esc(((users.find(u => u.id === id)) || {}).name || '?');
+      const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+      const today = log.filter(x => new Date(x.at) >= day0);
+      const tot = Object.values(PT).reduce((a, x) => a + (x.balance || 0), 0);
+      return `<div class="kpis"><div class="kpi"><div class="kl">Points held</div><div class="kn">${tot.toLocaleString()}</div></div>
+          <div class="kpi"><div class="kl">Check-ins today</div><div class="kn">${today.filter(x => x.kind === 'checkin').length}</div></div>
+          <div class="kpi"><div class="kl">Spins today</div><div class="kn">${today.filter(x => x.kind === 'spin' && x.item === 'cost').length}</div></div>
+          <div class="kpi"><div class="kl">Shop buys today</div><div class="kn">${today.filter(x => x.kind === 'redeem').length}</div></div></div>
+        <div class="pcard"><h3>Give or take points</h3><form class="frm" id="g15gp"><label>Member<select id="g15gu">${users.map(u => `<option value="${u.id}">${esc(u.name || u.email)} (${(PT[u.id] || {}).balance || 0})</option>`).join('')}</select></label>
+          <label>Points (minus to take)<input id="g15gd" type="number" value="10"></label><label>Reason<input id="g15gw" maxlength="120" placeholder="e.g. contest winner"></label>
+          <button class="sbtn good" type="submit">Apply</button><span class="pnote" id="g15gm"></span></form></div>
+        <div class="pcard"><h3>Standings</h3>${users.slice().sort((a, b) => ((PT[b.id] || {}).points || 0) - ((PT[a.id] || {}).points || 0)).map(u => { const x = PT[u.id] || {};
+          return `<div class="urow"><div><span class="uname">${esc(u.name || u.email)}</span></div><div class="pnote">${x.points || 0} lifetime \u00b7 ${x.balance || 0} to spend</div><div class="umeta">${x.refs || 0} joined, ${x.active_refs || 0} active \u00b7 streak ${x.streak || 0}${x.founder_no ? ' \u00b7 founder #' + x.founder_no : ''}</div></div>`; }).join('')}</div>
+        <div class="pcard"><h3>Rewards log</h3><div class="feed">${log.map(x => `<div>${when(x.at)} \u00b7 ${nm(x.user_id)} \u00b7 ${esc(x.kind)}${x.item ? ' ' + esc(x.item) : ''} \u00b7 ${x.delta > 0 ? '+' : ''}${x.delta}${x.note ? ' \u00b7 ' + esc(x.note) : ''}</div>`).join('') || '<div class="pnote">Nothing yet.</div>'}</div></div>`;
+    }
+    if (v === 'pipeline') {
+      const t = await token(), st = await call('pipeline', {op: 'status'}, t);
+      if (!st.connected) return `<div class="pcard"><h3>Connect GitHub</h3><p class="pnote">Paste a fine-grained GitHub token for Green15-coder/Mmal with Actions: read and write and Contents: read. It is checked against the repo and kept on the server only; this phone never stores it.</p>
+          <form class="frm" id="g15tk"><label>Token<input id="g15tkv" type="password" autocomplete="off" placeholder="github_pat_..."></label><button class="sbtn good" type="submit">Connect</button><span class="pnote" id="g15tkm">${esc(st.error || '')}</span></form></div>`;
+      const runs = await call('pipeline', {op: 'runs'}, t);
+      return `<div class="pcard"><h3>Run a job now</h3><div class="jobs">${JOBS.map(([e, l, w]) => `<div class="urow"><div><span class="uname">${l}</span></div><div class="ubtns"><button class="sbtn good" type="button" data-run="${e}">Run</button></div><div class="umeta">${w}</div></div>`).join('')}</div>
+          <p class="pnote" id="g15rm" role="status"></p><button class="sbtn bad" type="button" id="g15tkx">Disconnect GitHub</button></div>
+        <div class="pcard"><h3>Recent runs</h3>${(runs.runs || []).map(w => `<div class="urow"><div><span class="uname">${esc(w.name)}</span> <span class="tag ${w.conclusion === 'success' ? 'adm' : w.conclusion === 'failure' ? 'blk' : 'flag'}">${esc(w.conclusion || w.status)}</span></div><div class="ubtns"><a class="sbtn" href="${esc(w.url)}" target="_blank" rel="noopener">Open</a></div><div class="umeta">${when(w.at)} \u00b7 ${esc(w.event)} \u00b7 ${esc(w.title || '')}</div></div>`).join('') || `<p class="pnote">${esc(runs.error || 'No runs.')}</p>`}</div>`;
+    }
+    if (v === 'care') {
+      let m = null; try { const r = await fetch('./green15_modelcare.json', {cache: 'no-store'}); if (r.ok) m = await r.json(); } catch (_) {}
+      const ap = await sb.from('g15_approvals').select('*').order('at', {ascending: false}).limit(50);
+      const A = (ap && ap.data) || [], dec = Object.fromEntries(A.slice().reverse().map(x => [x.item_id, x]));
+      if (!m) return `<div class="pcard"><h3>Model care</h3><p class="pnote">No report published yet. It runs every morning at 6:05 Central and shows up here after the next board build.</p></div>`;
+      const c = m.scorecard || {}, row = (l, s) => s ? `<tr><td>${l}</td><td>${s.n}</td><td>${pct(s.hit)}</td><td>${pct(s.implied)}</td><td class="${s.roi > 0 ? 'pos' : s.roi < 0 ? 'neg' : ''}">${pct(s.roi)}</td><td>${s.clv == null ? '-' : s.clv}</td></tr>` : '';
+      const sh = (m.shadows || []);
+      return `<div class="pcard"><h3>Top 20 scorecard</h3><p class="pnote">Rule ${esc((c.rule || {}).rev || '')} at the listed Fanatics price. Report from ${esc(String(m.at || '').slice(0, 10))} (${esc(m.mode)}).</p>
+          <div class="tw"><table class="mt"><thead><tr><th>Span</th><th>Picks</th><th>Hit</th><th>Price says</th><th>ROI</th><th>CLV</th></tr></thead><tbody>${row('7 days', c.d7)}${row('28 days', c.d28)}${row('Window', c.window)}</tbody></table></div></div>
+        <div class="pcard"><h3>Calibration</h3><p class="pnote">When the model said a chance band, how often it hit, next to what the price implied.</p>
+          <div class="tw"><table class="mt"><thead><tr><th>Band</th><th>Picks</th><th>Model</th><th>Hit</th><th>Price</th></tr></thead><tbody>${(m.calibration || []).map(b => `<tr><td>${esc(b.band)}</td><td>${b.n}</td><td>${b.said}%</td><td>${b.hit}%</td><td>${b.price}%</td></tr>`).join('')}</tbody></table></div></div>
+        <div class="pcard"><h3>Shadow tests</h3><p class="pnote">A setting becomes a shadow test only after beating the live rule by ${(m.rules || {}).margin}+ ROI points in both halves of the window. It is then scored on new days only. Ready means ${(m.rules || {}).shadow_days}+ days and ${(m.rules || {}).shadow_n}+ forward picks still ahead. Approving queues it for the weekly review, which adds it with tests; nothing changes on its own.</p>
+          ${sh.length ? sh.map(s => { const f = s.forward || {}, t = f.test || {}, l = f.live || {}, d = dec[s.id];
+            return `<div class="urow"><div><span class="uname">${esc(s.what)}</span> <span class="tag ${s.status === 'ready' ? 'adm' : s.status === 'dropped' ? 'blk' : 'flag'}">${esc(s.status)}</span>${d ? ` <span class="tag">${d.decision === 'approve' ? 'approved' : 'rejected'}${d.applied_at ? ', applied' : ''}</span>` : ''}</div>
+              <div class="ubtns">${d ? '' : `<button class="sbtn good" type="button" data-apv="${esc(s.id)}" data-t="${esc(s.what)}"${s.status === 'ready' ? '' : ' disabled title="Waits until the test is ready"'}>Approve</button><button class="sbtn bad" type="button" data-rej="${esc(s.id)}" data-t="${esc(s.what)}">Reject</button>`}</div>
+              <div class="umeta">since ${esc(s.since)} \u00b7 ${f.days || 0} days forward \u00b7 test ${pct(t.roi)} on ${t.n || 0} \u00b7 live ${pct(l.roi)} on ${l.n || 0}</div></div>`; }).join('')
+            : `<p class="pnote">None running. ${m.sweep_tested ? `The last sweep tried ${m.sweep_tested} settings and none beat the live rule in both halves.` : 'The next sweep runs Monday.'}</p>`}</div>
+        <div class="pcard"><h3>Closest settings in the last sweep</h3>${(m.sweep_top || []).slice(0, 5).map(s => `<div class="urow"><div><span class="uname">${esc(s.what)}</span></div><div class="pnote">${s.passes ? 'passes' : 'does not pass'}</div><div class="umeta">older half ${pct(s.older.roi)} on ${s.older.n} \u00b7 newer half ${pct(s.newer.roi)} on ${s.newer.n} \u00b7 worst-half edge ${s.edge > 0 ? '+' : ''}${s.edge}</div></div>`).join('') || '<p class="pnote">Runs Mondays and on the 1st.</p>'}</div>
+        <div class="pcard"><h3>Schedule</h3><div class="feed">${(m.schedule || []).map(x => `<div><b>${esc(x.when)}</b> \u00b7 ${esc(x.job)}</div>`).join('')}</div></div>
+        ${A.length ? `<div class="pcard"><h3>Your decisions</h3><div class="feed">${A.map(x => `<div>${when(x.at)} \u00b7 ${esc(x.decision)} \u00b7 ${esc(x.title || x.item_id)}${x.applied_at ? ' \u00b7 applied ' + day(x.applied_at) : ''}</div>`).join('')}</div></div>` : ''}`;
+    }
+    return '';
+  }
+  function wireAdminView(v, pb) {
+    const say = (id, t) => { const e = g(id); if (e) e.textContent = t; };
+    const up = async (key, value, id) => { const r = await sb.from('g15_settings').upsert({key, value, updated_at: new Date().toISOString()});
+      say(id, r.error ? 'Failed: ' + r.error.message : 'Saved.'); if (!r.error) { SET[key] = value; if (key === 'app') applySettings(); toast('Saved'); } };
+    if (v === 'control') {
+      g('g15sa').onsubmit = async e => { e.preventDefault();
+        await up('app', {announce: g('g15an').value.trim(), announce_kind: g('g15ak').value, maintenance: g('g15mt').checked,
+          maintenance_msg: g('g15mm').value.trim(), signups_open: g('g15so').checked, default_invite_limit: Math.max(0, +g('g15dl').value || 0),
+          hidden_tabs: Array.from(pb.querySelectorAll('[data-ht]:checked'), x => x.dataset.ht)}, 'g15sam'); };
+      g('g15sp').onsubmit = async e => { e.preventDefault(); const o = {};
+        for (const i of pb.querySelectorAll('[data-pk]')) if (i.value !== '') o[i.dataset.pk] = Math.max(0, Math.round(+i.value));
+        await up('points', o, 'g15spm'); };
+      g('g15ss').onsubmit = async e => { e.preventDefault(); const o = {};
+        for (const i of pb.querySelectorAll('[data-sk]')) if (i.value !== '') o[i.dataset.sk] = Math.max(1, Math.round(+i.value));
+        await up('shop', o, 'g15ssm'); };
+    }
+    if (v === 'points' && g('g15gp')) g('g15gp').onsubmit = async e => { e.preventDefault();
+      const d = Math.round(+g('g15gd').value || 0); if (!d) return say('g15gm', 'Enter points.');
+      const r = await sb.rpc('g15_admin_points', {uid: g('g15gu').value, d, why: g('g15gw').value.trim()});
+      if (r.error || (r.data || {}).error) return say('g15gm', 'Failed.');
+      toast((d > 0 ? '+' : '') + d + ' points applied'); admin('points'); };
+    if (v === 'pipeline') {
+      if (g('g15tk')) g('g15tk').onsubmit = async e => { e.preventDefault(); say('g15tkm', 'Checking with GitHub...');
+        const r = await call('pipeline', {op: 'set-token', token: g('g15tkv').value}, await token());
+        if (r.ok) { toast('GitHub connected'); admin('pipeline'); } else say('g15tkm', r.error || 'Failed.'); };
+      for (const b of pb.querySelectorAll('[data-run]')) b.onclick = async () => { b.disabled = true;
+        const r = await call('pipeline', {op: 'dispatch', event: b.dataset.run}, await token());
+        say('g15rm', r.ok ? 'Started. It shows in Recent runs within a minute.' : (r.error || 'Failed.'));
+        if (r.ok) setTimeout(() => { if (AV === 'pipeline') admin('pipeline'); }, 9000); else b.disabled = false; };
+      if (g('g15tkx')) g('g15tkx').onclick = async () => { await call('pipeline', {op: 'clear-token'}, await token()); admin('pipeline'); };
+    }
+    if (v === 'care') for (const b of pb.querySelectorAll('[data-apv],[data-rej]')) b.onclick = async () => {
+      const ok = !!b.dataset.apv; b.disabled = true;
+      const r = await sb.from('g15_approvals').insert({item_id: b.dataset.apv || b.dataset.rej, title: b.dataset.t, decision: ok ? 'approve' : 'reject', by: await sb.auth.getSession().then(x => x.data.session.user.id).catch(() => null)});
+      if (r.error) { b.textContent = 'Failed'; return; } toast(ok ? 'Approved. The weekly review will add it with tests.' : 'Rejected'); admin('care'); };
+  }
+  let AV = 'people';
+  async function admin(view) {
+    AV = view || AV;
+    g('g15pt').textContent = 'Admin'; g('g15panel').hidden = false;
+    const pb = g('g15pb');
+    pb.innerHTML = '<p class="pnote">Loading…</p>';
+    const [u, inv, act, pts] = await Promise.all([
+      sb.rpc('g15_admin_users'),
+      sb.from('g15_invites').select('*').order('created_at', {ascending: false}),
+      sb.from('g15_activity').select('user_id,at,kind,tab,device,ip,ua').order('at', {ascending: false}).limit(300),
+      sb.rpc('g15_admin_clover'),
+    ]);
+    const PT = Object.fromEntries(((pts && pts.data) || []).map(x => [x.user_id, x]));
+    if (u.error) { pb.innerHTML = '<p class="pnote">Admin data failed to load: ' + esc(u.error.message) + '</p>'; return; }
+    const users = u.data || [], byId = Object.fromEntries(users.map(x => [x.id, x]));
+    const invites = inv.data || [], feed = act.data || [];
+    const now = Date.now(), H = 3600e3;
+    const flagged = x => (x.devices_7d >= 3 || x.ips_7d >= 4);
+    const k = [
+      ['Accounts', users.length],
+      ['Opened today', users.filter(x => x.last_seen && now - new Date(x.last_seen) < 24 * H).length],
+      ['Opened in 7 days', users.filter(x => x.last_seen && now - new Date(x.last_seen) < 168 * H).length],
+      ['Joined in 7 days', users.filter(x => now - new Date(x.created_at) < 168 * H).length],
+      ['Possible shared logins', users.filter(flagged).length, users.some(flagged) ? 'warn' : ''],
+      ['Blocked', users.filter(x => x.status === 'blocked').length],
+    ];
+    let body = `<div class="kpis">${k.map(([l, n, c]) => `<div class="kpi ${c || ''}"><div class="kl">${l}</div><div class="kn">${n}</div></div>`).join('')}</div>
+      <div class="seg2" role="group">${[['people', 'People'], ['tree', 'Who invited whom'], ['codes', 'Invite codes'], ['feed', 'Activity'], ['control', 'Control'], ['points', 'Points'], ['pipeline', 'Pipeline'], ['care', 'Model care']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${AV === v}">${l}</button>`).join('')}</div>`;
+    if (AV === 'people') {
+      body += `<div class="pcard"><h3>People</h3><p class="pnote">Newest activity first. Flagged means one account opened on 3 or more devices, or from 4 or more networks, in the last 7 days. That usually means a shared password.</p>
+        ${users.slice().sort((a, b) => new Date(b.last_seen || 0) - new Date(a.last_seen || 0)).map(x => `
+        <div class="urow"><div><span class="uname">${esc(x.name || x.email)}</span>${x.role === 'admin' ? '<span class="tag adm">admin</span>' : ''}${x.status === 'blocked' ? '<span class="tag blk">blocked</span>' : ''}${flagged(x) ? '<span class="tag flag">flagged</span>' : ''}</div>
+          <div class="ubtns">${x.role === 'admin' ? '' : `<button class="sbtn ${x.status === 'blocked' ? 'good' : 'bad'}" type="button" data-blk="${x.id}" data-to="${x.status === 'blocked' ? 'active' : 'blocked'}">${x.status === 'blocked' ? 'Unblock' : 'Block'}</button>`}<button class="sbtn" type="button" data-lim="${esc(x.my_code)}" data-max="${x.code_max == null ? '' : x.code_max}">Invite limit</button><button class="sbtn" type="button" data-pw="${x.id}" data-nm="${esc(x.name || x.email)}">Reset password</button></div>
+          <div class="umeta">${esc(x.email)} \u00b7 joined ${day(x.created_at)} \u00b7 invited by ${esc(x.invited_by_email ? (byId[x.invited_by] || {}).name || x.invited_by_email : (x.used_code ? 'admin code ' + x.used_code : 'nobody (admin)'))}<br>
+          last seen ${ago(x.last_seen)} \u00b7 opens ${x.opens_7d} in 7 d, ${x.opens_30d} in 30 d \u00b7 ${x.devices_7d} device${x.devices_7d == 1 ? '' : 's'}, ${x.ips_7d} network${x.ips_7d == 1 ? '' : 's'} in 7 d<br>
+          ${PT[x.id] ? `${PT[x.id].points} Clover Points, ${PT[x.id].balance == null ? PT[x.id].points : PT[x.id].balance} to spend, streak ${PT[x.id].streak || 0} (${PT[x.id].refs} counted, ${PT[x.id].active_refs} active)${PT[x.id].founder_no ? ' \u00b7 founder #' + PT[x.id].founder_no : ''}<br>` : ''}invited ${x.invited_count} \u00b7 their code ${esc(x.my_code)} used ${x.code_uses || 0}${x.code_max == null ? '' : ' of ' + x.code_max}${x.code_active === false ? ' (turned off)' : ''}</div></div>`).join('')}</div>`;
+    } else if (AV === 'tree') {
+      const kids = {}; for (const x of users) (kids[x.invited_by || 'root'] = kids[x.invited_by || 'root'] || []).push(x);
+      const node = x => `<li>${esc(x.name || x.email)} <span class="tm">${esc(x.email)} \u00b7 ${day(x.created_at)}${x.used_code && !x.invited_by ? ' \u00b7 code ' + esc(x.used_code) : ''}${x.status === 'blocked' ? ' \u00b7 blocked' : ''}</span>${(kids[x.id] || []).length ? '<ul>' + kids[x.id].map(node).join('') + '</ul>' : ''}</li>`;
+      body += `<div class="pcard tree"><h3>Who invited whom</h3><p class="pnote">Everyone who joined through another person's link sits under that person. People at the top level joined with a code you made.</p><ul>${(kids.root || []).map(node).join('')}</ul></div>`;
+    } else if (AV === 'codes') {
+      body += `<div class="pcard"><h3>Make an invite code</h3><p class="pnote">Make one code per person you share with, so you always know who joined from where. Each new member also gets their own link.</p>
+        <form class="frm" id="g15nc"><label>Who it is for<input id="g15ncl" placeholder="e.g. Jay" required></label><label>Uses<input id="g15ncu" type="number" min="1" value="1"></label><button class="sbtn good" type="submit">Make code</button></form><div id="g15ncout"></div></div>
+        <div class="pcard"><h3>All codes</h3>${invites.map(c => `<div class="urow"><div><span class="code">${esc(c.code)}</span> <span class="pnote">${esc(c.label || '')}</span></div>
+          <div class="ubtns"><button class="sbtn" type="button" data-copy="${esc(link(c.code))}">Copy link</button><button class="sbtn ${c.active ? 'bad' : 'good'}" type="button" data-act="${esc(c.code)}" data-to="${!c.active}">${c.active ? 'Turn off' : 'Turn on'}</button></div>
+          <div class="umeta">owner ${esc(c.owner ? (byId[c.owner] || {}).name || '' : 'admin')} \u00b7 used ${c.uses}${c.max_uses == null ? '' : ' of ' + c.max_uses} \u00b7 made ${day(c.created_at)}</div></div>`).join('')}</div>`;
+    } else if (['control', 'points', 'pipeline', 'care'].includes(AV)) {
+      body += await adminView(AV, users, PT).catch(e => `<p class="pnote">Could not load: ${esc(e && e.message)}</p>`);
+    } else {
+      const ua = s => /iPhone|iPad/.test(s || '') ? 'iPhone' : /Android/.test(s || '') ? 'Android' : /Mac/.test(s || '') ? 'Mac' : /Windows/.test(s || '') ? 'Windows' : 'other';
+      body += `<div class="pcard"><h3>Latest activity</h3><p class="pnote">The last 300 events. Device is a random ID saved in that phone's browser; network is the internet address it came from.</p><div class="feed">${feed.map(a => `<div>${when(a.at)} \u00b7 ${esc((byId[a.user_id] || {}).name || '?')} \u00b7 ${esc(a.kind)}${a.tab ? ' ' + esc(a.tab) : ''} \u00b7 ${ua(a.ua)} ${esc(a.device || '')} \u00b7 ${esc(a.ip || '')}</div>`).join('')}</div></div>`;
+    }
+    pb.innerHTML = body;
+    wireShare(pb);
+    try { wireAdminView(AV, pb); } catch (_) {}
+    for (const b of pb.querySelectorAll('.seg2 button[data-v]')) b.onclick = () => admin(b.dataset.v);
+    for (const b of pb.querySelectorAll('[data-blk]')) b.onclick = async () => {
+      b.disabled = true; const r = await sb.from('g15_profiles').update({status: b.dataset.to}).eq('id', b.dataset.blk);
+      if (r.error) { b.textContent = 'failed'; return; } admin();
+    };
+    for (const b of pb.querySelectorAll('[data-act]')) b.onclick = async () => {
+      b.disabled = true; await sb.from('g15_invites').update({active: b.dataset.to === 'true'}).eq('code', b.dataset.act); admin();
+    };
+    for (const b of pb.querySelectorAll('[data-lim]')) b.onclick = () => {
+      const row = b.closest('.urow'); if (row.querySelector('.frm')) return;
+      const f = document.createElement('form'); f.className = 'frm'; f.style.gridColumn = '1/-1';
+      f.innerHTML = `<label>Max people this code can invite (blank = no limit)<input type="number" min="0" value="${b.dataset.max}"></label><button class="sbtn good" type="submit">Save</button>`;
+      f.onsubmit = async e => { e.preventDefault(); const v = f.querySelector('input').value;
+        await sb.from('g15_invites').update({max_uses: v === '' ? null : +v}).eq('code', b.dataset.lim); admin(); };
+      row.appendChild(f);
+    };
+    for (const b of pb.querySelectorAll('[data-pw]')) b.onclick = () => {
+      const row = b.closest('.urow'); if (row.querySelector('.frm')) return;
+      const f = document.createElement('form'); f.className = 'frm'; f.style.gridColumn = '1/-1';
+      f.innerHTML = `<label>New password for ${b.dataset.nm} (8+ characters)<input type="text" minlength="8" required></label><button class="sbtn good" type="submit">Set</button><span class="pnote"></span>`;
+      f.onsubmit = async e => { e.preventDefault(); const r = await call('admin-reset', {user_id: b.dataset.pw, password: f.querySelector('input').value}, await token());
+        f.querySelector('.pnote').textContent = r.ok ? 'Done. Send them the new password.' : (r.error || 'failed'); };
+      row.appendChild(f);
+    };
+    const nc = g('g15nc');
+    if (nc) nc.onsubmit = async e => {
+      e.preventDefault();
+      const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(6));
+      const code = 'G15' + Array.from(r, x => a[x % a.length]).join('');
+      const ins = await sb.from('g15_invites').insert({code, owner: null, label: g('g15ncl').value.trim().slice(0, 60), max_uses: Math.max(1, +g('g15ncu').value || 1)});
+      if (ins.error) { g('g15ncout').innerHTML = '<p class="pnote">Failed: ' + esc(ins.error.message) + '</p>'; return; }
+      await admin('codes');
+      g('g15ncout').innerHTML = '<p class="pnote">Code <span class="code">' + esc(code) + '</span> made. Send this link:</p>' + shareBox(code);
+      wireShare(g('g15ncout'));
+    };
+  }
+  g('g15pclose').onclick = () => { g('g15panel').hidden = true; };
+  // Installable app: a small network-first worker (see build_app.py).
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); } catch (_) {}
+  start();
+  return {ready, tab, account, admin, me: () => ME};
+})();
+</script>
 
 <div class="wrap">
 <div class="dock">
   <header>
     <h1><svg class="logo" viewBox="-20 -20 40 44" aria-hidden="true"><g fill="currentColor"><path id="lg15" d="M0 -1 C-2 -5 -2.5 -10 -6.5 -14.5 C-10 -18 -16 -15 -14.5 -10 C-13.5 -6.5 -6 -3.5 0 -1Z"/><use href="#lg15" transform="scale(-1 1)"/><use href="#lg15" transform="rotate(180) scale(-1 1)"/><use href="#lg15" transform="rotate(180)"/></g><path d="M0 1 C1 8 3 14 7 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Green15</h1>
     <div class="live"><i class="dot"></i><span id="stamp">loading…</span>
-      <button id="refresh" class="refbtn" type="button" title="Check which games have started and whether a newer board is published. Free: no odds credits." aria-label="Refresh board">&#8635;</button></div>
+      <button id="refresh" class="refbtn" type="button" title="Check which games have started and whether a newer board is published. Free: no odds credits." aria-label="Refresh board">&#8635;</button><button id="acctbtn" class="refbtn acctbtn" type="button" hidden title="Your account and invite link" aria-label="Account" onclick="window.G15A&&G15A.account()"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   </header>
 
   <nav class="tabs" role="tablist">
@@ -5388,6 +6246,7 @@ function draw(){
   BOARD.sig = sig; BOARD.list = list;
   BOARD.n = Math.min(list.length, keep);
   $('rows').innerHTML = list.slice(0, BOARD.n).map(rowHtml).join('') + moreRow();
+  stagger($('rows'));
   watchMore();
 }
 
@@ -12355,13 +13214,44 @@ function ensureTab(name){
     try { window[f] && window[f](); } catch (err) { console.error(f, err); }
   }
 }
+/* MOTION (v12.1). New rows fade up in a short stagger; numbers on a
+   tab count up the first time it opens. Off under reduced motion. */
+const RMO = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let SEENROWS = new Set();
+function stagger(box){
+  if (!box) return;
+  const now = new Set(); let k = 0;
+  for (const r of box.querySelectorAll(':scope > .row[data-ri]')) {
+    const id = r.dataset.ri; now.add(id);
+    if (!RMO() && !SEENROWS.has(id) && k < 14) { r.style.setProperty('--d', (k * 38) + 'ms'); r.classList.add('rin'); k++; }
+  }
+  SEENROWS = now;
+}
+function countUp(root){
+  if (!root || RMO()) return;
+  for (const el of root.querySelectorAll('.sn,.kn,.lab-card .big')) {
+    if (el.children.length) continue;
+    const t = el.textContent, m = t.match(/\d[\d,]*(\.\d+)?/); if (!m) continue;
+    const str = m[0], n = parseFloat(str.replace(/,/g, '')); if (!isFinite(n) || n === 0) continue;
+    const dec = (str.split('.')[1] || '').length, pre = t.slice(0, m.index), post = t.slice(m.index + str.length);
+    const fmt = v => str.includes(',') ? v.toLocaleString('en-US', {minimumFractionDigits: dec, maximumFractionDigits: dec}) : v.toFixed(dec);
+    const t0 = performance.now(), D = 750;
+    const f = now => { const q = Math.min(1, (now - t0) / D);
+      el.textContent = q < 1 ? pre + fmt(n * (1 - Math.pow(1 - q, 3))) + post : t;
+      if (q < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
+}
+const COUNTED = new Set();
 function showTab(name){
   ensureTab(name);
+  try { window.G15A && G15A.tab(name); } catch (_) {}
   for (const t of document.querySelectorAll('nav.tabs button[data-tab]')) {
     t.setAttribute('aria-selected', String(t.dataset.tab === name));
     const el = $('tab-' + t.dataset.tab);
     if (el) el.hidden = t.dataset.tab !== name;
   }
+  if (!COUNTED.has(name)) { COUNTED.add(name); requestAnimationFrame(() => countUp($('tab-' + name))); }
 }
 document.querySelector('nav.tabs').onclick = e => {
   const b = e.target.closest('button[data-tab]'); if (!b) return;
@@ -14072,8 +14962,13 @@ function clockNote(){
 
 
 (async () => {
+  // Signed-in accounts only: the board waits for the sign-in gate.
+  // The board download starts now, alongside the sign-in check (it is
+  // the same public file either way); it is only shown once signed in.
+  const BOARD_P = loadBoard(); BOARD_P.catch(() => {});
+  if (window.G15A) { try { if (!(await G15A.ready)) return; } catch (_) { return; } }
   try {
-    D = await loadBoard();
+    D = await BOARD_P;
   } catch (err) {
     $('stamp').textContent = 'data unavailable';
     $('loadfail').hidden = false;
