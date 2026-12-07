@@ -9812,9 +9812,10 @@ if (typeof document !== 'undefined') {
 }
 
 /* ---------- staking ---------- */
-/* TOP 20 SINGLES (rev S1). Twenty straight bets at -150 to +100,
+/* TOP 20 SINGLES (rev S2). Up to twenty straight bets at -150 to +100,
    ranked on chance minus break-even, one prop per player, only sides
-   Fanatics takes. Each single is the roll / 20, re-set every day. The
+   Fanatics takes, three or more books pricing the prop, and values
+   above 6 points dropped as stale prices. Each single is the roll / 20, re-set every day. The
    record under it is the same rule on graded days, so one good week
    is always read next to the rest. */
 function drawSingles(roll){
@@ -9830,7 +9831,7 @@ function drawSingles(roll){
     <td>${i + 1}. ${esc(r.pl)} ${esc(r.sd)} ${r.ln ?? ''}
       <small class="dim">${esc(r.sp)} ${esc((r.mk || '').replace(/_/g, ' '))}</small></td>
     <td>${fmt(r.pr)}</td>
-    <td>${pct(r.ch)} <small class="dim">needs ${pct(r.be)}</small></td>
+    <td style="white-space:nowrap">${pct(r.ch)}<br><small class="dim">needs ${pct(r.be)}</small>${r.mf != null ? `<br><small class="dim">market ${pct(r.mf)}</small>` : ''}${r.bk ? `<br><small class="dim">${r.bk} books</small>` : ''}</td>
     <td class="pos">$${per.toFixed(2)}</td></tr>`).join('')
     || `<tr><td colspan="4" class="dim">No singles for ${esc(S.day || 'today')} yet \u2014 the list fills when the slate is logged.</td></tr>`;
   const H = S.history || [];
@@ -9840,10 +9841,13 @@ function drawSingles(roll){
     <td>$${h.bank.toFixed(2)}</td></tr>`).join('');
   const A = S.all;
   el.innerHTML = `<h3 style="margin:4px 0 6px">Top ${N} singles \u2014 ${fmt(S.min_price ?? -150)} or better</h3>
-    <p class="traynote">Twenty straight bets, priced ${fmt(S.min_price ?? -150)} to ${fmt(S.max_price ?? 100)},
-      ranked by how far the chance clears what the price needs. One prop per player, and only sides
-      Fanatics takes. Each single is your roll \u00f7 ${N}: <b>$${per.toFixed(2)}</b> on a
-      $${roll.toFixed(0)} roll. Re-set it each day to the new roll.</p>
+    <p class="traynote">Up to ${N} straight bets, priced ${fmt(S.min_price ?? -150)} to ${fmt(S.max_price ?? 100)},
+      ranked by how far the chance clears what the price needs. One prop per player, only sides
+      Fanatics takes, and only props at least ${S.min_books || 3} books price, so the chance is a market
+      consensus. A chance more than ${Math.round(100 * (S.max_value ?? 0.06))} points over what the price
+      needs is left off as a stale price. Each single is your roll \u00f7 ${N}: <b>$${per.toFixed(2)}</b> on a
+      $${roll.toFixed(0)} roll, even on a short day. Re-set it each day to the new roll. "Market" is the
+      books' own no-vig chance; when it sits under "needs", the books price the bet as a loser.</p>
     <div class="tscroll"><table>
       <thead><tr><th>Single</th><th>Price</th><th>Chance</th><th>Stake</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
@@ -9853,11 +9857,11 @@ function drawSingles(roll){
       <tbody>${hrows}</tbody></table></div></details>` : ''}
     ${A ? `<div class="callout warn" style="margin-top:8px">
       <b>Every graded day since ${esc(dayTxt(A.since))}: ${A.w}-${A.l}, ${A.units >= 0 ? '+' : ''}${A.units}u
-      (${A.roi >= 0 ? '+' : ''}${A.roi}% per bet).</b> This rule was the best of twelve on the week of Nov 29 \u2013 Dec 5,
-      so that week flatters it; the line above is every graded day. At roll \u00f7 ${N} a single, $${(S.start || 30).toFixed(0)}
+      (${A.roi >= 0 ? '+' : ''}${A.roi}% per bet).</b> Book counts are logged from Nov 17, so this record starts there.
+      No ranking tested beats the books' price over every graded day; one good week is not an edge. At roll \u00f7 ${N} a single, $${(S.start || 30).toFixed(0)}
       on day one would be $${A.bank_full.toFixed(2)} now; at roll \u00f7 100 (a fifth of the roll a day)
-      it would be $${A.bank_fifth.toFixed(2)}. Staking the whole roll every day makes a small losing rate
-      into a large loss.</div>` : ''}`;
+      it would be $${A.bank_fifth.toFixed(2)}. Staking the whole roll every day turns a near-even record
+      into a loss: a losing day shrinks every stake after it.</div>` : ''}`;
 }
 
 function drawStakes(){
