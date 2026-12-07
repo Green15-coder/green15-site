@@ -9876,8 +9876,23 @@ function drawSingles(roll){
   const rrHtml = rrBox(S.rr, S.rr_rec, `$${RRr.stake || 20} round robin \u2014 top ${RRr.legs || 5} singles`,
       `The top ${RRr.legs || 5} of today's list (one per game), every 2-leg and 3-leg parlay, all at Fanatics prices. Skipped under ${RRr.min_legs || 4} legs.`)
     + rrBox(S.rr8, S.rr8_rec, `+800 box \u2014 3-leg parlays, legs ${fmt((RRr.rr8_price || [108])[0])} to ${fmt((RRr.rr8_price || [0, 150])[1])}`,
-      `Same filters as the singles (no NHL players, NBA top ${S.rot_max || 7} in minutes), legs priced ${fmt((RRr.rr8_price || [108])[0])} to ${fmt((RRr.rr8_price || [0, 150])[1])}, every 3-leg parlay. High swing: most days lose.`);
+      `Same filters as the singles (no NHL players, NBA top ${S.rot_max || 7} in minutes), legs priced ${fmt((RRr.rr8_price || [108])[0])} to ${fmt((RRr.rr8_price || [0, 150])[1])}, every 3-leg parlay. High swing: most days lose.`)
+    + rrBox(S.rr10, S.rr10_rec, `+1000 box \u2014 top 4 legs ${fmt((RRr.rr10_price || [120])[0])} to ${fmt((RRr.rr10_price || [0, 175])[1])}, 3-leg parlays`,
+      `The four highest-chance legs priced ${fmt((RRr.rr10_price || [120])[0])} to ${fmt((RRr.rr10_price || [0, 175])[1])} (one per game, no NHL players, NBA top ${RRr.rr10_rot || 5} in minutes), every 3-leg parlay: 4 tickets, each about +1000. Three of four legs pays one ticket; all four pays all four. It was the best of 21,058 round robin setups tested, but all four legs hit on 5 of 20 days where the prices imply under one, so expect the record to come down. No box on a day with fewer than four legs.`)
+    + rr10Steps(S.rr10_rec)
+    + ((S.shadow_rule || []).length ? `<h3 style="margin:14px 0 4px">Shadow boxes \u2014 no money, record only</h3>
+      <p class="traynote">The steadiest round robin at each other payout from the backtests, run on the same days so they can be
+      compared with the live boxes before any carries a stake. NBA players top ${S.shadow_rule[0].rot} in minutes, NHL players in,
+      value ${Math.round(100 * S.shadow_rule[0].min_value)} to ${Math.round(100 * (S.max_value ?? 0.06))} points, highest chance first, one leg per game.</p>`
+      + S.shadow_rule.map(c => rrBox((S.shadow || {})[c.id], (S.shadow_rec || {})[c.id], `Shadow: ${esc(c.name)}`,
+        `The top ${c.legs} legs priced ${fmt(c.lo)} to ${fmt(c.hi)}, every ${c.size}-leg parlay. Not a bet; tracked to see if it holds up.`)).join('') : '');
   const C = (S.all || {}).clv;
+  function rr10Steps(R){
+    if (!R || !R.steps) return '';
+    return `<p class="traynote">Step-up plans on the +1000 box's own days (stake raised after each winning day, held after a loss):
+      ${R.steps.map(t => `+${Math.round(100 * t.step)}%: ${sign(t.profit)} on $${t.staked.toFixed(0)} (${t.roi >= 0 ? '+' : ''}${t.roi}%), today's stake $${t.next.toFixed(2)}`).join('; ')}.
+      Flat $${RRr.stake || 20}: ${sign(R.profit)} (${R.roi >= 0 ? '+' : ''}${R.roi}%). Stepping up changes the size, not the ROI.</p>`;
+  }
   const H = S.history || [];
   const hrows = H.map(h => `<tr><td>${esc(dayTxt(h.day))}</td><td>${h.w}-${h.l}</td>
     <td class="${h.units >= 0 ? 'pos' : 'neg'}">${h.units >= 0 ? '+' : ''}${h.units.toFixed(2)}u</td>
