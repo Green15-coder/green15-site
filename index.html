@@ -1695,6 +1695,70 @@ a.sbtn{text-decoration:none;display:inline-block}
   .g15p .lbn.shim,.g15p .sw.shimmer{animation:g15gold 2.6s linear infinite}
   .g15p .shop .it{animation:g15up .4s cubic-bezier(.2,.8,.2,1) both}
 }
+/* GAME EVERYWHERE (v12.3): level chip, daily quests, fresh-board
+   ribbon, tap ring, scroll reveals, admin board tracker. */
+.lvlchip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px 0 2px;margin-left:6px;border-radius:999px;
+  border:1px solid var(--rule);background:var(--card);color:var(--ink);font:800 12.5px var(--m);cursor:pointer;position:relative;vertical-align:middle}
+.lvlchip[hidden]{display:none}
+header .live{min-width:0} header .live #stamp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:440px){.lvlchip:not([hidden])~#acctbtn{display:none}.lvlchip .lvn{display:none}.lvlchip{padding:0 5px 0 2px;margin-left:5px}.lvlchip:not(:has(.lvs)){padding:0 2px}}
+.lvlchip svg{width:26px;height:26px;flex:0 0 auto}
+.lvlchip .lvt{fill:none;stroke:var(--rule);stroke-width:3.2}
+.lvlchip .lvf{fill:none;stroke:var(--clover);stroke-width:3.2;stroke-linecap:round;transform:rotate(-90deg);transform-origin:18px 18px;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.lvlchip .lvc{color:var(--clover)}
+.lvlchip .lvs{display:inline-flex;align-items:center;gap:2px;color:#e8641c;font-size:12px}
+.lvlchip .lvs i{width:8px;height:11px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(60% 50% at 50% 70%,#fff6c2,#ffb21e 45%,#ff5a1f 80%)}
+.lvlchip .lvs.cold{color:var(--ink-2)} .lvlchip .lvs.cold i{filter:grayscale(1);opacity:.55}
+.lvlchip .lvd{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff5a1f;box-shadow:0 0 0 2px var(--paper)}
+.g15q{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:8px 0 10px;padding:10px 12px;border:1px solid var(--rule);border-radius:14px;
+  background:radial-gradient(110% 120% at 0% 0%,color-mix(in srgb,var(--clover) 14%,transparent),transparent 60%),var(--card)}
+.g15q[hidden]{display:none}
+.g15q .qring{position:relative;width:44px;height:44px;flex:0 0 auto}
+.g15q .qring svg{width:44px;height:44px;transform:rotate(-90deg)}
+.g15q .qt{fill:none;stroke:var(--raise,var(--rule));stroke-width:4} .g15q .qf{fill:none;stroke:var(--clover);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.g15q .qring b{position:absolute;inset:0;display:grid;place-items:center;font:800 12px var(--m)}
+.g15q .qbody{flex:1 1 220px;min-width:0}
+.g15q .qh{font:800 14px var(--d);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap} .g15q .qh span{font:600 12px var(--b);color:var(--clover)}
+.g15q .qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.g15q .qc{border:1px dashed var(--rule);border-radius:999px;padding:4px 10px;font:600 12px var(--b);background:none;color:var(--ink-2);cursor:pointer}
+.g15q .qc.done{border-style:solid;border-color:var(--clover);color:var(--clover);background:var(--clover-soft)}
+.g15q .qc.done::before{content:'\2713  '}
+.g15q .qclaim{border:0;border-radius:12px;padding:10px 16px;font:800 14px var(--d);background:var(--clover);color:var(--on-clover);cursor:pointer;box-shadow:0 8px 20px -12px var(--clover)}
+.g15q.qdone{padding:8px 12px} .g15q.qdone .qchips{display:none}
+.g15rib{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:9300;transform:translate(-50%,-140%);display:flex;gap:10px;align-items:center;
+  padding:10px 16px;border-radius:999px;background:var(--clover);color:var(--on-clover);font:600 13px var(--b);box-shadow:0 14px 34px -14px rgba(0,0,0,.6);
+  transition:transform .55s cubic-bezier(.3,1.4,.5,1);cursor:pointer;overflow:hidden;max-width:calc(100vw - 24px);white-space:nowrap}
+.g15rib b{font:800 14px var(--d)} .g15rib.on{transform:translate(-50%,0)}
+.g15tap{position:fixed;z-index:9600;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;
+  border:2px solid var(--clover);opacity:.7;animation:g15tapr .55s ease-out forwards}
+@keyframes g15tapr{to{transform:scale(4.2);opacity:0}}
+.g15p .btk{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 6px}
+.g15p .bst{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-2)}
+.g15p .bst i{width:14px;height:14px;border-radius:50%;border:2px solid var(--rule);background:var(--card)}
+.g15p .bst.done{color:var(--clover);font-weight:700} .g15p .bst.done i{border-color:var(--clover);background:var(--clover)}
+.g15p .bst.now{color:var(--ink);font-weight:700} .g15p .bst.now i{border-color:var(--clover)}
+.g15p .btk.bad .bst.now i,.g15p .btk.bad .bst:not(.done) i{border-color:var(--under)}
+.g15p .bbar{height:8px;border-radius:99px;background:var(--raise,var(--rule));overflow:hidden;position:relative}
+.g15p .bbar i{display:block;height:100%;border-radius:99px;background:var(--clover);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.g15p .kn.sm{font-size:15px}
+@media (prefers-reduced-motion:no-preference){
+  .lvlchip{animation:g15pop .5s cubic-bezier(.3,1.6,.5,1) both}
+  .lvlchip.lvup{animation:g15lvup .9s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes g15lvup{0%{transform:scale(1)}30%{transform:scale(1.22);box-shadow:0 0 0 6px color-mix(in srgb,var(--clover) 35%,transparent)}100%{transform:none}}
+  .lvlchip .lvd{animation:g15pulse 1.8s ease-out infinite}
+  .lvlchip .lvs:not(.cold) i{animation:g15flick 1.4s ease-in-out infinite;transform-origin:50% 90%}
+  .lvlchip .lvc{animation:g15sway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+  .g15q{animation:g15up .5s cubic-bezier(.2,.8,.2,1) both}
+  .g15q .qc.qpop{animation:g15pop .5s cubic-bezier(.3,1.6,.5,1)}
+  .g15q .qclaim{animation:g15glow 2s ease-in-out infinite}
+  .g15rib::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);
+    transform:translateX(-120%);animation:g15shine 2.4s ease-in-out .5s 2}
+  .rv{opacity:0;transform:translateY(18px)}
+  .rv.rvin{opacity:1;transform:none;transition:opacity .5s ease var(--rd,0ms),transform .55s cubic-bezier(.2,.8,.2,1) var(--rd,0ms)}
+  .g15p .bst.now i{animation:g15pulse 1.6s ease-out infinite}
+  .g15p .bbar:not(.stop)::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+    transform:translateX(-100%);animation:g15shine 1.6s linear infinite}
+}
 </style>
 </head>
 <body>
@@ -1893,7 +1957,7 @@ window.G15A = (() => {
   async function checkPoints() {
     if (!ME) return;
     const c = await myPoints().catch(() => null); if (!c) return;
-    applyTheme(c.equipped || {});
+    applyTheme(c.equipped || {}); gotPts(c);
     const was = lastPts(); keepPts(c.points);
     if (was != null && c.points > was) {
       const b = g('acctbtn'), r = b ? b.getBoundingClientRect() : {left: innerWidth / 2, top: 60, width: 0, height: 0};
@@ -2062,6 +2126,7 @@ window.G15A = (() => {
       <div class="pnote">${toNext}</div>
       <div class="stg">${STAGES.map(([n, at], i) => `<span class="${i === si ? 'on' : ''}">${n}<br>${at}+</span>`).join('')}</div></div>
     ${gameCards(c)}
+    ${window.G15GAME && G15GAME.badgesCard ? G15GAME.badgesCard() : ''}
     <div class="pcard"><h3>How you earn</h3><ul class="rules">
       <li><b>${P.ref}</b> for each person who joins with your invite link</li>
       <li><b>+${P.active}</b> once they are active (opened Green15 on ${P.active_days} different days)</li>
@@ -2079,6 +2144,7 @@ window.G15A = (() => {
     const pb = g('g15panel'), y = pb ? pb.scrollTop : 0;
     const [c, lb] = await Promise.all([myPoints().catch(() => null), sb.rpc('g15_leaderboard').then(r => r.data || []).catch(() => [])]);
     if (!c) { box.innerHTML = ''; return; }
+    gotPts(c);
     box.innerHTML = cloverCard(c, lb);
     applyTheme(c.equipped || {}); wireGame(box, c);
     if (keep && pb) pb.scrollTop = y;
@@ -2090,6 +2156,32 @@ window.G15A = (() => {
     }
   }
   window.g15burst = burst; window.g15toast = toast;
+  /* GAME EVERYWHERE (v12.3). The header level chip (stage ring, points,
+     streak flame) and the hooks the main script uses for daily quests
+     and badges. Every point is still decided by the database. */
+  let PTS = null;
+  function gotPts(c) {
+    PTS = c; chip(c);
+    try { dispatchEvent(new CustomEvent('g15pts', {detail: c})); } catch (_) {}
+  }
+  function chip(c) {
+    const b = g('g15lvl'); if (!b || !c) return;
+    const si = stageOf(c.points), nx = STAGES[si + 1], lo = STAGES[si][1];
+    const q = nx ? Math.max(0, Math.min(1, (c.points - lo) / (nx[1] - lo))) : 1, C = 2 * Math.PI * 15;
+    const was = +(b.dataset.p || -1);
+    b.hidden = false; b.dataset.p = c.points;
+    b.title = `${STAGES[si][0]}: ${c.points} Clover Points${nx ? ', ' + (nx[1] - c.points) + ' to ' + nx[0] : ''}${c.streak ? ', ' + c.streak + '-day streak' : ''}`;
+    b.setAttribute('aria-label', b.title);
+    b.innerHTML = `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="lvt"/><circle cx="18" cy="18" r="15" class="lvf" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-o="${C * (1 - q)}"/><g transform="translate(18 17) scale(.4)"><g class="lvc">${clover().replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></g></svg><span class="lvn">${c.points.toLocaleString()}</span>${c.streak ? `<span class="lvs${c.checked_today ? '' : ' cold'}"><i></i>${c.streak}</span>` : ''}${c.checked_today ? '' : '<b class="lvd" aria-hidden="true"></b>'}`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { const f = b.querySelector('.lvf'); if (f) f.style.strokeDashoffset = f.dataset.o; }));
+    if (was >= 0 && c.points > was) { b.classList.remove('lvup'); void b.offsetWidth; b.classList.add('lvup'); }
+  }
+  async function quests() { if (!sb || !ME) return null; const r = await sb.rpc('g15_quests'); return r.error ? null : r.data; }
+  async function claimQuest() {
+    const r = await sb.rpc('g15_quest_claim'); const d = r.error ? {error: r.error.message} : r.data || {};
+    if (d.gain) { const c = await myPoints().catch(() => null); if (c) { keepPts(c.points); gotPts(c); } }
+    return d;
+  }
   ready.then(() => setTimeout(() => checkPoints().catch(() => {}), 1800));
   async function account() {
     g('g15pt').textContent = 'Account'; g('g15panel').hidden = false;
@@ -2104,7 +2196,7 @@ window.G15A = (() => {
       <div class="pcard" style="display:flex;gap:8px;flex-wrap:wrap">${p.role === 'admin' ? '<button class="sbtn good" type="button" id="g15adm">Open admin</button>' : ''}<button class="sbtn bad" type="button" id="g15out">Sign out</button></div>`;
     wireShare(g('g15pb'));
     g('g15out').onclick = async () => { try { await sb.auth.signOut(); } catch (_) {} try { localStorage.removeItem('g15me'); } catch (_) {} location.reload(); };
-    if (g('g15adm')) g('g15adm').onclick = () => admin('people');
+    if (g('g15adm')) g('g15adm').onclick = () => admin('board');
     showPoints().catch(() => { const b = g('g15clv'); if (b) b.innerHTML = ''; });
   }
 
@@ -2116,12 +2208,88 @@ window.G15A = (() => {
     ['stake', 'Stake'], ['record', 'Record'], ['lab', 'Lab'], ['ask', 'Ask'], ['track', 'Tracked'], ['health', 'Health']];
   const PLAB = {ref: 'Per person who joins', active: 'Bonus once they are active', active_days: 'Days opened to count as active',
     m3: 'Bonus at 3 people', m7: 'Bonus at 7 people', m14: 'Bonus at 14 people', founder_cap: 'Founder spots',
-    checkin: 'Daily check-in', streak7: 'Bonus every 7th day', spin_cost: 'Lucky Spin cost'};
+    checkin: 'Daily check-in', streak7: 'Bonus every 7th day', spin_cost: 'Lucky Spin cost', quest: 'Daily quests bonus'};
   const JOBS = [['grade', 'Grade last night', 'Free. Settles every pick with ESPN results.'], ['leaves', 'Leaf calibration', 'Free. Reads the ledger only.'],
     ['modelcare', 'Model care', 'Free. Scorecard and shadow tests.'], ['close-lines', 'Closing lines', 'Uses a few odds credits.'],
     ['generate', 'Build today\'s board', 'Uses odds credits. Runs on its own each morning.']];
   const pct = v => v == null ? '-' : v + '%';
+  /* BOARD CONTROL (v12.3). Admin > Board: see the board that is live and
+     build a fresh one from the phone. The build itself runs on GitHub
+     exactly as the morning one does; this only starts it and follows it. */
+  const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new?name=Green15+admin&description=Lets+the+Green15+app+start+board+builds&target_name=Green15-coder&expires_in=none&contents=write&actions=read';
+  const connectCard = err => `<div class="pcard"><h3>Connect GitHub (one time)</h3>
+      <ol class="rules"><li>Open <a href="${TOKEN_URL}" target="_blank" rel="noopener">GitHub's new-token page</a>. The name, owner and permissions are already filled in.</li>
+        <li>Under Repository access pick Only select repositories, then choose Mmal.</li>
+        <li>Tap Generate token, copy it and paste it below.</li></ol>
+      <form class="frm" id="g15tk"><label>Token<input id="g15tkv" type="password" autocomplete="off" placeholder="github_pat_..."></label><button class="sbtn good" type="submit">Connect</button><span class="pnote" id="g15tkm">${esc(err || '')}</span></form>
+      <p class="pnote">It is checked against the repo and kept on the server only. This phone never stores it.</p></div>`;
+  const BSTEPS = ['Sent', 'Building', 'Published', 'Live'];
+  let BUILD = (() => { try { return JSON.parse(localStorage.getItem('g15build') || 'null'); } catch (_) { return null; } })();
+  const keepBuild = () => { try { BUILD ? localStorage.setItem('g15build', JSON.stringify(BUILD)) : localStorage.removeItem('g15build'); } catch (_) {} };
+  const mmss = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  async function boardVer() { try { const r = await fetch('./green15_version.json?t=' + Date.now(), {cache: 'no-store'}); return r.ok ? (await r.json()).v || null : null; } catch (_) { return null; } }
+  function tracker() {
+    if (!BUILD) return '';
+    const st = BUILD.stage || 0, bad = BUILD.fail;
+    return `<div class="btk${bad ? ' bad' : ''}">${BSTEPS.map((l, i) => `<div class="bst${i < st ? ' done' : i === st && !bad ? ' now' : ''}"><i></i><span>${l}</span></div>`).join('')}</div>
+      <div class="bbar${bad || st >= 3 ? ' stop' : ''}"><i style="width:${[8, 45, 85, 100][st]}%"></i></div>
+      <p class="pnote" id="g15bte">${bad ? 'The build failed. Nothing was published, and the board you have is unchanged.' + (BUILD.url ? ` <a href="${esc(BUILD.url)}" target="_blank" rel="noopener">See what happened</a>` : '')
+        : st >= 3 ? 'The new board is live.' : 'Elapsed ' + mmss(Date.now() - BUILD.at) + '. Usually 10 to 15 minutes. You can close this; you will get a message when it is live.'}</p>
+      ${st >= 3 ? '<button class="gact" type="button" id="g15bgo">Open the new board</button>' : ''}`;
+  }
+  function drawTracker() { const e = g('g15bt'); if (e) { e.innerHTML = tracker(); const go = g('g15bgo'); if (go) go.onclick = () => location.reload(); } }
+  let BPOLL = null;
+  async function followBuild() {
+    clearTimeout(BPOLL); if (!BUILD || BUILD.stage >= 3 || BUILD.fail) return;
+    if (Date.now() - BUILD.at > 75 * 60e3) { BUILD = null; keepBuild(); drawTracker(); return; }
+    try {
+      if (BUILD.stage < 2) {
+        const r = await call('pipeline', {op: 'runs'}, await token());
+        const w = (r.runs || []).filter(x => x.title === 'generate' && new Date(x.at).getTime() >= BUILD.at - 90e3).pop();
+        if (w) { BUILD.url = w.url;
+          if (w.status !== 'completed') BUILD.stage = 1;
+          else if (w.conclusion === 'success') BUILD.stage = 2;
+          else BUILD.fail = true; }
+      }
+      if (BUILD.stage === 2) { const v = await boardVer(); if (v && v !== BUILD.ver) BUILD.stage = 3; }
+      keepBuild(); drawTracker();
+      if (BUILD.stage >= 3) {
+        toast('The new board is live. Tap Open the new board, or refresh.');
+        const b = g('g15bgo') || g('refresh'), r = b ? b.getBoundingClientRect() : {left: innerWidth / 2, top: 80, width: 0, height: 0};
+        burst(r.left + r.width / 2, r.top + r.height / 2, 26);
+        try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch (_) {}
+        return;
+      }
+      if (BUILD.fail) { toast('The board build failed. The current board stays up.'); return; }
+    } catch (_) {}
+    BPOLL = setTimeout(followBuild, 15000);
+  }
+  setInterval(() => { const e = g('g15bte'); if (e && BUILD && BUILD.stage < 3 && !BUILD.fail && e.firstChild && e.firstChild.nodeType === 3)
+    e.firstChild.textContent = 'Elapsed ' + mmss(Date.now() - BUILD.at) + '. Usually 10 to 15 minutes. You can close this; you will get a message when it is live.'; }, 1000);
+  ready.then(ok => { if (ok && BUILD) setTimeout(followBuild, 3000); });
+  async function boardView() {
+    const B = (typeof window.G15BOARD === 'function' && window.G15BOARD()) || {};
+    const props = ((B.board || {}).props || []).length;
+    const head = `<div class="pcard bhead"><h3>Board on this phone</h3><div class="kpis">
+        <div class="kpi"><div class="kl">Props</div><div class="kn">${props.toLocaleString()}</div></div>
+        <div class="kpi"><div class="kl">Prices from</div><div class="kn sm">${B.data_at ? esc(ago(B.data_at)) : '-'}</div></div>
+        <div class="kpi"><div class="kl">Built</div><div class="kn sm">${B.generated_at ? esc(ago(B.generated_at)) : '-'}</div></div>
+        <div class="kpi"><div class="kl">Slate</div><div class="kn sm">${esc(B.slate_day || '-')}</div></div></div></div>`;
+    const t = await token(), st = await call('pipeline', {op: 'status'}, t);
+    if (!st.connected) return head + `<div class="pcard"><h3>Update the board</h3><p class="pnote">Connect GitHub once below and this turns into an Update board now button.</p></div>` + connectCard(st.error);
+    const runs = (await call('pipeline', {op: 'runs'}, t)).runs || [];
+    const gens = runs.filter(w => w.title === 'generate'), last = gens.find(w => w.conclusion === 'success'), live = gens.find(w => w.status !== 'completed');
+    if (live && !BUILD) { BUILD = {at: new Date(live.at).getTime(), ver: await boardVer(), stage: 1, url: live.url}; keepBuild(); }
+    return head + `<div class="pcard bupd"><h3>Update the board</h3>
+        <p class="pnote">Builds a fresh board with new Fanatics prices and publishes it, the same job that runs every morning. It takes about 10 to 15 minutes and uses that day's odds credits.</p>
+        <button class="gact" type="button" id="g15bu"${BUILD && BUILD.stage < 3 && !BUILD.fail ? ' disabled' : ''}>${BUILD && BUILD.stage < 3 && !BUILD.fail ? 'Building now\u2026' : 'Update board now'}</button>
+        <div id="g15bt">${tracker()}</div>
+        <p class="pnote">Last finished build: ${last ? esc(ago(last.updated)) : 'none in the recent runs'}.</p>
+        <div class="ubtns" style="margin-top:8px"><button class="sbtn" type="button" data-run="grade">Grade last night (free)</button><button class="sbtn" type="button" id="g15brf">Check for a newer board (free)</button></div>
+        <p class="pnote" id="g15rm" role="status"></p></div>`;
+  }
   async function adminView(v, users, PT) {
+    if (v === 'board') return boardView();
     if (v === 'control') {
       const r = await sb.from('g15_settings').select('key,value'); const S = Object.fromEntries(((r && r.data) || []).map(x => [x.key, x.value || {}]));
       const a = S.app || {}, p = S.points || {}, s = S.shop || {}, ht = new Set(a.hidden_tabs || []);
@@ -2159,8 +2327,7 @@ window.G15A = (() => {
     }
     if (v === 'pipeline') {
       const t = await token(), st = await call('pipeline', {op: 'status'}, t);
-      if (!st.connected) return `<div class="pcard"><h3>Connect GitHub</h3><p class="pnote">Paste a fine-grained GitHub token for Green15-coder/Mmal with Actions: read and write and Contents: read. It is checked against the repo and kept on the server only; this phone never stores it.</p>
-          <form class="frm" id="g15tk"><label>Token<input id="g15tkv" type="password" autocomplete="off" placeholder="github_pat_..."></label><button class="sbtn good" type="submit">Connect</button><span class="pnote" id="g15tkm">${esc(st.error || '')}</span></form></div>`;
+      if (!st.connected) return connectCard(st.error);
       const runs = await call('pipeline', {op: 'runs'}, t);
       return `<div class="pcard"><h3>Run a job now</h3><div class="jobs">${JOBS.map(([e, l, w]) => `<div class="urow"><div><span class="uname">${l}</span></div><div class="ubtns"><button class="sbtn good" type="button" data-run="${e}">Run</button></div><div class="umeta">${w}</div></div>`).join('')}</div>
           <p class="pnote" id="g15rm" role="status"></p><button class="sbtn bad" type="button" id="g15tkx">Disconnect GitHub</button></div>
@@ -2210,22 +2377,41 @@ window.G15A = (() => {
       const r = await sb.rpc('g15_admin_points', {uid: g('g15gu').value, d, why: g('g15gw').value.trim()});
       if (r.error || (r.data || {}).error) return say('g15gm', 'Failed.');
       toast((d > 0 ? '+' : '') + d + ' points applied'); admin('points'); };
-    if (v === 'pipeline') {
+    if (v === 'board') {
+      const bu = g('g15bu');
+      if (bu) bu.onclick = async () => {
+        const r0 = await call('pipeline', {op: 'runs'}, await token());
+        const lastOk = (r0.runs || []).find(w => w.title === 'generate' && w.conclusion === 'success');
+        if (lastOk && Date.now() - new Date(lastOk.updated).getTime() < 3 * 3600e3
+            && !confirm(`A board was already built ${ago(lastOk.updated)}. Build another? It uses odds credits again.`)) return;
+        bu.disabled = true; bu.textContent = 'Starting\u2026';
+        const ver = await boardVer();
+        const r = await call('pipeline', {op: 'dispatch', event: 'generate'}, await token());
+        if (!r.ok) { bu.disabled = false; bu.textContent = 'Update board now'; say('g15rm', r.error || 'GitHub did not start it.'); return; }
+        BUILD = {at: Date.now(), ver, stage: 0}; keepBuild();
+        bu.textContent = 'Building now\u2026'; drawTracker(); toast('Board build started');
+        const rc = bu.getBoundingClientRect(); burst(rc.left + rc.width / 2, rc.top + rc.height / 2, 14);
+        setTimeout(followBuild, 8000);
+      };
+      if (g('g15brf')) g('g15brf').onclick = () => { const b = document.getElementById('refresh'); if (b) b.click(); g('g15panel').hidden = true; };
+      drawTracker(); if (BUILD && BUILD.stage < 3 && !BUILD.fail) followBuild();
+    }
+    if (v === 'pipeline' || v === 'board') {
       if (g('g15tk')) g('g15tk').onsubmit = async e => { e.preventDefault(); say('g15tkm', 'Checking with GitHub...');
         const r = await call('pipeline', {op: 'set-token', token: g('g15tkv').value}, await token());
-        if (r.ok) { toast('GitHub connected'); admin('pipeline'); } else say('g15tkm', r.error || 'Failed.'); };
+        if (r.ok) { toast('GitHub connected'); admin(v); } else say('g15tkm', r.error || 'Failed.'); };
       for (const b of pb.querySelectorAll('[data-run]')) b.onclick = async () => { b.disabled = true;
         const r = await call('pipeline', {op: 'dispatch', event: b.dataset.run}, await token());
         say('g15rm', r.ok ? 'Started. It shows in Recent runs within a minute.' : (r.error || 'Failed.'));
-        if (r.ok) setTimeout(() => { if (AV === 'pipeline') admin('pipeline'); }, 9000); else b.disabled = false; };
-      if (g('g15tkx')) g('g15tkx').onclick = async () => { await call('pipeline', {op: 'clear-token'}, await token()); admin('pipeline'); };
+        if (r.ok) setTimeout(() => { if (AV === v) admin(v); }, 9000); else b.disabled = false; };
+      if (g('g15tkx')) g('g15tkx').onclick = async () => { await call('pipeline', {op: 'clear-token'}, await token()); admin(v); };
     }
     if (v === 'care') for (const b of pb.querySelectorAll('[data-apv],[data-rej]')) b.onclick = async () => {
       const ok = !!b.dataset.apv; b.disabled = true;
       const r = await sb.from('g15_approvals').insert({item_id: b.dataset.apv || b.dataset.rej, title: b.dataset.t, decision: ok ? 'approve' : 'reject', by: await sb.auth.getSession().then(x => x.data.session.user.id).catch(() => null)});
       if (r.error) { b.textContent = 'Failed'; return; } toast(ok ? 'Approved. The weekly review will add it with tests.' : 'Rejected'); admin('care'); };
   }
-  let AV = 'people';
+  let AV = 'board';
   async function admin(view) {
     AV = view || AV;
     g('g15pt').textContent = 'Admin'; g('g15panel').hidden = false;
@@ -2252,7 +2438,7 @@ window.G15A = (() => {
       ['Blocked', users.filter(x => x.status === 'blocked').length],
     ];
     let body = `<div class="kpis">${k.map(([l, n, c]) => `<div class="kpi ${c || ''}"><div class="kl">${l}</div><div class="kn">${n}</div></div>`).join('')}</div>
-      <div class="seg2" role="group">${[['people', 'People'], ['tree', 'Who invited whom'], ['codes', 'Invite codes'], ['feed', 'Activity'], ['control', 'Control'], ['points', 'Points'], ['pipeline', 'Pipeline'], ['care', 'Model care']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${AV === v}">${l}</button>`).join('')}</div>`;
+      <div class="seg2" role="group">${[['board', 'Board'], ['people', 'People'], ['tree', 'Who invited whom'], ['codes', 'Invite codes'], ['feed', 'Activity'], ['control', 'Control'], ['points', 'Points'], ['pipeline', 'Pipeline'], ['care', 'Model care']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${AV === v}">${l}</button>`).join('')}</div>`;
     if (AV === 'people') {
       body += `<div class="pcard"><h3>People</h3><p class="pnote">Newest activity first. Flagged means one account opened on 3 or more devices, or from 4 or more networks, in the last 7 days. That usually means a shared password.</p>
         ${users.slice().sort((a, b) => new Date(b.last_seen || 0) - new Date(a.last_seen || 0)).map(x => `
@@ -2271,7 +2457,7 @@ window.G15A = (() => {
         <div class="pcard"><h3>All codes</h3>${invites.map(c => `<div class="urow"><div><span class="code">${esc(c.code)}</span> <span class="pnote">${esc(c.label || '')}</span></div>
           <div class="ubtns"><button class="sbtn" type="button" data-copy="${esc(link(c.code))}">Copy link</button><button class="sbtn ${c.active ? 'bad' : 'good'}" type="button" data-act="${esc(c.code)}" data-to="${!c.active}">${c.active ? 'Turn off' : 'Turn on'}</button></div>
           <div class="umeta">owner ${esc(c.owner ? (byId[c.owner] || {}).name || '' : 'admin')} \u00b7 used ${c.uses}${c.max_uses == null ? '' : ' of ' + c.max_uses} \u00b7 made ${day(c.created_at)}</div></div>`).join('')}</div>`;
-    } else if (['control', 'points', 'pipeline', 'care'].includes(AV)) {
+    } else if (['board', 'control', 'points', 'pipeline', 'care'].includes(AV)) {
       body += await adminView(AV, users, PT).catch(e => `<p class="pnote">Could not load: ${esc(e && e.message)}</p>`);
     } else {
       const ua = s => /iPhone|iPad/.test(s || '') ? 'iPhone' : /Android/.test(s || '') ? 'Android' : /Mac/.test(s || '') ? 'Mac' : /Windows/.test(s || '') ? 'Windows' : 'other';
@@ -2320,7 +2506,7 @@ window.G15A = (() => {
   // Installable app: a small network-first worker (see build_app.py).
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); } catch (_) {}
   start();
-  return {ready, tab, account, admin, me: () => ME};
+  return {ready, tab, account, admin, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS};
 })();
 </script>
 
@@ -2329,7 +2515,7 @@ window.G15A = (() => {
   <header>
     <h1><svg class="logo" viewBox="-20 -20 40 44" aria-hidden="true"><g fill="currentColor"><path id="lg15" d="M0 -1 C-2 -5 -2.5 -10 -6.5 -14.5 C-10 -18 -16 -15 -14.5 -10 C-13.5 -6.5 -6 -3.5 0 -1Z"/><use href="#lg15" transform="scale(-1 1)"/><use href="#lg15" transform="rotate(180) scale(-1 1)"/><use href="#lg15" transform="rotate(180)"/></g><path d="M0 1 C1 8 3 14 7 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Green15</h1>
     <div class="live"><i class="dot"></i><span id="stamp">loading…</span>
-      <button id="refresh" class="refbtn" type="button" title="Check which games have started and whether a newer board is published. Free: no odds credits." aria-label="Refresh board">&#8635;</button><button id="acctbtn" class="refbtn acctbtn" type="button" hidden title="Your account and invite link" aria-label="Account" onclick="window.G15A&&G15A.account()"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+      <button id="refresh" class="refbtn" type="button" title="Check which games have started and whether a newer board is published. Free: no odds credits." aria-label="Refresh board">&#8635;</button><button id="g15lvl" class="lvlchip" type="button" hidden onclick="window.G15A&&G15A.account()"></button><button id="acctbtn" class="refbtn acctbtn" type="button" hidden title="Your account and invite link" aria-label="Account" onclick="window.G15A&&G15A.account()"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   </header>
 
   <nav class="tabs" role="tablist">
@@ -2357,6 +2543,7 @@ window.G15A = (() => {
 <!-- ───────────────────────── BOARD ───────────────────────── -->
 <div id="tab-board">
   <div id="hero"></div>
+  <div id="g15quest" class="g15q" hidden></div>
   <div class="controls">
     <div class="search">
       <input id="q" type="search" placeholder="Search player or market…"
@@ -6481,6 +6668,7 @@ function renderSheet(){
 }
 function openSheet(i0){
   const fresh = SHEET == null;
+  if (fresh) try { window.G15GAME && G15GAME.ev('sheet'); } catch (_) {}
   if (fresh) SHEET_Y = window.scrollY;
   SHEET = i0;
   $('sheetbody').scrollTop = 0;
@@ -7987,6 +8175,7 @@ function trkMark(p, st){
     });
   }
   trkCommit();
+  try { window.G15GAME && G15GAME.ev('track'); } catch (_) {}
 }
 function trkSet(k, st){
   const e = TRK.get(k);
@@ -13246,6 +13435,7 @@ const COUNTED = new Set();
 function showTab(name){
   ensureTab(name);
   try { window.G15A && G15A.tab(name); } catch (_) {}
+  try { window.G15GAME && requestAnimationFrame(() => G15GAME.ev('tab', name)); } catch (_) {}
   for (const t of document.querySelectorAll('nav.tabs button[data-tab]')) {
     t.setAttribute('aria-selected', String(t.dataset.tab === name));
     const el = $('tab-' + t.dataset.tab);
@@ -14961,6 +15151,184 @@ function clockNote(){
 }
 
 
+/* GAME EVERYWHERE (v12.3). Daily quests on the Board, badges, a win
+   moment on tracked picks, a fresh-board ribbon, scroll-in reveals on
+   every tab and a tap ring on buttons. Nothing here touches a pick, a
+   price or the model; quest points are settled by the database
+   (g15_quest_claim), and badges are status only. Motion is off under
+   reduced motion. */
+window.G15GAME = typeof document === 'undefined' ? {ev() {}, wins() {}, start() {}, badgesCard: () => '', reveal() {}, quests: () => null} : (() => {
+  const A = () => window.G15A || null;
+  const rd = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (_) { return d; } };
+  const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const today = () => new Date().toLocaleDateString('en-CA', {timeZone: 'America/Chicago'});
+  const fx = (el, n) => { const a = A(); if (!a || !a.burst) return; const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight / 3, width: 0, height: 0}; a.burst(r.left + r.width / 2, r.top + r.height / 2, n || 18); };
+  const say = m => { const a = A(); if (a && a.toast) a.toast(m); };
+  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} };
+
+  /* ---- counters (this phone) ---- */
+  const C = Object.assign({sheets: 0, tabs: [], stakeDays: [], wins: 0}, rd('g15ctr', {}));
+  const saveC = () => wr('g15ctr', C);
+  let QL = rd('g15ql', {}); if (QL.day !== today()) QL = {day: today(), tabs: []};
+  const saveQ = () => wr('g15ql', QL);
+  let QS = null, PTS = null;
+
+  /* ---- badges ---- */
+  const BADGES = [
+    ['first_look', 'First Look', 'Opened a prop breakdown', () => C.sheets >= 1],
+    ['scout', 'Scout', 'Opened 25 prop breakdowns', () => C.sheets >= 25],
+    ['analyst', 'Analyst', 'Opened 100 prop breakdowns', () => C.sheets >= 100],
+    ['explorer', 'Explorer', 'Opened every tab', () => { const all = [...document.querySelectorAll('nav.tabs button[data-tab]')].filter(b => !b.hidden).map(b => b.dataset.tab); return all.length > 3 && all.every(t => C.tabs.includes(t)); }],
+    ['regular', 'Top 20 Regular', 'Checked the Top 20 on 5 days', () => C.stakeDays.length >= 5],
+    ['tracker', 'On the Board', 'Tracked your first pick', () => typeof TRK !== 'undefined' && TRK.size >= 1],
+    ['cashed', 'Cashed', 'A tracked pick hit', () => C.wins >= 1],
+    ['hot_hand', 'Hot Hand', 'Three tracked picks hit in a row', () => hotHand()],
+    ['quester', 'Quest Master', 'Finished the daily quests 3 times', () => QS && QS.days >= 3],
+    ['week', 'Week Strong', 'Checked in 7 days in a row', () => PTS && PTS.streak >= 7],
+  ];
+  const GOT = rd('g15bdg', {}) || {};
+  let primed = false;
+  function hotHand() {
+    if (typeof TRK === 'undefined' || typeof trkOutcome !== 'function') return false;
+    const s = [...TRK.values()].map(e => [e, trkOutcome(e)]).filter(x => x[1] === 'hit' || x[1] === 'lost')
+      .sort((a, b) => String(a[0].day || '').localeCompare(String(b[0].day || '')) || String(a[0].at || '').localeCompare(String(b[0].at || '')));
+    return s.length >= 3 && s.slice(-3).every(x => x[1] === 'hit');
+  }
+  let bq = [], bt = null;
+  function badges(quiet) {
+    if (!(A() && A().me && A().me())) return;
+    const fresh = [];
+    for (const [id, nm, , ok] of BADGES) { let y = false; try { y = ok(); } catch (_) {} if (y && !GOT[id]) { GOT[id] = today(); fresh.push(nm); } }
+    if (fresh.length) { wr('g15bdg', GOT); if (!quiet && primed) { bq.push(...fresh); showBadges(); } }
+  }
+  function showBadges() {
+    if (bt || !bq.length) return;
+    const nm = bq.shift(); say('Badge unlocked: ' + nm); fx(document.getElementById('g15lvl') || document.getElementById('acctbtn'), 22); buzz([20, 30, 20]);
+    bt = setTimeout(() => { bt = null; showBadges(); }, 3900);
+  }
+  const MEDAL = '<svg viewBox="0 0 24 26" aria-hidden="true"><path d="M7 1h4l2 6-3 2zM17 1h-4l-2 6 3 2z" fill="currentColor" opacity=".55"/><circle cx="12" cy="16" r="7.5" fill="currentColor"/><path d="M12 11.6l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="var(--card)"/></svg>';
+  function badgesCard() {
+    const n = BADGES.filter(b => GOT[b[0]]).length;
+    return `<div class="pcard"><h3>Your badges <span class="pnote">${n} of ${BADGES.length}</span></h3><div class="bdg">${BADGES.map(([id, nm, how]) =>
+      `<div class="${GOT[id] ? 'got' : 'lock'}">${MEDAL}<b>${nm}</b>${how}</div>`).join('')}</div>
+      <p class="pnote">Badges are earned on this phone and are for show only.</p></div>`;
+  }
+
+  /* ---- daily quests (the database decides the claim) ---- */
+  const QDEF = [['checkin', 'Check in'], ['top20', 'Open the Top 20'], ['sheet', 'Open a prop'], ['tabs', 'Visit 3 tabs']];
+  const qdone = k => k === 'tabs' ? Math.max(QL.tabs.length, (QS && QS.tabs) || 0) >= 3 : !!(QL[k] || (QS && QS[k]));
+  function drawQuests(pop) {
+    const box = document.getElementById('g15quest'); if (!box) return;
+    if (!(A() && A().me && A().me()) || !QS) { box.hidden = true; return; }
+    const n = QDEF.filter(([k]) => qdone(k)).length, R = 18, L = 2 * Math.PI * R, rw = (QS.reward || 5);
+    const tn = Math.min(3, Math.max(QL.tabs.length, QS.tabs || 0));
+    box.hidden = false; box.classList.toggle('qdone', !!QS.claimed);
+    box.innerHTML = `<div class="qring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="${R}" class="qt"/><circle cx="22" cy="22" r="${R}" class="qf" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - n / 4)}"/></svg><b>${n}/4</b></div>
+      <div class="qbody"><div class="qh">${QS.claimed ? 'Daily quests done' : 'Daily quests'} <span>${QS.claimed ? `+${rw} earned today` : `+${rw} Clover Points`}</span></div>
+        <div class="qchips">${QDEF.map(([k, l]) => `<button type="button" class="qc${qdone(k) ? ' done' : ''}" data-qgo="${k}">${l}${k === 'tabs' && !qdone(k) ? ` ${tn}/3` : ''}</button>`).join('')}</div></div>
+      ${!QS.claimed && n === 4 ? `<button type="button" class="qclaim" id="g15qc">Claim +${rw}</button>` : ''}`;
+    if (pop) { const c = box.querySelector(`[data-qgo="${pop}"]`); if (c) c.classList.add('qpop'); }
+    const cb = document.getElementById('g15qc');
+    if (cb) cb.onclick = async () => {
+      cb.disabled = true; cb.textContent = 'Claiming\u2026';
+      const r = await A().claimQuest().catch(() => ({error: 'offline'}));
+      if (r.state) QS = r.state;
+      if (r.gain) { fx(cb, 28); buzz([25, 40, 25]); say(`+${r.gain} Clover Points. Quests done for today.`); }
+      else if (r.error) say(r.error);
+      drawQuests(); badges();
+    };
+  }
+  let qt = null;
+  function syncQuests(delay) {
+    clearTimeout(qt);
+    qt = setTimeout(async () => { const a = A(); if (!a || !a.quests) return; const s = await a.quests().catch(() => null); if (s && !s.error) { QS = s; drawQuests(); badges(); } }, delay == null ? 1800 : delay);
+  }
+  function quest(k, sub) {
+    if (QL.day !== today()) { QL = {day: today(), tabs: []}; }
+    let pop = null;
+    if (k === 'tabs') { if (sub && !['board', 'account'].includes(sub) && !QL.tabs.includes(sub)) { QL.tabs.push(sub); if (QL.tabs.length === 3) pop = 'tabs'; } }
+    else if (!QL[k]) { QL[k] = 1; pop = k; }
+    saveQ(); if (pop) { drawQuests(pop); syncQuests(); }
+  }
+  document.addEventListener('click', e => {
+    const q = e.target.closest('[data-qgo]'); if (!q) return;
+    const k = q.dataset.qgo;
+    if (k === 'checkin') { A() && A().account(); }
+    else if (k === 'top20') showTab('stake');
+    else if (k === 'sheet') { const o = document.querySelector('#rows [data-open]'); if (o) o.click(); }
+    else { const n = [...document.querySelectorAll('nav.tabs button[data-tab]')].find(b => !b.hidden && b.dataset.tab !== 'board' && !QL.tabs.includes(b.dataset.tab)); if (n) n.click(); }
+  });
+
+  /* ---- events from the app ---- */
+  function ev(kind, x) {
+    if (kind === 'sheet') { C.sheets++; saveC(); try { A() && A().tab('sheet'); } catch (_) {} quest('sheet'); }
+    if (kind === 'tab') {
+      if (!C.tabs.includes(x)) C.tabs.push(x);
+      if (x === 'stake') { const d = today(); if (!C.stakeDays.includes(d)) C.stakeDays = C.stakeDays.concat(d).slice(-30); quest('top20'); }
+      quest('tabs', x); saveC(); reveal(document.getElementById('tab-' + x));
+    }
+    if (kind === 'checkin') quest('checkin');
+    badges();
+  }
+  addEventListener('g15pts', e => { PTS = e.detail || null; if (PTS && PTS.checked_today) quest('checkin'); badges(); });
+
+  /* ---- a tracked pick hits ---- */
+  let WON = rd('g15won', null);
+  function wins() {
+    if (typeof TRK === 'undefined' || typeof trkOutcome !== 'function') return;
+    const init = WON == null; if (init) WON = [];
+    const set = new Set(WON), fresh = [];
+    for (const e of TRK.values()) { let o = null; try { o = trkOutcome(e); } catch (_) {} if (o === 'hit' && !set.has(e.k)) { set.add(e.k); if (!init) fresh.push(e); C.wins++; } }
+    WON = [...set].slice(-400); wr('g15won', WON); saveC();
+    if (fresh.length) {
+      const e = fresh[0], what = [e.pl, e.sd, e.ln, e.mk].filter(v => v != null && v !== '').join(' ');
+      setTimeout(() => { fx(null, 34); buzz([30, 50, 30, 50, 60]); say(fresh.length > 1 ? `Cashed: ${fresh.length} tracked picks hit` : `Cashed: ${what}`); }, 300);
+    }
+    badges();
+  }
+
+  /* ---- fresh board ribbon ---- */
+  function fresh(D) {
+    if (!D || !D.generated_at) return;
+    const last = rd('g15gen', null); wr('g15gen', D.generated_at);
+    if (!last || last === D.generated_at) return;
+    const n = ((D.board || {}).props || []).length;
+    const r = document.createElement('div'); r.className = 'g15rib'; r.setAttribute('role', 'status');
+    r.innerHTML = `<b>Fresh board</b><span>${n.toLocaleString()} props${D.data_at ? ' \u00b7 prices ' + since(D.data_at) : ''}</span>`;
+    r.onclick = () => r.classList.remove('on');
+    document.body.appendChild(r);
+    requestAnimationFrame(() => requestAnimationFrame(() => r.classList.add('on')));
+    setTimeout(() => fx(r, 16), 350);
+    setTimeout(() => { r.classList.remove('on'); setTimeout(() => r.remove(), 600); }, 5200);
+  }
+
+  /* ---- reveal on scroll, every tab ---- */
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('rvin'); io.unobserve(e.target); } }, {rootMargin: '0px 0px -6% 0px'}) : null;
+  function reveal(root) {
+    if (!root || !io || RMO() || root.id === 'tab-board') return;
+    const els = [...root.querySelectorAll(':scope > *, :scope > div > *')].filter(el =>
+      !el.classList.contains('rv') && !el.hidden && !/^(SCRIPT|STYLE|TEMPLATE|INPUT|SELECT|BUTTON)$/.test(el.tagName) && el.offsetHeight > 24).slice(0, 60);
+    els.forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--rd', Math.min(i, 8) * 45 + 'ms'); io.observe(el); });
+    setTimeout(() => { for (const el of els) el.classList.add('rvin'); }, 1600);
+  }
+
+  /* ---- tap ring ---- */
+  document.addEventListener('pointerdown', e => {
+    if (RMO() || e.button > 0) return;
+    const b = e.target.closest('button, a.sbtn, .row[data-ri]'); if (!b || b.disabled) return;
+    const r = document.createElement('i'); r.className = 'g15tap'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
+    document.body.appendChild(r); setTimeout(() => r.remove(), 600);
+  }, {passive: true});
+
+  /* ---- start ---- */
+  function start(D) {
+    window.G15BOARD = () => D;
+    fresh(D); syncQuests(2500); setTimeout(() => { wins(); badges(true); primed = true; }, 4000);
+  }
+  return {ev, wins, start, badgesCard, reveal, quests: () => QS};
+})();
+if (typeof drawTrack === 'function') { const _dt = drawTrack; drawTrack = function () { const r = _dt.apply(this, arguments); try { G15GAME.wins(); } catch (_) {} return r; }; }
+
 (async () => {
   // Signed-in accounts only: the board waits for the sign-in gate.
   // The board download starts now, alongside the sign-in check (it is
@@ -14969,6 +15337,7 @@ function clockNote(){
   if (window.G15A) { try { if (!(await G15A.ready)) return; } catch (_) { return; } }
   try {
     D = await BOARD_P;
+    try { G15GAME.start(D); } catch (_) {}
   } catch (err) {
     $('stamp').textContent = 'data unavailable';
     $('loadfail').hidden = false;
