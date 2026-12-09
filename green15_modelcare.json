@@ -1,0 +1,381 @@
+{
+ "at": "2026-12-08T23:28:45+00:00",
+ "mode": "daily",
+ "window_days": 20,
+ "window": [
+  "2026-11-17",
+  "2026-12-08"
+ ],
+ "scorecard": {
+  "rule": {
+   "min_books": 3,
+   "max_value": 0.06,
+   "min_price": -150,
+   "max_price": 120,
+   "rot_max": 7,
+   "rev": "S3"
+  },
+  "d7": {
+   "n": 140,
+   "w": 85,
+   "l": 55,
+   "hit": 60.7,
+   "implied": 51.0,
+   "units": 26.76,
+   "roi": 19.12,
+   "clv": 0.47
+  },
+  "d28": {
+   "n": 382,
+   "w": 213,
+   "l": 169,
+   "hit": 55.8,
+   "implied": 50.6,
+   "units": 39.68,
+   "roi": 10.39,
+   "clv": 0.02
+  },
+  "window": {
+   "n": 382,
+   "w": 213,
+   "l": 169,
+   "hit": 55.8,
+   "implied": 50.6,
+   "units": 39.68,
+   "roi": 10.39,
+   "clv": 0.02
+  },
+  "days": [
+   {
+    "day": "2026-11-23",
+    "n": 20,
+    "w": 12,
+    "l": 8,
+    "hit": 60.0,
+    "implied": 51.0,
+    "units": 3.75,
+    "roi": 18.77,
+    "clv": null
+   },
+   {
+    "day": "2026-11-24",
+    "n": 20,
+    "w": 11,
+    "l": 9,
+    "hit": 55.0,
+    "implied": 49.2,
+    "units": 2.41,
+    "roi": 12.07,
+    "clv": null
+   },
+   {
+    "day": "2026-11-25",
+    "n": 20,
+    "w": 14,
+    "l": 6,
+    "hit": 70.0,
+    "implied": 49.5,
+    "units": 8.07,
+    "roi": 40.36,
+    "clv": -0.44
+   },
+   {
+    "day": "2026-11-26",
+    "n": 20,
+    "w": 6,
+    "l": 14,
+    "hit": 30.0,
+    "implied": 50.4,
+    "units": -8.01,
+    "roi": -40.05,
+    "clv": -0.16
+   },
+   {
+    "day": "2026-11-27",
+    "n": 20,
+    "w": 10,
+    "l": 10,
+    "hit": 50.0,
+    "implied": 50.7,
+    "units": -0.12,
+    "roi": -0.59,
+    "clv": -1.73
+   },
+   {
+    "day": "2026-11-28",
+    "n": 20,
+    "w": 9,
+    "l": 11,
+    "hit": 45.0,
+    "implied": 49.9,
+    "units": -2.13,
+    "roi": -10.64,
+    "clv": 0.62
+   },
+   {
+    "day": "2026-11-29",
+    "n": 2,
+    "w": 2,
+    "l": 0,
+    "hit": 100.0,
+    "implied": 50.9,
+    "units": 1.93,
+    "roi": 96.65,
+    "clv": null
+   },
+   {
+    "day": "2026-12-02",
+    "n": 20,
+    "w": 13,
+    "l": 7,
+    "hit": 65.0,
+    "implied": 50.6,
+    "units": 5.42,
+    "roi": 27.11,
+    "clv": null
+   },
+   {
+    "day": "2026-12-03",
+    "n": 20,
+    "w": 15,
+    "l": 5,
+    "hit": 75.0,
+    "implied": 50.7,
+    "units": 9.43,
+    "roi": 47.13,
+    "clv": 0.16
+   },
+   {
+    "day": "2026-12-04",
+    "n": 20,
+    "w": 13,
+    "l": 7,
+    "hit": 65.0,
+    "implied": 51.4,
+    "units": 5.08,
+    "roi": 25.41,
+    "clv": -0.47
+   },
+   {
+    "day": "2026-12-05",
+    "n": 20,
+    "w": 12,
+    "l": 8,
+    "hit": 60.0,
+    "implied": 51.2,
+    "units": 3.47,
+    "roi": 17.34,
+    "clv": 1.81
+   },
+   {
+    "day": "2026-12-06",
+    "n": 20,
+    "w": 10,
+    "l": 10,
+    "hit": 50.0,
+    "implied": 51.1,
+    "units": -0.16,
+    "roi": -0.81,
+    "clv": null
+   },
+   {
+    "day": "2026-12-07",
+    "n": 20,
+    "w": 10,
+    "l": 10,
+    "hit": 50.0,
+    "implied": 52.7,
+    "units": -0.87,
+    "roi": -4.33,
+    "clv": null
+   },
+   {
+    "day": "2026-12-08",
+    "n": 20,
+    "w": 12,
+    "l": 8,
+    "hit": 60.0,
+    "implied": 49.1,
+    "units": 4.39,
+    "roi": 21.96,
+    "clv": 0.0
+   }
+  ]
+ },
+ "calibration": [
+  {
+   "band": "0-50%",
+   "n": 44,
+   "said": 49.0,
+   "hit": 56.8,
+   "price": 46.4,
+   "brier_model": 0.2506,
+   "brier_price": 0.2537
+  },
+  {
+   "band": "50-55%",
+   "n": 238,
+   "said": 52.9,
+   "hit": 56.3,
+   "price": 50.0,
+   "brier_model": 0.2471,
+   "brier_price": 0.249
+  },
+  {
+   "band": "55-60%",
+   "n": 89,
+   "said": 56.5,
+   "hit": 52.8,
+   "price": 53.3,
+   "brier_model": 0.2512,
+   "brier_price": 0.249
+  },
+  {
+   "band": "60-65%",
+   "n": 11,
+   "said": 61.0,
+   "hit": 63.6,
+   "price": 57.5,
+   "brier_model": 0.2303,
+   "brier_price": 0.232
+  }
+ ],
+ "shadows": [],
+ "sweep_top": [],
+ "sweep_tested": 0,
+ "boxes": {
+  "singles_all": {
+   "since": "2026-11-17",
+   "days": 20,
+   "n": 382,
+   "w": 213,
+   "l": 169,
+   "units": 39.68,
+   "roi": 10.39,
+   "bank_full": 136.32,
+   "bank_fifth": 43.74,
+   "flat30": 85.62,
+   "clv": {
+    "n": 88,
+    "avg": 0.02,
+    "beat": 38,
+    "lost": 40
+   }
+  },
+  "rr": {
+   "since": "2026-11-17",
+   "days": 17,
+   "staked": 340.0,
+   "profit": 53.79,
+   "roi": 15.8,
+   "up": 5
+  },
+  "rr8": {
+   "since": "2026-11-17",
+   "days": 16,
+   "staked": 320.0,
+   "profit": -18.36,
+   "roi": -5.7,
+   "up": 6
+  },
+  "rr10": {
+   "since": "2026-11-17",
+   "days": 15,
+   "staked": 300.0,
+   "profit": 611.23,
+   "roi": 203.7,
+   "up": 7,
+   "steps": [
+    {
+     "step": 0.05,
+     "profit": 729.4,
+     "staked": 352.89,
+     "roi": 206.7,
+     "next": 28.14
+    },
+    {
+     "step": 0.1,
+     "profit": 873.6,
+     "staked": 416.82,
+     "roi": 209.6,
+     "next": 38.97
+    }
+   ]
+  },
+  "shadow_boxes": {
+   "sh600r": {
+    "since": "2026-11-17",
+    "days": 16,
+    "staked": 320.0,
+    "profit": 241.91,
+    "roi": 75.6,
+    "up": 7
+   },
+   "sh600p": {
+    "since": "2026-11-17",
+    "days": 14,
+    "staked": 280.0,
+    "profit": 342.91,
+    "roi": 122.5,
+    "up": 10
+   },
+   "sh1500": {
+    "since": "2026-11-17",
+    "days": 14,
+    "staked": 280.0,
+    "profit": 536.21,
+    "roi": 191.5,
+    "up": 10
+   }
+  }
+ },
+ "schedule": [
+  {
+   "when": "Every morning 5:17 Central",
+   "job": "Grade last night's games (free)"
+  },
+  {
+   "when": "Every morning 5:37 Central",
+   "job": "Leaf calibration on the new results (free)"
+  },
+  {
+   "when": "Every morning 6:05 Central",
+   "job": "Model care daily: Top 20 scorecard, shadow tests move forward"
+  },
+  {
+   "when": "Every morning 10:13 Central",
+   "job": "Generate the board (uses odds credits)"
+  },
+  {
+   "when": "Evenings, hourly 4:45-9:45 Central",
+   "job": "Closing lines for CLV"
+  },
+  {
+   "when": "Sundays 3:41 Central",
+   "job": "Weekly integrity audits (leaf compatibility, stages, pairing)"
+  },
+  {
+   "when": "Mondays 3:23 Central",
+   "job": "Box score backfill (21 days)"
+  },
+  {
+   "when": "Mondays 6:05 Central",
+   "job": "Model care weekly: settings sweep, new shadow tests"
+  },
+  {
+   "when": "Mondays 7:05 Central",
+   "job": "Weekly audit: frozen walk-forward benchmark + integrity"
+  },
+  {
+   "when": "1st of the month 6:05 Central",
+   "job": "Model care monthly: 90-day sweep + calibration by band"
+  }
+ ],
+ "rules": {
+  "min_half_n": 100,
+  "margin": 2.0,
+  "shadow_days": 14,
+  "shadow_n": 200,
+  "max_active": 5
+ }
+}
