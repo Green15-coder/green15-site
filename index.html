@@ -2269,12 +2269,15 @@ window.G15A = (() => {
   ready.then(ok => { if (ok && BUILD) setTimeout(followBuild, 3000); });
   async function boardView() {
     const B = (typeof window.G15BOARD === 'function' && window.G15BOARD()) || {};
-    const props = ((B.board || {}).props || []).length;
+    const props = ((B.board || {}).props || []).length, F = B.feed || {};
     const head = `<div class="pcard bhead"><h3>Board on this phone</h3><div class="kpis">
         <div class="kpi"><div class="kl">Props</div><div class="kn">${props.toLocaleString()}</div></div>
         <div class="kpi"><div class="kl">Prices from</div><div class="kn sm">${B.data_at ? esc(ago(B.data_at)) : '-'}</div></div>
         <div class="kpi"><div class="kl">Built</div><div class="kn sm">${B.generated_at ? esc(ago(B.generated_at)) : '-'}</div></div>
-        <div class="kpi"><div class="kl">Slate</div><div class="kn sm">${esc(B.slate_day || '-')}</div></div></div></div>`;
+        <div class="kpi"><div class="kl">Slate</div><div class="kn sm">${esc(B.slate_day || '-')}</div></div>
+        <div class="kpi"><div class="kl">Odds feed</div><div class="kn sm">${F.ok === false ? 'Failing' : F.low ? 'Low credits' : F.at ? 'OK' : '-'}</div></div>
+        <div class="kpi"><div class="kl">Credits left</div><div class="kn sm">${F.credits != null ? Number(F.credits).toLocaleString() : '-'}</div></div></div>
+        ${F.ok === false ? `<p class="pnote"><b>The odds feed has failed ${F.fails || 1} build${F.fails === 1 ? '' : 's'} in a row since ${esc(ago(F.first_fail))}</b> (${esc([(F.error || {}).status, (F.error || {}).code, (F.error || {}).message].filter(Boolean).join(' \u00b7 '))}). A 401 means the key was refused: check the plan and billing at the-odds-api.com, then save the working key in GitHub &gt; Mmal &gt; Settings &gt; Secrets &gt; Actions &gt; ODDS_API_KEY. Update board now will fail until then.</p>` : F.low ? `<p class="pnote"><b>Odds credits are low.</b> Top up or renew at the-odds-api.com before the feed stops.</p>` : ''}</div>`;
     const t = await token(), st = await call('pipeline', {op: 'status'}, t);
     if (!st.connected) return head + `<div class="pcard"><h3>Update the board</h3><p class="pnote">Connect GitHub once below and this turns into an Update board now button.</p></div>` + connectCard(st.error);
     const runs = (await call('pipeline', {op: 'runs'}, t)).runs || [];
@@ -2542,6 +2545,7 @@ window.G15A = (() => {
 
 <!-- ───────────────────────── BOARD ───────────────────────── -->
 <div id="tab-board">
+  <div id="feedwarn" class="callout warn" hidden></div>
   <div id="hero"></div>
   <div id="g15quest" class="g15q" hidden></div>
   <div class="controls">
@@ -3015,6 +3019,30 @@ const ago = iso => {
 // Price age. The blueprint's rule is that a stale-data warning must
 // never be hidden behind a settings page, so it sits in the first row
 // of every prop's evidence.
+// FEED STATUS (Dec 2026). From Dec 9 to Dec 15 every build failed on a
+// rejected odds key and the board just went blank. An empty board now
+// says why, since when, and when the last good board was.
+function feedWarn(f, n) {
+  const el = $('feedwarn'); if (!el) return;
+  const when = iso => iso ? `${dayTxt(iso)} ${new Date(iso).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'})}` : '';
+  let h = '';
+  if (f.ok === false) {
+    const e = f.error || {};
+    const why = e.status === 401 || e.status === 403
+      ? 'The odds feed is refusing the key, so no new prices can come in.'
+      : e.status === 429 ? 'The odds feed is rate limiting this app.'
+      : 'The odds feed did not return prices.';
+    h = `<strong>${n ? 'Prices are not updating.' : 'No props right now.'}</strong> ${why}
+      Failing since ${esc(when(f.first_fail))} (${f.fails || 1} build${f.fails === 1 ? '' : 's'} in a row).
+      ${f.last_ok ? `Last good board: ${esc(when(f.last_ok))}${f.last_ok_props ? `, ${f.last_ok_props} props` : ''}.` : ''}
+      ${e.code || e.message ? `<span class="mono" style="opacity:.75">${esc([e.status, e.code, e.message].filter(Boolean).join(' \u00b7 '))}</span>` : ''}`;
+  } else if (!n) {
+    h = f.idle
+      ? '<strong>No props right now.</strong> No games are inside the betting window yet. The next build picks them up.'
+      : '<strong>No props right now.</strong> Every game on the last board has started. The next build brings the next slate.';
+  }
+  el.innerHTML = h; el.hidden = !h;
+}
 const STALE_MIN = 90;
 function ageMin(iso){
   if (!iso) return null;
@@ -6412,7 +6440,7 @@ function draw(){
       ? PROPS.filter(p => p.kd !== 'team' && matches(p)).length
       : PROPS.filter(p => p.kd === 'team' && matches(p)).length);
     $('norows').innerHTML = !PROPS.length
-      ? 'No board published yet \u2014 run generate.'
+      ? ($('feedwarn') && !$('feedwarn').hidden ? '' : 'No board published yet \u2014 run generate.')
       : elsewhere
       ? `Nothing in this view matches those filters. ${elsewhere}
          ${BVIEW === 'team' ? 'player' : 'team-market'} row${elsewhere === 1 ? '' : 's'}
@@ -15293,6 +15321,7 @@ window.G15GAME = typeof document === 'undefined' ? {ev() {}, wins() {}, start() 
     const last = rd('g15gen', null); wr('g15gen', D.generated_at);
     if (!last || last === D.generated_at) return;
     const n = ((D.board || {}).props || []).length;
+    if (!n || (D.feed && D.feed.ok === false)) return;
     const r = document.createElement('div'); r.className = 'g15rib'; r.setAttribute('role', 'status');
     r.innerHTML = `<b>Fresh board</b><span>${n.toLocaleString()} props${D.data_at ? ' \u00b7 prices ' + since(D.data_at) : ''}</span>`;
     r.onclick = () => r.classList.remove('on');
@@ -15345,6 +15374,7 @@ if (typeof drawTrack === 'function') { const _dt = drawTrack; drawTrack = functi
   }
   const b = D.board || {};
   PROPS = vetBoard(b.props || []);
+  try { feedWarn(D.feed || {}, PROPS.length); } catch (_) {}
   // The DATA's age, not the page's. A rebuild without a fresh
   // slate moves generated_at and leaves every price where it was,
   // and "updated just now" above a seven-hour-old board is the
