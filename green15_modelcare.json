@@ -1,10 +1,10 @@
 {
- "at": "2026-12-17T17:52:55+00:00",
+ "at": "2026-12-18T17:39:43+00:00",
  "mode": "daily",
- "window_days": 22,
+ "window_days": 23,
  "window": [
   "2026-11-17",
-  "2026-12-17"
+  "2026-12-18"
  ],
  "scorecard": {
   "rule": {
@@ -17,46 +17,35 @@
   },
   "d7": {
    "n": 140,
-   "w": 82,
-   "l": 58,
-   "hit": 58.6,
+   "w": 79,
+   "l": 61,
+   "hit": 56.4,
    "implied": 51.1,
-   "units": 20.96,
-   "roi": 14.97,
-   "clv": 0.64
+   "units": 15.64,
+   "roi": 11.17,
+   "clv": 1.03
   },
   "d28": {
-   "n": 422,
-   "w": 238,
-   "l": 184,
-   "hit": 56.4,
+   "n": 442,
+   "w": 248,
+   "l": 194,
+   "hit": 56.1,
    "implied": 50.6,
-   "units": 48.72,
-   "roi": 11.55,
-   "clv": 0.02
+   "units": 48.49,
+   "roi": 10.97,
+   "clv": 0.19
   },
   "window": {
-   "n": 422,
-   "w": 238,
-   "l": 184,
-   "hit": 56.4,
+   "n": 442,
+   "w": 248,
+   "l": 194,
+   "hit": 56.1,
    "implied": 50.6,
-   "units": 48.72,
-   "roi": 11.55,
-   "clv": 0.02
+   "units": 48.49,
+   "roi": 10.97,
+   "clv": 0.19
   },
   "days": [
-   {
-    "day": "2026-11-25",
-    "n": 20,
-    "w": 14,
-    "l": 6,
-    "hit": 70.0,
-    "implied": 49.5,
-    "units": 8.07,
-    "roi": 40.36,
-    "clv": -0.44
-   },
    {
     "day": "2026-11-26",
     "n": 20,
@@ -199,45 +188,56 @@
     "units": 9.47,
     "roi": 47.33,
     "clv": null
+   },
+   {
+    "day": "2026-12-18",
+    "n": 20,
+    "w": 10,
+    "l": 10,
+    "hit": 50.0,
+    "implied": 51.4,
+    "units": -0.23,
+    "roi": -1.18,
+    "clv": 0.95
    }
   ]
  },
  "calibration": [
   {
    "band": "0-50%",
-   "n": 44,
+   "n": 45,
    "said": 49.0,
-   "hit": 56.8,
+   "hit": 57.8,
    "price": 46.4,
-   "brier_model": 0.2506,
-   "brier_price": 0.2537
+   "brier_model": 0.2508,
+   "brier_price": 0.2545
   },
   {
    "band": "50-55%",
-   "n": 264,
+   "n": 276,
    "said": 52.9,
-   "hit": 56.8,
+   "hit": 56.9,
    "price": 50.0,
    "brier_model": 0.2466,
-   "brier_price": 0.2494
+   "brier_price": 0.2496
   },
   {
    "band": "55-60%",
-   "n": 100,
+   "n": 106,
    "said": 56.5,
-   "hit": 53.0,
+   "hit": 50.9,
    "price": 53.2,
-   "brier_model": 0.2513,
-   "brier_price": 0.2494
+   "brier_model": 0.254,
+   "brier_price": 0.2508
   },
   {
    "band": "60-65%",
-   "n": 14,
+   "n": 15,
    "said": 61.3,
-   "hit": 71.4,
-   "price": 57.8,
-   "brier_model": 0.2109,
-   "brier_price": 0.2181
+   "hit": 73.3,
+   "price": 57.9,
+   "brier_model": 0.2067,
+   "brier_price": 0.2147
   }
  ],
  "shadows": [
@@ -298,26 +298,26 @@
    },
    "status": "watching",
    "forward": {
-    "days": 1,
+    "days": 2,
     "test": {
-     "n": 20,
-     "w": 12,
-     "l": 8,
-     "hit": 60.0,
-     "implied": 50.2,
-     "units": 3.46,
-     "roi": 17.3,
-     "clv": null
+     "n": 40,
+     "w": 21,
+     "l": 19,
+     "hit": 52.5,
+     "implied": 50.7,
+     "units": 1.25,
+     "roi": 3.11,
+     "clv": 1.75
     },
     "live": {
-     "n": 20,
-     "w": 15,
-     "l": 5,
-     "hit": 75.0,
-     "implied": 50.9,
-     "units": 9.47,
-     "roi": 47.33,
-     "clv": null
+     "n": 40,
+     "w": 25,
+     "l": 15,
+     "hit": 62.5,
+     "implied": 51.2,
+     "units": 9.23,
+     "roi": 23.08,
+     "clv": 0.95
     }
    }
   },
@@ -378,26 +378,26 @@
    },
    "status": "watching",
    "forward": {
-    "days": 1,
+    "days": 2,
     "test": {
-     "n": 20,
-     "w": 12,
-     "l": 8,
-     "hit": 60.0,
-     "implied": 49.6,
-     "units": 3.94,
-     "roi": 19.71,
-     "clv": null
+     "n": 40,
+     "w": 20,
+     "l": 20,
+     "hit": 50.0,
+     "implied": 49.9,
+     "units": 0.04,
+     "roi": 0.1,
+     "clv": 1.11
     },
     "live": {
-     "n": 20,
-     "w": 15,
-     "l": 5,
-     "hit": 75.0,
-     "implied": 50.9,
-     "units": 9.47,
-     "roi": 47.33,
-     "clv": null
+     "n": 40,
+     "w": 25,
+     "l": 15,
+     "hit": 62.5,
+     "implied": 51.2,
+     "units": 9.23,
+     "roi": 23.08,
+     "clv": 0.95
     }
    }
   }
@@ -407,58 +407,58 @@
  "boxes": {
   "singles_all": {
    "since": "2026-11-17",
-   "days": 22,
-   "n": 422,
-   "w": 238,
-   "l": 184,
-   "units": 48.73,
-   "roi": 11.55,
-   "bank_full": 196.59,
-   "bank_fifth": 47.73,
-   "flat30": 99.19,
+   "days": 23,
+   "n": 442,
+   "w": 248,
+   "l": 194,
+   "units": 48.49,
+   "roi": 10.97,
+   "bank_full": 194.28,
+   "bank_fifth": 47.62,
+   "flat30": 98.84,
    "clv": {
-    "n": 88,
-    "avg": 0.02,
-    "beat": 38,
-    "lost": 40
+    "n": 108,
+    "avg": 0.19,
+    "beat": 52,
+    "lost": 45
    }
   },
   "rr": {
    "since": "2026-11-17",
-   "days": 18,
-   "staked": 360.0,
-   "profit": 54.27,
-   "roi": 15.1,
+   "days": 19,
+   "staked": 380.0,
+   "profit": 41.37,
+   "roi": 10.9,
    "up": 6
   },
   "rr8": {
    "since": "2026-11-17",
-   "days": 17,
-   "staked": 340.0,
-   "profit": -17.63,
-   "roi": -5.2,
-   "up": 7
+   "days": 18,
+   "staked": 360.0,
+   "profit": 15.89,
+   "roi": 4.4,
+   "up": 8
   },
   "rr10": {
    "since": "2026-11-17",
-   "days": 16,
-   "staked": 320.0,
-   "profit": 591.23,
-   "roi": 184.8,
+   "days": 17,
+   "staked": 340.0,
+   "profit": 571.23,
+   "roi": 168.0,
    "up": 7,
    "steps": [
     {
      "step": 0.05,
-     "profit": 701.25,
-     "staked": 381.03,
-     "roi": 184.0,
+     "profit": 673.11,
+     "staked": 409.18,
+     "roi": 164.5,
      "next": 28.14
     },
     {
      "step": 0.1,
-     "profit": 834.62,
-     "staked": 455.79,
-     "roi": 183.1,
+     "profit": 795.65,
+     "staked": 494.77,
+     "roi": 160.8,
      "next": 38.97
     }
    ]
@@ -466,26 +466,26 @@
   "shadow_boxes": {
    "sh600r": {
     "since": "2026-11-17",
-    "days": 17,
-    "staked": 340.0,
-    "profit": 221.91,
-    "roi": 65.3,
-    "up": 7
+    "days": 18,
+    "staked": 360.0,
+    "profit": 246.25,
+    "roi": 68.4,
+    "up": 8
    },
    "sh600p": {
     "since": "2026-11-17",
-    "days": 16,
-    "staked": 320.0,
-    "profit": 335.15,
-    "roi": 104.7,
+    "days": 17,
+    "staked": 340.0,
+    "profit": 323.43,
+    "roi": 95.1,
     "up": 11
    },
    "sh1500": {
     "since": "2026-11-17",
-    "days": 16,
-    "staked": 320.0,
-    "profit": 517.76,
-    "roi": 161.8,
+    "days": 17,
+    "staked": 340.0,
+    "profit": 497.76,
+    "roi": 146.4,
     "up": 11
    }
   }
