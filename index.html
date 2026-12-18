@@ -1695,6 +1695,22 @@ a.sbtn{text-decoration:none;display:inline-block}
   .g15p .lbn.shim,.g15p .sw.shimmer{animation:g15gold 2.6s linear infinite}
   .g15p .shop .it{animation:g15up .4s cubic-bezier(.2,.8,.2,1) both}
 }
+
+/* WHAT MOVED AND WHY + NEWS (Dec 2026) */
+.mwcard{margin:0 0 12px;padding:12px 14px;border:1px solid var(--line,rgba(0,0,0,.1));border-radius:14px;background:var(--card,#fff)}
+.mwhd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 8px}
+.mwhd b{font-size:15px}.mwhd .dim{font-size:12px}
+.mwr{padding:8px 0;border-top:1px solid var(--line,rgba(0,0,0,.08))}
+.mwp{all:unset;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;width:100%}
+.mwn{font-weight:600;min-width:0;flex:1 1 auto;overflow-wrap:anywhere}.mwpr{font-size:12px}
+.mwy{display:flex;flex-wrap:wrap;gap:4px 6px;margin:5px 0 0;font-size:12.5px;line-height:1.35}
+.mwy>div{flex-basis:100%}
+.nwc{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.05);font-size:12px}
+.nwc.hot{background:rgba(214,120,30,.14);color:#8a4a0c}
+.nwh,.nwa a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.nwa{padding:6px 0;border-top:1px solid var(--line,rgba(0,0,0,.08))}.nwa .dim{font-size:12px}
+.nwd{font-size:12.5px;margin-top:2px;opacity:.85}
+.mwnote{font-size:12px;margin:8px 0 0}
 /* GAME EVERYWHERE (v12.3): level chip, daily quests, fresh-board
    ribbon, tap ring, scroll reveals, admin board tracker. */
 .lvlchip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px 0 2px;margin-left:6px;border-radius:999px;
@@ -2546,6 +2562,7 @@ window.G15A = (() => {
 <!-- ───────────────────────── BOARD ───────────────────────── -->
 <div id="tab-board">
   <div id="feedwarn" class="callout warn" hidden></div>
+  <div id="movewhy" class="mwcard" hidden></div>
   <div id="hero"></div>
   <div id="g15quest" class="g15q" hidden></div>
   <div class="controls">
@@ -3921,7 +3938,108 @@ function moveNote(p){
   const when = t && isFinite(t) ? ` (${sameDay(t, new Date()) ? '' : W_FMT.format(t) + ' '}${T_FMT.format(t)})` : '';
   return `<div class="mnote">Price moved: first seen${m.from != null ? ` at ${m.from > 0 ? '+' : ''}${m.from}` : ''}${when},
     now ${p.pr > 0 ? '+' : ''}${p.pr}. The no-vig chance ${m.pts > 0 ? 'rose' : 'fell'} ${Math.abs(m.pts).toFixed(1)} points.
-    Context only; the record has not shown that moves predict results.</div>`;
+    Context only; the record has not shown that moves predict results.</div>${(() => { try { const w = whyChips(p, 4); return w.chips || w.head ? `<div class="mwy">${w.chips}${w.head ? `<div>${w.head}</div>` : ''}</div>` : ''; } catch (_) { return ''; } })()}`;
+}
+/* NEWS AROUND EVERY PROP (Dec 2026). ESPN articles from the last 72
+   hours and injury status changes since the last run (news.py), tied
+   to the player, his teammates and tonight's opponent. Context only:
+   nothing here changes a pick. Why it is on the board: in the graded
+   NBA record, sides whose price later moved 3+ points toward them hit
+   56.8% vs 49.7% at the earlier price (1,811 props), and 2.2 points
+   under the price after the move. The edge is in seeing it early. */
+const nkey = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z ]/g, ' ').replace(/\b(jr|sr|ii|iii|iv)\b/g, ' ').replace(/\s+/g, ' ').trim();
+const tkey = s => teamNorm(String(s || '').replace(/^LA /, 'Los Angeles '));
+const SIDELINED = /out|doubtful|questionable|day-to-day|injured reserve|game-time|suspen/i;
+let NEWSX = null;
+function newsIdx(){
+  if (NEWSX && NEWSX.src === D) return NEWSX;
+  const N = (D && D.news) || {}, A = N.articles || [], P = new Map(), T = new Map(), C = new Map();
+  const push = (m, k, i) => { if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push(i); };
+  A.forEach((a, i) => { (a.a || []).forEach(n => push(P, nkey(n), i)); (a.m || []).forEach(n => push(T, tkey(n), i)); });
+  (N.changes || []).forEach(c => { const k = `${c.lg}|${nkey(c.name)}`; if (!C.has(k)) C.set(k, c); });
+  const INJ = new Map(), BYN = new Map();
+  for (const [lg, blk] of Object.entries((D && D.injuries) || {}))
+    for (const r of (blk && blk.rows) || []) {
+      const k = `${lg}|${tkey(r.team)}`; if (!INJ.has(k)) INJ.set(k, []); INJ.get(k).push(r);
+      BYN.set(`${lg}|${nkey(r.name)}`, r);
+    }
+  return (NEWSX = {src: D, A, P, T, C, INJ, BYN, at: N.at});
+}
+const hrsAgo = iso => { const t = new Date(iso).getTime(); return isFinite(t) ? (Date.now() - t) / 36e5 : 1e9; };
+function newsFor(p){
+  const X = newsIdx(), lg = String(p.sp || '').toUpperCase();
+  const {away, home} = matchSides(p);
+  let own = null, opp = null;
+  if (p.kd === 'team') { if (tkey(p.sd) === tkey(away)) { own = away; opp = home; } else if (tkey(p.sd) === tkey(home)) { own = home; opp = away; } }
+  else { const id = matchupIdentity(p); if (id) { own = id.team; opp = id.opponent; } }
+  const me = p.kd === 'team' ? '' : nkey(p.pl);
+  const chgOf = r => X.C.get(`${lg}|${nkey(r.name)}`);
+  const rank = rows => rows.map(r => ({r, c: chgOf(r)}))
+    .sort((a, b) => (b.c ? 1 : 0) - (a.c ? 1 : 0) || String(b.r.date || '').localeCompare(String(a.r.date || '')));
+  const sideRows = t => t ? (X.INJ.get(`${lg}|${tkey(t)}`) || []).filter(r => nkey(r.name) !== me && SIDELINED.test(r.status || '')) : [];
+  const teams = own ? [own] : [away, home].filter(Boolean);
+  const mates = own ? rank(sideRows(own)) : [];
+  const opps = own ? rank(sideRows(opp)) : rank([...sideRows(away), ...sideRows(home)]);
+  const seen = new Set(), arts = [];
+  const add = (i, why) => { if (seen.has(i)) return; const a = X.A[i]; if (!a) return; seen.add(i); arts.push({...a, why}); };
+  if (me) (X.P.get(me) || []).forEach(i => hrsAgo(X.A[i].t) <= 72 && add(i, 'player'));
+  teams.forEach(t => (X.T.get(tkey(t)) || []).forEach(i => hrsAgo(X.A[i].t) <= 36 && add(i, 'team')));
+  if (opp && own) (X.T.get(tkey(opp)) || []).forEach(i => hrsAgo(X.A[i].t) <= 24 && /injur|out|return|ruled|status|lineup/i.test(X.A[i].h) && add(i, 'opponent'));
+  arts.sort((a, b) => (a.why === 'player' ? 0 : 1) - (b.why === 'player' ? 0 : 1) || String(b.t).localeCompare(String(a.t)));
+  const self = me ? X.BYN.get(`${lg}|${me}`) || null : null;
+  const selfChg = me ? X.C.get(`${lg}|${me}`) || null : null;
+  return {own, opp, self, selfChg, mates, opps, arts};
+}
+const chgTxt = c => `${esc(c.name)} ${esc(c.from || '')} \u2192 ${esc(c.to || '')}${c.at ? ` <span class="dim">${esc(since(c.at))}</span>` : ''}`;
+function whyChips(p, max){
+  const n = newsFor(p), out = [];
+  if (n.selfChg) out.push(`<span class="nwc hot">${chgTxt(n.selfChg)}</span>`);
+  else if (n.self) out.push(`<span class="nwc">${esc(p.pl)}: ${esc(n.self.status)}</span>`);
+  n.mates.slice(0, 2).forEach(({r, c}) => out.push(`<span class="nwc${c ? ' hot' : ''}">Teammate ${c ? chgTxt(c) : `${esc(r.name)}: ${esc(r.status)}`}</span>`));
+  n.opps.slice(0, n.own ? 1 : 2).forEach(({r, c}) => out.push(`<span class="nwc${c ? ' hot' : ''}">${n.own ? 'Opponent ' : ''}${c ? chgTxt(c) : `${esc(r.name)}: ${esc(r.status)}`}</span>`));
+  const a = n.arts[0];
+  const head = a ? `<a class="nwh" href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.h)}</a> <span class="dim">${esc(since(a.t))}</span>` : '';
+  return {chips: out.slice(0, max || 4).join(''), head, n};
+}
+function drawMoveWhy(){
+  const el = $('movewhy'); if (!el) return;
+  const mv = PROPS.map(p => [p, moveOf(p)]).filter(([, m]) => m).sort((a, b) => Math.abs(b[1].pts) - Math.abs(a[1].pts));
+  // One row per player: the Over and Under of the same line (and its
+  // alt lines) move together, so the card shows the biggest one.
+  const seenPl = new Set(), top = mv.filter(([p]) => { const k = nkey(p.pl || ''); if (seenPl.has(k)) return false; seenPl.add(k); return true; });
+  const N = (D && D.news) || {};
+  if (!mv.length && !(N.changes || []).length) { el.hidden = true; el.innerHTML = ''; return; }
+  const rows = top.slice(0, 8).map(([p, m]) => {
+    const w = whyChips(p, 3);
+    return `<div class="mwr"><button class="mwp" data-open="${p.i}">
+        <span class="mwn">${esc(p.pl)} <span class="dim">${esc(p.sd === 'Over' || p.sd === 'Under' ? p.sd + ' ' + (p.ln ?? '') : '')} ${esc(String(p.mk || '').replace(/_/g, ' '))}</span></span>
+        <span class="movetag ${m.pts > 0 ? 'up' : 'dn'}">${m.pts > 0 ? '\u25b2' : '\u25bc'} ${Math.abs(m.pts).toFixed(1)} pts</span>
+        <span class="dim mwpr">${m.from != null ? `${m.from > 0 ? '+' : ''}${m.from} \u2192 ` : ''}${p.pr > 0 ? '+' : ''}${p.pr}</span></button>
+      ${w.chips || w.head ? `<div class="mwy">${w.chips}${w.head ? `<div>${w.head}</div>` : ''}</div>` : '<div class="mwy dim">No injury change or article found for this player or team. Could be betting money, a lineup note not in the feed, or a book catching up.</div>'}</div>`;
+  }).join('');
+  const fresh = (N.changes || []).filter(c => hrsAgo(c.at) <= 12 && /out|doubt|active/i.test(c.to || '')).slice(0, 6);
+  el.innerHTML = `<div class="mwhd"><b>What moved and why</b><span class="dim">${mv.length} prop${mv.length === 1 ? '' : 's'} moved ${MOVE_PTS}+ pts across ${top.length} player${top.length === 1 ? '' : 's'}${N.at ? ` \u00b7 news read ${esc(since(N.at))}` : ''}</span></div>
+    ${fresh.length ? `<div class="mwy" style="margin:0 0 8px"><span class="dim">Status changes in the last 12h:</span> ${fresh.map(c => `<span class="nwc hot">${chgTxt(c)}</span>`).join('')}</div>` : ''}
+    ${rows || '<div class="dim">No price has moved 3+ points since it was first seen today.</div>'}
+    ${mv.length > 8 ? `<button class="chip" data-view="moving">See all ${mv.length} moves</button>` : ''}
+    <p class="mwnote dim">From the graded NBA record: sides that later moved 3+ points toward them hit 56.8% vs 49.7% at the earlier price, but only matched the price after the move. Being early is the edge; chasing a move that already happened is not.</p>`;
+  el.hidden = false;
+}
+function newsBox(p){
+  const n = newsFor(p), X = newsIdx();
+  const row = (r, c, lbl) => `<div class="injr"><b class="${/out|doubt/i.test(r.status) ? 'miss' : 'unv'}">${esc(r.status || '')}</b> ${esc(r.name)}${lbl ? ` <span class="dim">${lbl}</span>` : ''}${c ? ` <span class="nwc hot">changed ${esc(since(c.at))}: ${esc(c.from)} \u2192 ${esc(c.to)}</span>` : ''}${r.note && r.note.length > 12 ? `<div class="dim" style="font-size:12px">${esc(r.note)}</div>` : ''}</div>`;
+  const self = n.self ? row(n.self, n.selfChg, 'this player') : n.selfChg ? `<div class="injr"><span class="nwc hot">${chgTxt(n.selfChg)}</span></div>` : '';
+  const mates = n.mates.slice(0, 8).map(({r, c}) => row(r, c, n.own ? 'teammate' : '')).join('');
+  const opps = n.opps.slice(0, 8).map(({r, c}) => row(r, c, n.own ? 'opponent' : '')).join('');
+  const arts = n.arts.slice(0, 10).map(a => `<div class="nwa"><a href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.h)}</a>
+      <div class="dim">${esc(a.why)} \u00b7 ${esc(a.k || 'ESPN')} \u00b7 ${esc(since(a.t))}</div>${a.d ? `<div class="nwd">${esc(a.d)}</div>` : ''}</div>`).join('');
+  const m = moveOf(p);
+  return `<div class="simbox"><h4>news and injuries</h4>
+    ${m ? `<div class="mnote">Price ${m.pts > 0 ? 'rose' : 'fell'} ${Math.abs(m.pts).toFixed(1)} points since first seen. The items below are what was reported around it.</div>` : ''}
+    ${self || mates || opps ? `${self}${mates}${opps}` : '<div class="dim">Nobody on either side is listed as out, doubtful or questionable.</div>'}
+    <h4 style="margin-top:12px">articles</h4>${arts || '<div class="dim">No ESPN article about this player or team in the last few days.</div>'}
+    <div class="simcrit" style="margin:7px 0 0"><span class="unv">ESPN news and injury report${X.at ? `, read ${esc(since(X.at))}` : ''}. Context, not scored: the leaves are what the engine measured.</span></div></div>`;
 }
 /* Owner-approved bet rules (generate.apply_bet_rules). The prop stays
    on the board for research; the card says why it is not a bet. */
@@ -4922,6 +5040,7 @@ const SECTIONS = [
   ['read',    'Why'],
   ['games',   'Games'],
   ['matchup', 'Matchup'],
+  ['news',    'News'],
   ['market',  'Market'],
   ['leaves',  'Leaves'],
   ['alt',     'Alt lines'],
@@ -6276,6 +6395,7 @@ function detail(p, p0){
     : cur === 'matchup'? `${matchup(p)}${p.kd === 'team' ? teamExtra(p) + teamZones(p) : ''}${injuryBox(p)}${researchLinks(p)}`
     : cur === 'market' ? `${moveNote(p)}${priceBox(p)}${evBox(p)}${bookRow(p)}
         <div class="facts">${facts}</div>`
+    : cur === 'news'   ? newsBox(p)
     : cur === 'track'  ? trkBox(p)
     : cur === 'alt'    ? altBox(p)
     : cur === 'sim'    ? simBox(p)
@@ -6295,6 +6415,7 @@ function detail(p, p0){
 
 function draw(){
   drawHero();
+  try { if (BVIEW === 'all' || BVIEW === 'moving') drawMoveWhy(); else { const e = $('movewhy'); if (e) e.hidden = true; } } catch (err) { console.error('movewhy', err); }
   boardWhy();
   const gsel = new Set(F.grade); F.grade.clear();
   let list = PROPS.filter(matches)
