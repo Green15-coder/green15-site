@@ -1784,11 +1784,35 @@ header .live{min-width:0} header .live #stamp{min-width:0;overflow:hidden;text-o
   .g15p .bbar:not(.stop)::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
     transform:translateX(-100%);animation:g15shine 1.6s linear infinite}
 }
+
+/* Loading placeholders (v12.9): grey rows where the board will be. */
+.skel{display:grid;grid-template-columns:1fr 60px 70px;gap:10px;padding:14px 4px;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
+.skel i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(127,127,127,.12),rgba(127,127,127,.24),rgba(127,127,127,.12));background-size:200% 100%;animation:skel 1.2s linear infinite}
+.skel i:first-child{height:30px}
+@keyframes skel{to{background-position:-200% 0}}
+.bankch{margin:6px 0 12px;padding:8px 10px;border:1px solid var(--line, rgba(0,0,0,.12));border-radius:12px}
+.bankch .bkh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px}
+.bankch .bkh span{display:inline-flex;align-items:center;gap:5px;opacity:.85}
+.bankch .bkh i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.bankch svg{width:100%;height:auto;display:block;margin-top:4px}
+.bankch text{font-size:9px;fill:currentColor;opacity:.6}
+.bk0{stroke:currentColor;opacity:.25;stroke-dasharray:3 3}
+.bkl1,.bkl2{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.bkl1,.bk1{stroke:#8a9a8a;background:#8a9a8a}.bkl2,.bk2{stroke:#2fbf71;background:#2fbf71}
+.weekcard{border:1px solid var(--line, rgba(0,0,0,.12));border-radius:12px;padding:8px 12px;margin:6px 0 10px}
+.weekcard summary{display:flex;gap:8px;align-items:center;cursor:pointer;list-style:none}
+.wkgr{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:800;color:#fff;background:#8a9a8a}
+.wkgr.gA,.wkgr.gB{background:#1f9d5a}.wkgr.gD,.wkgr.gF{background:#c0533a}
+.mmlive{margin:6px 0;font-size:13px}.mmlv{padding:4px 0;border-top:1px dashed rgba(127,127,127,.25)}
+.mmbar{display:inline-block;vertical-align:middle;width:70px;height:6px;border-radius:3px;background:rgba(127,127,127,.25);margin-left:6px;overflow:hidden}
+.mmbar i{display:block;height:100%;background:#2fbf71}
+details.sx{margin-top:2px}details.sx summary{font-size:12px;opacity:.7;cursor:pointer}
+@media (prefers-reduced-motion: reduce){.skel i{animation:none}}
 </style>
 </head>
 <body>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" crossorigin>
 <div id="g15gate" class="g15g" role="dialog" aria-modal="true" aria-labelledby="g15gt">
   <div class="gbox">
     <div class="glogo" id="g15gt"><svg viewBox="-20 -20 40 44" aria-hidden="true"><g fill="currentColor"><path id="lg15g" d="M0 -1 C-2 -5 -2.5 -10 -6.5 -14.5 C-10 -18 -16 -15 -14.5 -10 C-13.5 -6.5 -6 -3.5 0 -1Z"/><use href="#lg15g" transform="scale(-1 1)"/><use href="#lg15g" transform="rotate(180) scale(-1 1)"/><use href="#lg15g" transform="rotate(180)"/></g><path d="M0 1 C1 8 3 14 7 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Green15</div>
@@ -1814,8 +1838,18 @@ window.G15A = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const dev = (() => { try { let d = localStorage.getItem('g15dev');
     if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('g15dev', d); } return d; } catch (_) { return 'nostore'; } })();
-  const sb = window.supabase && window.supabase.createClient
-    ? window.supabase.createClient(SB_URL, SB_KEY, {auth: {persistSession: true, autoRefreshToken: true, storageKey: 'g15auth'}}) : null;
+  // The sign-in library loads in the background (v12.9): a phone with a
+  // saved session opens the board at once and the check finishes behind it.
+  let sb = null;
+  const SBP = new Promise(res => {
+    const mk = () => { try { if (window.supabase && window.supabase.createClient)
+      sb = window.supabase.createClient(SB_URL, SB_KEY, {auth: {persistSession: true, autoRefreshToken: true, storageKey: 'g15auth'}}); } catch (_) { sb = null; } res(sb); };
+    if (window.supabase) return mk();
+    try { const el = document.createElement('script'); el.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+      el.async = true; el.crossOrigin = 'anonymous'; el.onload = mk; el.onerror = () => res(null); document.head.appendChild(el);
+      setTimeout(() => res(sb), 15000); } catch (_) { res(null); }
+  });
+  const needSb = async () => sb || await SBP;
   let ME = null, resolveReady;
   const ready = new Promise(r => { resolveReady = r; });
   const keepMe = m => { try { localStorage.setItem('g15me', JSON.stringify(m)); } catch (_) {} };
@@ -1830,7 +1864,7 @@ window.G15A = (() => {
     if (!r.ok && !j.error && !j.status) j.error = 'HTTP ' + r.status;
     return j;
   }
-  async function token() { if (!sb) return null; const s = await sb.auth.getSession(); return s.data.session ? s.data.session.access_token : null; }
+  async function token() { if (!(await needSb())) return null; const s = await sb.auth.getSession(); return s.data.session ? s.data.session.access_token : null; }
   async function ping(kind, tab) { const t = await token(); return t ? call('ping', {kind, tab}, t) : {error: 'signed out'}; }
 
   async function open() {
@@ -1870,7 +1904,7 @@ window.G15A = (() => {
       e.preventDefault();
       const m = g('g15m'), go = g('g15go');
       const email = g('g15e').value.trim(), pw = g('g15pw').value;
-      if (!sb) { m.textContent = 'Could not reach sign-in. Check your connection and reload.'; return; }
+      if (!(await needSb())) { m.textContent = 'Could not reach sign-in. Check your connection and reload.'; return; }
       go.disabled = true; m.className = 'gmsg'; m.textContent = join ? 'Creating your account…' : 'Signing in…';
       try {
         if (join) {
@@ -1888,7 +1922,27 @@ window.G15A = (() => {
       } catch (err) { m.textContent = 'Could not reach sign-in. Check your connection and try again.'; go.disabled = false; }
     };
   }
+  // Saved session + last known active account: open now, check behind.
+  async function verify() {
+    if (!(await needSb())) return;
+    try {
+      const t = await token(); const gate = g('g15gate');
+      if (!t) { gate.hidden = false; return form('in'); }
+      const p = await ping('open');
+      if (p.status === 'blocked') { gate.hidden = false; return blocked(); }
+      if (p.error === 'signed out' || p.status === 'missing') { await sb.auth.signOut(); gate.hidden = false; return form('in'); }
+      if (p.status === 'active') { ME = p; keepMe(p); }
+      await loadSettings().catch(() => {}); applySettings();
+      const a = SET.app || {};
+      if (a.maintenance && !(ME && ME.role === 'admin')) { gate.hidden = false;
+        g('g15gv').innerHTML = `<p class="gsub">${esc(a.maintenance_msg || 'Green15 is getting an upgrade. Back soon.')}</p>`; }
+    } catch (_) {}
+  }
   async function start() {
+    const c0 = cachedMe();
+    let saved = false; try { saved = !!localStorage.getItem('g15auth'); } catch (_) {}
+    if (c0 && c0.status === 'active' && saved && !inviteFromUrl) { ME = c0; await open(); verify(); return; }
+    await SBP;
     if (!sb) {
       const c = cachedMe();
       if (c && c.status === 'active') { ME = c; return open(); }
@@ -1977,7 +2031,7 @@ window.G15A = (() => {
   }
   const lastPts = () => { try { const v = localStorage.getItem('g15pts'); return v == null ? null : +v; } catch (_) { return null; } };
   const keepPts = n => { try { localStorage.setItem('g15pts', String(n)); } catch (_) {} };
-  async function myPoints() { const r = await sb.rpc('g15_my_clover'); return r.error ? null : r.data; }
+  async function myPoints() { if (!(await needSb())) return null; const r = await sb.rpc('g15_my_clover'); return r.error ? null : r.data; }
   // On open: if points went up since this phone last looked, celebrate.
   async function checkPoints() {
     if (!ME) return;
@@ -2201,14 +2255,16 @@ window.G15A = (() => {
     requestAnimationFrame(() => requestAnimationFrame(() => { const f = b.querySelector('.lvf'); if (f) f.style.strokeDashoffset = f.dataset.o; }));
     if (was >= 0 && c.points > was) { b.classList.remove('lvup'); void b.offsetWidth; b.classList.add('lvup'); }
   }
-  async function quests() { if (!sb || !ME) return null; const r = await sb.rpc('g15_quests'); return r.error ? null : r.data; }
+  async function quests() { if (!(await needSb()) || !ME) return null; const r = await sb.rpc('g15_quests'); return r.error ? null : r.data; }
   async function claimQuest() {
+    if (!(await needSb())) return {error: 'offline'};
     const r = await sb.rpc('g15_quest_claim'); const d = r.error ? {error: r.error.message} : r.data || {};
     if (d.gain) { const c = await myPoints().catch(() => null); if (c) { keepPts(c.points); gotPts(c); } }
     return d;
   }
   ready.then(() => setTimeout(() => checkPoints().catch(() => {}), 1800));
   async function account() {
+    await needSb();
     g('g15pt').textContent = 'Account'; g('g15panel').hidden = false;
     const p = (await ping('tab', 'account').catch(() => null)) || ME || {};
     if (p.status === 'active') { ME = p; keepMe(p); }
@@ -2302,7 +2358,7 @@ window.G15A = (() => {
         <div class="kpi"><div class="kl">Slate</div><div class="kn sm">${esc(B.slate_day || '-')}</div></div>
         <div class="kpi"><div class="kl">Odds feed</div><div class="kn sm">${F.ok === false ? 'Failing' : F.low ? 'Low credits' : F.at ? 'OK' : '-'}</div></div>
         <div class="kpi"><div class="kl">Credits left</div><div class="kn sm">${F.credits != null ? Number(F.credits).toLocaleString() : '-'}</div></div></div>
-        ${F.ok === false ? `<p class="pnote"><b>The odds feed has failed ${F.fails || 1} build${F.fails === 1 ? '' : 's'} in a row since ${esc(ago(F.first_fail))}</b> (${esc([(F.error || {}).status, (F.error || {}).code, (F.error || {}).message].filter(Boolean).join(' \u00b7 '))}). A 401 means the key was refused: check the plan and billing at the-odds-api.com, then save the working key in GitHub &gt; Mmal &gt; Settings &gt; Secrets &gt; Actions &gt; ODDS_API_KEY. Update board now will fail until then.</p>` : F.low ? `<p class="pnote"><b>Odds credits are low.</b> Top up or renew at the-odds-api.com before the feed stops.</p>` : ''}</div>`;
+        ${F.ok === false ? `<p class="pnote"><b>The odds feed has failed ${F.fails || 1} build${F.fails === 1 ? '' : 's'} in a row since ${esc(ago(F.first_fail))}</b> (${esc([(F.error || {}).status, (F.error || {}).code, (F.error || {}).message].filter(Boolean).join(' \u00b7 '))}). A 401 means the key was refused: check the plan and billing at the-odds-api.com, then save the working key in GitHub &gt; Mmal &gt; Settings &gt; Secrets &gt; Actions &gt; ODDS_API_KEY. Update board now will fail until then.</p>` : F.source === 'sportsgameodds' ? `<p class="pnote"><b>The board was priced from the backup feed (SportsGameOdds)</b> because the main key failed (${esc([(F.main_error || {}).status, (F.main_error || {}).message].filter(Boolean).join(' \u00b7 ') || 'no answer')}). Fix ODDS_API_KEY when you can; picks keep coming meanwhile.</p>` : F.low ? `<p class="pnote"><b>Odds credits are low.</b> Top up or renew at the-odds-api.com before the feed stops.</p>` : ''}</div>`;
     const t = await token(), st = await call('pipeline', {op: 'status'}, t);
     if (!st.connected) return head + `<div class="pcard"><h3>Update the board</h3><p class="pnote">Connect GitHub once below and this turns into an Update board now button.</p></div>` + connectCard(st.error);
     const runs = (await call('pipeline', {op: 'runs'}, t)).runs || [];
@@ -2441,6 +2497,7 @@ window.G15A = (() => {
   }
   let AV = 'board';
   async function admin(view) {
+    await needSb();
     AV = view || AV;
     g('g15pt').textContent = 'Admin'; g('g15panel').hidden = false;
     const pb = g('g15pb');
@@ -2601,7 +2658,7 @@ window.G15A = (() => {
   <p class="eyebrow" id="topnote" hidden></p>
   <p class="eyebrow" id="floornote" hidden></p>
   <p class="eyebrow" id="finnote" hidden></p>
-  <div id="rows"></div>
+  <div id="rows"><div class="skel" aria-hidden="true"><i></i><i></i><i></i></div><div class="skel" aria-hidden="true"><i></i><i></i><i></i></div><div class="skel" aria-hidden="true"><i></i><i></i><i></i></div><div class="skel" aria-hidden="true"><i></i><i></i><i></i></div><div class="skel" aria-hidden="true"><i></i><i></i><i></i></div><div class="skel" aria-hidden="true"><i></i><i></i><i></i></div></div>
   <div class="empty" id="norows" hidden></div>
 </div>
 
@@ -11106,6 +11163,71 @@ function stakeProp(r){
 function stakeEntry(r){
   try { const e = TRK.get(trkKey(stakeProp(r))); return e && e.st === 'done' && e.src === 'stake' ? e : null; } catch (_) { return null; }
 }
+/* Placed singles while their games run (v12.9): the same live line the
+   Tracked tab shows, inside the "Your real money" card. */
+function stakeLiveHtml(){
+  let es = [];
+  try { es = [...TRK.values()].filter(e => e.src === 'stake' && e.st === 'done' && !trkOutcome(e)); } catch (_) { return ''; }
+  const rows = es.map(e => { let lv = null; try { lv = trkLive(e); } catch (_) {} return lv ? [e, lv] : null; }).filter(Boolean);
+  if (!rows.length) return es.length ? `<div class="dim" style="font-size:12px">${es.length} placed single${es.length > 1 ? 's' : ''} waiting on tip-off.</div>` : '';
+  return `<div class="mmlive"><b>Live now</b>${rows.map(([e, lv]) => `<div class="mmlv"><span>${lv.g.st === 'in' ? '<b class="lvdot">live</b> ' : ''}${esc(e.pl)} ${esc(e.sd)} ${e.ln ?? ''}</span>
+    ${lv.pc != null ? `<span class="mmbar" aria-label="${Math.round(100 * lv.pc)}% to hit"><i style="width:${Math.round(100 * lv.pc)}%"></i></span>` : ''}<div class="trklive">${lv.html}</div></div>`).join('')}</div>`;
+}
+function drawStakeLive(){ const el = $('mmlive'); if (el) el.innerHTML = stakeLiveHtml(); }
+/* Bank growth (v12.9): the $30 plan's replay against your own settled
+   money, both as profit from the start so they share one scale. */
+function realByDay(S){
+  const by = {};
+  const add = (d, v) => { if (d) by[d] = (by[d] || 0) + v; };
+  try { for (const e of TRK.values()) { if (e.src !== 'stake' || e.st !== 'done') continue;
+    const o = trkOutcome(e), pr = e.fpr ?? e.bfz ?? e.bpr, amt = e.stk || 0;
+    if (o === 'hit' && pr != null) add(e.day, amt * (pr > 0 ? pr / 100 : 100 / Math.abs(pr))); else if (o === 'lost') add(e.day, -amt); } } catch (_) {}
+  for (const [k, v] of Object.entries(BOXP)) if (v.profit != null) add(k.split('|')[0], v.profit);
+  return by;
+}
+function bankChart(S){
+  const H = (S.history || []).slice().sort((a, b) => String(a.day).localeCompare(String(b.day)));
+  const st = S.start || 30, by = realByDay(S);
+  const days = [...new Set([...H.map(h => h.day), ...Object.keys(by)])].sort();
+  if (days.length < 2) return '';
+  let cum = 0, rp = null; const rep = [], mine = [];
+  const hb = Object.fromEntries(H.map(h => [h.day, h.bank - st]));
+  const anyMine = Object.keys(by).length > 0;
+  days.forEach((d, i) => { if (hb[d] != null) rp = hb[d]; rep.push(rp); if (by[d] != null) cum += by[d]; mine.push(anyMine ? cum : null); });
+  const vals = [0, ...rep, ...mine].filter(v => v != null), lo = Math.min(...vals), hi = Math.max(...vals), sp = (hi - lo) || 1;
+  const W = 320, Ht = 120, px = i => 8 + i * (W - 16) / (days.length - 1), py = v => 8 + (hi - v) * (Ht - 22) / sp;
+  const line = arr => arr.map((v, i) => v == null ? null : `${px(i).toFixed(1)},${py(v).toFixed(1)}`).filter(Boolean).join(' ');
+  const sg = x => (x >= 0 ? '+' : '-') + '$' + Math.abs(x).toFixed(2);
+  const last = a => [...a].reverse().find(v => v != null);
+  return `<div class="bankch"><div class="bkh"><b>Bank growth</b><span><i class="bk1"></i>$${st.toFixed(0)} plan ${sg(last(rep) ?? 0)}</span>${anyMine ? `<span><i class="bk2"></i>You ${sg(cum)}</span>` : ''}</div>
+    <svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Profit by day: plan ${sg(last(rep) ?? 0)}${anyMine ? ', you ' + sg(cum) : ''}">
+      <line x1="8" x2="${W - 8}" y1="${py(0)}" y2="${py(0)}" class="bk0"/>
+      <polyline points="${line(rep)}" class="bkl1"/>${anyMine ? `<polyline points="${line(mine)}" class="bkl2"/>` : ''}
+      <text x="8" y="${Ht - 2}">${esc(dayTxt(days[0]))}</text><text x="${W - 8}" y="${Ht - 2}" text-anchor="end">${esc(dayTxt(days[days.length - 1]))}</text>
+    </svg></div>`;
+}
+/* Sunday report card (v12.9): the last seven days in one card. Open on
+   Sunday and Monday, folded the rest of the week. Graded days only. */
+function weekCard(S){
+  const now = new Date(), cut = new Date(now.getTime() - 7 * 864e5).toLocaleDateString('en-CA', {timeZone: 'America/Chicago'});
+  const wk = (S.history || []).filter(h => h.day > cut);
+  if (!wk.length) return '';
+  const sg = x => (x >= 0 ? '+' : '-') + '$' + Math.abs(x).toFixed(2);
+  const W = wk.reduce((a, h) => a + h.w, 0), L = wk.reduce((a, h) => a + h.l, 0), U = wk.reduce((a, h) => a + h.units, 0), P = wk.reduce((a, h) => a + h.pnl, 0);
+  const best = wk.reduce((a, h) => !a || h.units > a.units ? h : a, null), worst = wk.reduce((a, h) => !a || h.units < a.units ? h : a, null);
+  const RR = S.rr_rule || {};
+  const box = (key, nm) => { const l = ((S[key] || {}).last || []).filter(x => x.day > cut); if (!l.length) return '';
+    const pr = l.reduce((a, x) => a + x.profit, 0), up = l.filter(x => x.profit > 0).length;
+    return `<div class="mmrow"><span>${nm}</span><b>${up}/${l.length}</b><span class="dim">days up</span><b class="${pr >= 0 ? 'pos' : 'neg'}">${sg(pr)}</b></div>`; };
+  const by = realByDay(S), mine = Object.entries(by).filter(([d]) => d > cut).reduce((a, [, v]) => a + v, 0), hasMine = Object.keys(by).some(d => d > cut);
+  const grade = U >= 3 ? 'A' : U >= 1 ? 'B' : U > -1 ? 'C' : U > -3 ? 'D' : 'F';
+  const dow = now.toLocaleDateString('en-US', {weekday: 'short', timeZone: 'America/Chicago'});
+  return `<details class="weekcard"${dow === 'Sun' || dow === 'Mon' ? ' open' : ''}><summary><b>Week report card</b><span class="wkgr g${grade}">${grade}</span><span class="dim">${wk.length} graded day${wk.length > 1 ? 's' : ''}</span></summary>
+    <div class="mmrow"><span>Top ${S.n || 20} singles</span><b>${W}-${L}</b><span class="dim">${U >= 0 ? '+' : ''}${U.toFixed(2)}u</span><b class="${P >= 0 ? 'pos' : 'neg'}">${sg(P)}</b></div>
+    ${box('rr_rec', `$${RR.stake || 20} box`)}${box('rr8_rec', '+800 box')}${box('rr10_rec', '+1000 box')}
+    ${hasMine ? `<div class="mmrow"><span>Your real money</span><b></b><span class="dim">settled this week</span><b class="${mine >= 0 ? 'pos' : 'neg'}">${sg(mine)}</b></div>` : ''}
+    <p class="dim" style="font-size:12px;margin:6px 0 0">${wk.length > 1 ? `Best day ${esc(dayTxt(best.day))} (${best.units >= 0 ? '+' : ''}${best.units.toFixed(2)}u), toughest ${esc(dayTxt(worst.day))} (${worst.units >= 0 ? '+' : ''}${worst.units.toFixed(2)}u). ` : ''}The grade is the singles' units for the week (A is +3u or better); it says how the week went, not whether the next one will.</p></details>`;
+}
 function myMoney(S){
   const es = [...TRK.values()].filter(e => e.src === 'stake' && e.st === 'done');
   let staked = 0, pnl = 0, w = 0, l = 0, open = 0;
@@ -11127,12 +11249,13 @@ function myMoney(S){
     }
     if (v.profit == null) bopen++; else bpnl += v.profit;
   }
-  if (!es.length && !bn) return '';
+  if (!es.length && !bn) return bankChart(S || {});
   const sg = x => (x >= 0 ? '+' : '-') + '$' + Math.abs(x).toFixed(2);
   return `<div class="mymoney"><b>Your real money</b>
     <div class="mmrow"><span>Singles placed</span><b>${es.length}</b><span class="dim">${w}-${l}${open ? `, ${open} open` : ''} \u00b7 $${staked.toFixed(2)} staked</span><b class="${pnl >= 0 ? 'pos' : 'neg'}">${sg(pnl)}</b></div>
     ${bn ? `<div class="mmrow"><span>Boxes placed</span><b>${bn}</b><span class="dim">${bopen ? `${bopen} open \u00b7 ` : ''}$${bst.toFixed(2)} staked</span><b class="${bpnl >= 0 ? 'pos' : 'neg'}">${sg(bpnl)}</b></div>` : ''}
-    <div class="dim" style="font-size:12px">Settled at your typed Fanatics price when you add one in Tracked, else the Fanatics feed price. Boxes settle from the box's graded day.</div></div>`;
+    <div id="mmlive">${stakeLiveHtml()}</div>
+    <div class="dim" style="font-size:12px">Settled at your typed Fanatics price when you add one in Tracked, else the Fanatics feed price. Boxes settle from the box's graded day.</div></div>${bankChart(S || {})}`;
 }
 if (typeof document !== 'undefined') document.addEventListener('click', e => {
   if (!e.target.closest) return;
@@ -11166,16 +11289,18 @@ function drawSingles(roll){
   const ags = today.map(r => r.ag).filter(v => v != null), ag0 = ags.length ? Math.min(...ags) : null;
   const lab = (r) => r.kd === 'team' ? `${esc(r.sd)} ${r.ln > 0 ? '+' : ''}${r.ln ?? ''} <small class="dim">${esc(r.mu || '')}</small>` : `${esc(r.pl)} ${esc(r.sd)} ${r.ln ?? ''}`;
   const extra = (r) => [
-    r.rk ? `<small><b>Rotation #${r.rk}</b></small>` : '',
     r.dp ? `<small class="dim">${esc(r.dp.opp || 'Opp')} allows ${r.dp.pg} a game to ${esc(r.dp.grp === 'G' ? 'guards' : r.dp.grp === 'C' ? 'centers' : 'forwards')}, #${r.dp.rank} most of ${r.dp.of} (${(+r.dp.ratio).toFixed(2)}x avg)</small>` : '',
     r.ag != null && r.ag - ag0 >= 60 ? `<small class="dim">priced ${ageTxt(r.ag)} ago, check the Fanatics price</small>` : '',
     r.clv != null ? `<small class="${r.clv > 0 ? 'pos' : r.clv < 0 ? 'neg' : 'dim'}">close ${r.clv > 0 ? '+' : ''}${r.clv}</small>` : ''
   ].filter(Boolean).join('<br>');
+  // Compact rows (v12.9): name, price, chance and stake up front; the
+  // rest opens on tap.
+  const more = (r) => [extra(r), r.mf != null ? `<small class="dim">market ${pct(r.mf)}</small>` : '', r.bk ? `<small class="dim">${r.bk} books price it</small>` : ''].filter(Boolean).join('<br>');
   const rows = today.map((r, i) => `<tr>
     <td>${i + 1}. ${lab(r)}
-      <small class="dim">${esc(r.sp)} ${esc((r.mk || '').replace(/_/g, ' '))}</small>${extra(r) ? '<br>' + extra(r) : ''}</td>
+      <small class="dim">${esc(r.sp)} ${esc((r.mk || '').replace(/_/g, ' '))}</small>${r.rk ? ` <small title="Rotation rank in minutes"><b>Rot #${r.rk}</b></small>` : ''}${more(r) ? `<details class="sx"><summary>Details</summary>${more(r)}</details>` : ''}</td>
     <td>${fmt(r.pr)}</td>
-    <td style="white-space:nowrap">${pct(r.ch)}<br><small class="dim">needs ${pct(r.be)}</small>${r.mf != null ? `<br><small class="dim">market ${pct(r.mf)}</small>` : ''}${r.bk ? `<br><small class="dim">${r.bk} books</small>` : ''}</td>
+    <td style="white-space:nowrap">${pct(r.ch)}<br><small class="dim">needs ${pct(r.be)}</small></td>
     <td class="pos">$${per.toFixed(2)}${(() => { const e = stakeEntry(r, S); return `<br><button class="chip splace${e ? ' on' : ''}" data-splace="${i}">${e ? 'Placed $' + (e.stk ?? per).toFixed(2) : 'I placed it'}</button>`; })()}</td></tr>`).join('')
     || `<tr><td colspan="4" class="dim">No singles for ${esc(S.day || 'today')} yet \u2014 the list fills when the slate is logged.</td></tr>`;
   const rrBox = (B, rec, title, what) => {
@@ -11220,7 +11345,7 @@ function drawSingles(roll){
     <td>$${h.stake.toFixed(2)}</td><td class="${h.pnl >= 0 ? 'pos' : 'neg'}">${sign(h.pnl)}</td>
     <td>$${h.bank.toFixed(2)}</td></tr>`).join('');
   const A = S.all;
-  el.innerHTML = `${myMoney(S)}<h3 style="margin:4px 0 6px">Top ${N} singles \u2014 ${fmt(S.min_price ?? -150)} or better</h3>
+  el.innerHTML = `${weekCard(S)}${myMoney(S)}<h3 style="margin:4px 0 6px">Top ${N} singles \u2014 ${fmt(S.min_price ?? -150)} or better</h3>
     <p class="traynote">Up to ${N} straight bets, priced ${fmt(S.min_price ?? -150)} to ${fmt(S.max_price ?? 120)},
       ranked by how far the chance clears what the price needs. One prop per player, only sides
       Fanatics takes, and only props at least ${S.min_books || 3} books price, so the chance is a market
@@ -11248,6 +11373,7 @@ function drawSingles(roll){
       into a loss: a losing day shrinks every stake after it.${A.flat30 != null ? ` A flat $30 a day split across the list: ${sign(A.flat30)}.` : ''}
       ${C ? `<br>Beat the closing line on ${C.beat} of ${C.n} graded picks, lost it on ${C.lost} (avg ${C.avg >= 0 ? '+' : ''}${C.avg}).` : ''}</div>` : ''}
     ${rrHtml}`;
+  try { if ([...TRK.values()].some(e => e.src === 'stake' && e.st === 'done' && !trkOutcome(e))) trkLiveFetch().then(n => { if (n) drawStakeLive(); }); } catch (_) {}
 }
 
 function drawStakes(){
@@ -13911,6 +14037,13 @@ async function loadDataInner() {
   const bust = '?v=' + Date.now();
   if ('DecompressionStream' in window) {
     const ver = await boardVersion();
+    // SPLIT BOARD (v12.9). When the build publishes it, the board opens
+    // from the small core file and the research-only blocks (Trending,
+    // Ask, Lab, game context) follow in the background.
+    if (ver && VER_INFO.core) {
+      try { const d = await loadCore(ver); if (d) return d; }
+      catch (e) { /* the full file below */ }
+    }
     const kept = await savedBoard(ver);
     if (kept) {
       try { const d = expandShared(JSON.parse(await gunzipText(kept))); BOARD_FROM = 'saved'; return d; }
@@ -13940,11 +14073,76 @@ async function loadDataInner() {
    browser can keep it. No version file (an older build) means the old
    always-download path. A saved copy is used only on an exact match:
    never an older board as if it were current. */
+let VER_INFO = {};
 async function boardVersion(){
   try {
     const r = await fetch('./green15_version.json?t=' + Date.now(), {cache: 'no-store'});
-    return r.ok ? ((await r.json()) || {}).v || null : null;
+    if (!r.ok) return null;
+    VER_INFO = (await r.json()) || {};
+    return VER_INFO.v || null;
   } catch (_) { return null; }
+}
+/* The core board: everything the first screen and the Stake, Ladder
+   and Tracked tabs read. Opens from this phone's copy when it is the
+   same board, else downloads once under its version. */
+let MORE_VER = null, MORE_P = null;
+const OFF_CORE = './green15_last_core.json.gz', OFF_MORE = './green15_last_more.json.gz';
+async function cachedPart(key, ver){
+  if (!('caches' in window)) return null;
+  try {
+    const c = await caches.open(OFF_CACHE), r = await c.match(key);
+    if (!r || r.headers.get('x-version') !== ver) return null;
+    return new Uint8Array(await r.arrayBuffer());
+  } catch (_) { return null; }
+}
+function savePart(key, buf, ver){
+  try {
+    if (!('caches' in window)) return;
+    caches.open(OFF_CACHE).then(c => c.put(key, new Response(buf,
+      {headers: {'content-type': 'application/octet-stream', 'x-saved-at': new Date().toISOString(), 'x-version': ver || ''}})))
+      .catch(() => {});
+  } catch (_) {}
+}
+async function loadCore(ver){
+  let buf = await cachedPart(OFF_CORE, ver), from = 'saved';
+  if (!buf) {
+    const r = await fetch('./green15_core.json.gz?v=' + ver);
+    if (!r.ok) return null;
+    buf = new Uint8Array(await r.arrayBuffer()); from = 'net';
+    savePart(OFF_CORE, buf, ver);
+  }
+  const d = expandShared(JSON.parse(await gunzipText(buf)));
+  BOARD_FROM = from; MORE_VER = ver; MORE_P = null;
+  return d;
+}
+/* The research blocks, after the board is on screen. */
+function loadMore(){
+  if (!MORE_VER) return Promise.resolve(null);
+  if (MORE_P) return MORE_P;
+  const ver = MORE_VER;
+  MORE_P = (async () => {
+    let buf = await cachedPart(OFF_MORE, ver);
+    if (!buf) {
+      const r = await fetch('./green15_more.json.gz?v=' + ver);
+      if (!r.ok) return null;
+      buf = new Uint8Array(await r.arrayBuffer());
+      savePart(OFF_MORE, buf, ver);
+    }
+    return JSON.parse(await gunzipText(buf));
+  })().catch(() => null);
+  return MORE_P;
+}
+/* Puts the research blocks into the board already on screen and
+   redraws only the tabs that read them. */
+function mergeMore(m){
+  if (!m || !D) return false;
+  for (const k in m) if (!(k in D) || D[k] == null || (typeof D[k] === 'object' && !Object.keys(D[k]).length)) D[k] = m[k];
+  D.__more = true;
+  try { TRSET = null; } catch (_) {}
+  try { PEER_CACHE.names = null; PEER_CACHE.pools.clear(); } catch (_) {}
+  for (const t of ['trending', 'ask', 'lab', 'record']) TAB_DONE.delete(t);
+  try { const cur = document.querySelector('nav.tabs button[data-tab][aria-selected="true"]'); const n = cur && cur.dataset.tab; if (n && n !== 'board') ensureTab(n); } catch (_) {}
+  return true;
 }
 async function savedBoard(ver){
   if (!ver || !('caches' in window)) return null;
@@ -13979,7 +14177,17 @@ async function gunzipText(buf){
 }
 async function offlineLoad(){
   if (!('caches' in window) || !('DecompressionStream' in window)) return null;
-  const c = await caches.open(OFF_CACHE), r = await c.match(OFF_KEY);
+  const c = await caches.open(OFF_CACHE);
+  let r = await c.match(OFF_KEY);
+  const rc = await c.match(OFF_CORE);
+  if (rc && (!r || (rc.headers.get('x-saved-at') || '') > (r.headers.get('x-saved-at') || ''))) {
+    const d = expandShared(JSON.parse(await gunzipText(new Uint8Array(await rc.arrayBuffer()))));
+    const rm = await c.match(OFF_MORE);
+    if (rm && rm.headers.get('x-version') === rc.headers.get('x-version'))
+      try { Object.assign(d, JSON.parse(await gunzipText(new Uint8Array(await rm.arrayBuffer())))); } catch (_) {}
+    d.__offline = rc.headers.get('x-saved-at') || true;
+    return d;
+  }
   if (!r) return null;
   const buf = new Uint8Array(await r.arrayBuffer());
   const d = expandShared(JSON.parse(await gunzipText(buf)));
@@ -15288,14 +15496,50 @@ function checkAlerts(){
     const p = PROPS.find(q => trkKey(q) === k);
     if (p) {
       if (p.outNow) say('out:' + k, `Listed ${p.outNow}: ${e.pl}`);
-      if (e.bpr != null && p.pr != null && Math.abs(100 / dec(p.pr) - 100 / dec(e.bpr)) >= 3)
-        say(`mv:${k}:${p.pr}`, `Price moved: ${who} ${e.ln ?? ''} now ${p.pr > 0 ? '+' : ''}${p.pr} (was ${e.bpr > 0 ? '+' : ''}${e.bpr})`);
+      // v12.9: say which way. A price that got dearer after you took it
+      // means you beat the line; a cheaper one means it moved against you.
+      if (e.bpr != null && p.pr != null && Math.abs(100 / dec(p.pr) - 100 / dec(e.bpr)) >= 3) {
+        const yours = 100 / dec(p.pr) > 100 / dec(e.bpr);
+        say(`mv:${k}:${p.pr}`, `${yours ? 'You beat the line' : 'Moved against you'}: ${who} ${e.ln ?? ''} now ${p.pr > 0 ? '+' : ''}${p.pr} (you have ${e.bpr > 0 ? '+' : ''}${e.bpr})`);
+      }
     } else if (e.ln != null && !e.alt && !e.live) {
       // An alt rung is SUPPOSED to sit off the main line; that is not a move.
       const q = PROPS.find(x => x.sp === e.sp && x.pl === e.pl && x.mk === e.mk && x.sd === e.sd && x.mu === e.mu && x.ln !== e.ln);
-      if (q) say(`ln:${k}:${q.ln}`, `Line moved: ${who} ${e.ln} is now ${q.ln} (${q.pr > 0 ? '+' : ''}${q.pr})`);
+      if (q) { const ov = /^over$/i.test(e.sd || ''), un = /^under$/i.test(e.sd || '');
+        const yours = ov ? q.ln > e.ln : un ? q.ln < e.ln : null;
+        say(`ln:${k}:${q.ln}`, `${yours === true ? 'You beat the line' : yours === false ? 'Line moved against you' : 'Line moved'}: ${who} ${e.ln} is now ${q.ln} (${q.pr > 0 ? '+' : ''}${q.pr})`); }
     }
   }
+  // v12.9: a bet in trouble (or nearly home) while its game runs, from
+  // the live chance-to-hit. Once per pick each way.
+  for (const [k, e] of TRK) {
+    if (e.st !== 'done' || trkSettle(e)) continue;
+    let lv = null; try { lv = trkLive(e); } catch (_) {}
+    if (!lv || lv.g.st !== 'in' || lv.pc == null) continue;
+    const who = `${e.pl} ${e.sd || ''} ${e.ln ?? ''}`.replace(/\s+/g, ' ').trim(), det = lv.g.det ? ` (${lv.g.det})` : '';
+    const one = (key, msg) => { if (ALERTED.has(key)) return; ALERTED.add(key); fresh++; toast(msg);
+      try { if (window.Notification && Notification.permission === 'granted') new Notification('Green15', {body: msg, tag: key}); } catch (_) {} };
+    if (lv.pc <= 0.25 && (lv.pre == null || lv.pre >= 0.4)) one('tb:' + k, `In trouble: ${who}, ${Math.round(100 * lv.pc)}% to hit${det}`);
+    else if (lv.pc >= 0.85) one('gd:' + k, `Nearly there: ${who}, ${Math.round(100 * lv.pc)}% to hit${det}`);
+  }
+  // v12.9: injury news in the game of anything you track (your player
+  // or anyone on either team), from the last 12 hours.
+  try {
+    const NC = ((D && D.news) || {}).changes || [];
+    for (const [k, e] of TRK) {
+      if (trkSettle(e)) continue;
+      for (const c of NC) {
+        if (hrsAgo(c.at) > 12 || !/out|doubt|question|active|available/i.test(c.to || '')) continue;
+        const mine = nkey(c.name) === nkey(e.pl), inGame = c.team && String(e.mu || '').includes(c.team);
+        if (!mine && !inGame) continue;
+        const key = `nw:${k}:${nkey(c.name)}:${c.to}`; if (ALERTED.has(key)) continue;
+        ALERTED.add(key); fresh++;
+        const msg = mine ? `News on your pick: ${c.name} now ${c.to}` : `News in your game: ${c.name} (${c.team}) now ${c.to}, you have ${e.pl} ${e.sd || ''} ${e.ln ?? ''}`.replace(/\s+/g, ' ');
+        toast(msg);
+        try { if (window.Notification && Notification.permission === 'granted') new Notification('Green15', {body: msg, tag: key}); } catch (_) {}
+      }
+    }
+  } catch (_) {}
   // The ladder ticket, once it settles.
   try {
     const t = ((D && D.ladder) || {}).today || {};
@@ -15351,11 +15595,11 @@ async function liveTick(){
   const inPlay = [...TRK.values(), ...pkOpenLegs()].some(e => { const g = gameInfo({sp: e.sp, mu: e.mu}); return g && g.st === 'in'; });
   // With alerts on, tracked games are read on every tick wherever the
   // reader is in the app, not only on the Tracked tab.
-  const trk = (tabOn('track') || ALERTS) && inPlay;
+  const trk = (tabOn('track') || tabOn('stake') || ALERTS) && inPlay;
   if (!games && !trk) return;
   await readScoreboards();
   if (games) await drawLive(true);
-  if (trk && await trkLiveFetch(true)) { if (tabOn('track')) drawTrack(); checkAlerts(); }
+  if (trk && await trkLiveFetch(true)) { if (tabOn('track')) drawTrack(); if (tabOn('stake')) drawStakeLive(); checkAlerts(); }
 }
 function vetBoard(all){
   ALLP = all;
@@ -15687,6 +15931,10 @@ if (typeof drawTrack === 'function') { const _dt = drawTrack; drawTrack = functi
   // long blank pause on open. A tab opened before its turn renders
   // on the spot (showTab).
   drawFilters(); draw();
+  // Price, line and news alerts also run on open, not only mid-game.
+  setTimeout(() => { try { checkAlerts(); } catch (_) {} }, 2500);
+  // Split board: the research blocks arrive after the first paint.
+  if (MORE_VER && !D.__offline) loadMore().then(m => { if (mergeMore(m)) { try { draw(); } catch (_) {} } });
   const q = Object.keys(TAB_DRAW).filter(k => k !== 'board');
   // Safari has no requestIdleCallback, so the fallback used to fire
   // every 30 ms and the parlay builder (the heaviest panel) landed in

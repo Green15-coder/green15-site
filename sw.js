@@ -8,7 +8,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;          // sign-in, database, fonts: untouched
   e.respondWith(fetch(r).then(res => {
-    if (res && res.ok && !/green15_data\.json(\.gz)?$/.test(u.pathname)) {
+    if (res && res.ok && !/green15_(data|core|more)\.json(\.gz)?$/.test(u.pathname)) {
       const copy = res.clone(); caches.open(C).then(c => c.put(r, copy)).catch(() => {});
     }
     return res;
