@@ -1711,6 +1711,15 @@ a.sbtn{text-decoration:none;display:inline-block}
 .nwa{padding:6px 0;border-top:1px solid var(--line,rgba(0,0,0,.08))}.nwa .dim{font-size:12px}
 .nwd{font-size:12.5px;margin-top:2px;opacity:.85}
 .mwnote{font-size:12px;margin:8px 0 0}
+.ladtests { margin: 14px 0; } .ladtests .tst { margin: 10px 0 14px; }
+.tsttab { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+.tsttab th, .tsttab td { text-align: left; padding: 5px 4px; border-top: 1px solid var(--line, rgba(0,0,0,.1)); vertical-align: top; }
+.tsttab th { font-weight: 600; font-size: 12px; }
+.mymoney { border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 12px; padding: 10px 12px; margin: 6px 0 12px; }
+.mmrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 6px 0; font-size: 13px; }
+.mmrow > .dim { font-size: 12px; flex-basis: 100%; order: 3; } .mmrow > b:last-child { margin-left: auto; font-size: 15px; }
+.chip.splace { margin-top: 4px; font-size: 12px; padding: 3px 8px; white-space: nowrap; }
+.movetag.early { color: var(--over); border: 1px dashed currentColor; border-radius: 6px; padding: 0 4px; }
 /* GAME EVERYWHERE (v12.3): level chip, daily quests, fresh-board
    ribbon, tap ring, scroll reveals, admin board tracker. */
 .lvlchip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px 0 2px;margin-left:6px;border-radius:999px;
@@ -2637,6 +2646,7 @@ window.G15A = (() => {
     <div id="ladtoday"></div>
     <div id="ladarea"></div>
     <div id="ladshadow"></div>
+<div id="ladtests"></div>
     <div id="ladrr"></div>
     <div id="ladrr8"></div>
     <div id="ladrec"></div>
@@ -3927,7 +3937,19 @@ function moveOf(p){
   const pts = Math.round((p.fp - p.f0) * 1000) / 10;
   return Math.abs(pts) >= MOVE_PTS ? {pts, from: p.p0, at: p.t0} : null;
 }
+/* EARLY MOVER (side-by-side test, 2026-12-17): the fair chance has
+   risen 1.5 to 3 points toward this side since first seen -- the
+   market has started moving, not finished. A flag, not a pick; its
+   graded record is on the Ladder page. */
+const EARLY_PTS = 1.5;
+function earlyOf(p){
+  if (!p || p.f0 == null || p.fp == null) return null;
+  const pts = Math.round((p.fp - p.f0) * 1000) / 10;
+  return pts >= EARLY_PTS && pts < MOVE_PTS ? {pts, from: p.p0} : null;
+}
 function moveTag(p){
+  const e = earlyOf(p);
+  if (e) return ` · <span class="movetag early" title="Early mover: the market has started moving toward this side">\u25b2 early ${e.pts.toFixed(1)} pts</span>`;
   const m = moveOf(p); if (!m) return '';
   return ` · <span class="movetag ${m.pts > 0 ? 'up' : 'dn'}">${m.pts > 0 ? '\u25b2' : '\u25bc'} ${Math.abs(m.pts).toFixed(1)} pts${
     m.from != null ? ` from ${m.from > 0 ? '+' : ''}${m.from}` : ''}</span>`;
@@ -4023,6 +4045,7 @@ function drawMoveWhy(){
     ${fresh.length ? `<div class="mwy" style="margin:0 0 8px"><span class="dim">Status changes in the last 12h:</span> ${fresh.map(c => `<span class="nwc hot">${chgTxt(c)}</span>`).join('')}</div>` : ''}
     ${rows || '<div class="dim">No price has moved 3+ points since it was first seen today.</div>'}
     ${mv.length > 8 ? `<button class="chip" data-view="moving">See all ${mv.length} moves</button>` : ''}
+    ${(() => { const n = PROPS.filter(p => p.kd !== 'team' && earlyOf(p)).length; return n ? `<div class="mwy dim" style="margin-top:8px">${n} prop${n === 1 ? ' is an early mover' : 's are early movers'} (up 1.5 to 3 points toward the side since first seen), tagged \u25b2 early on the board. A side-by-side test on the Ladder page tracks how they do.</div>` : ''; })()}
     <p class="mwnote dim">From the graded NBA record: sides that later moved 3+ points toward them hit 56.8% vs 49.7% at the earlier price, but only matched the price after the move. Being early is the edge; chasing a move that already happened is not.</p>`;
   el.hidden = false;
 }
@@ -9990,6 +10013,37 @@ function ladLegRate(live){
   for (const d of live) for (const x of ((d.settled || {}).legs || [])) { if (x === 'hit') { h++; n++; } else if (x === 'miss') n++; }
   return n ? `; legs ${h} of ${n} (${ladPct(h / n)})` : '';
 }
+/* SIDE-BY-SIDE TESTS (owner-approved 2026-12-17). Logged and graded,
+   never bet: each test against the rule on the same days. */
+function ladTests(L){
+  const T = ((L || {}).replay || {}).tests, M = ((D && D.singles) || {}).move_test;
+  if (!T && !M) return '';
+  const pct = v => v == null ? '\u2014' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
+  const legs = x => x && x.legs && x.legs.legs ? `${x.legs.hits}\u2013${x.legs.legs - x.legs.hits} legs, ${pct(x.legs.roi)} flat` : '\u2014';
+  const tix = x => x && x.tickets ? `${x.hits} of ${x.tickets} tickets` : 'no tickets';
+  const box = r => r ? `${r.profit >= 0 ? '+' : '-'}$${Math.abs(r.profit).toFixed(2)} (${r.roi >= 0 ? '+' : ''}${r.roi}%) over ${r.days} day${r.days === 1 ? '' : 's'}` : '\u2014';
+  const rrb = r => r && r.days ? `${r.profit >= 0 ? '+' : '-'}$${Math.abs(r.profit).toFixed(2)} (${pct(r.roi)}) over ${r.days} day${r.days === 1 ? '' : 's'}` : '\u2014';
+  const row = (lbl, a, b) => `<tr><td>${lbl}</td><td>${a}</td><td>${b}</td></tr>`;
+  const part = (k, title, what, body) => `<div class="tst"><b>${title}</b><div class="dim">${what}</div>
+    <table class="tsttab"><tr><th></th><th>Rule now</th><th>Test</th></tr>${body}</table></div>`;
+  const A = k => (T && T[k] && T[k].all) || null, R = (T && T.rule && T.rule.all) || null;
+  let h = '<h3 class="ph">Side-by-side tests</h3><p class="dim">Graded every day next to the rule, never bet. Nothing here changes a pick until you approve it.</p>';
+  if (T) {
+    h += part('nm', 'No legs that moved against them', `Drops any prop whose fair chance fell ${T.move_pts}+ points since first seen (${T.nm_dropped || 0} dropped so far).`,
+      row('Flip tickets', tix(R), tix(A('no_move_against'))) + row('$20 round robin', rrb(R && R.rr), rrb(A('no_move_against') && A('no_move_against').rr)) +
+      row('+800 round robin', rrb(R && R.rr8), rrb(A('no_move_against') && A('no_move_against').rr8)) +
+      (M ? row('Stake $20 box', box(M.boxes.rr.rule), box(M.boxes.rr.test)) + row('Stake +800 box', box(M.boxes.rr8.rule), box(M.boxes.rr8.test)) +
+        row('Stake +1000 box', box(M.boxes.rr10.rule), box(M.boxes.rr10.test)) : ''));
+    h += part('em', 'Early movers', `The ladder rule on props whose fair chance rose ${T.early_pts}+ points toward them since first seen.`,
+      row('Picks', legs(R), legs(A('early_movers'))) + row('Flip tickets', tix(R), tix(A('early_movers'))));
+    h += part('tw', '2-leg ticket', 'The two top-ranked ladder picks as one 2-leg ticket every day, against the flip ticket.',
+      row('Tickets', tix(R), tix(A('two_leg'))) + row('$10 ladder now', `$${((R && R.ladder) || {}).balance ?? '\u2014'}`, `$${((A('two_leg') || {}).ladder || {}).balance ?? '\u2014'}`) +
+      row('Best climb', `${((R && R.ladder) || {}).best_rung ?? 0} rungs`, `${((A('two_leg') || {}).ladder || {}).best_rung ?? 0} rungs`));
+    const lv = T.rule && T.rule.live;
+    h += `<p class="dim">These replay graded days; a prop's move runs from first seen to its last price before the start, so older days can include moves made after the ticket was set. Live days start ${esc(dayTxt(T.since))}${lv && lv.days ? ` (${lv.days} so far)` : ''}, and those are the ones to judge.</p>`;
+  }
+  return `<div class="ladtests">${h}</div>`;
+}
 function drawLadder(){
   const L = (D && D.ladder) || {};
   ladUSMap(L);
@@ -10069,6 +10123,7 @@ function drawLadder(){
       That is the ladder's real shape: most climbs end on the first rung or two.</p>` : ''}`;
   if ($('ladarea')) $('ladarea').innerHTML = ladAreas(L);
   if ($('ladshadow')) $('ladshadow').innerHTML = ladShadow(L);
+  if ($('ladtests')) { try { $('ladtests').innerHTML = ladTests(L); } catch (err) { $('ladtests').innerHTML = ''; } }
   if ($('ladrr')) $('ladrr').innerHTML = rrBox(L);
   if ($('ladrr8')) $('ladrr8').innerHTML = rrBox(L, 'rr8');
   // Record.
@@ -11031,6 +11086,73 @@ if (typeof document !== 'undefined') {
    above 6 points dropped as stale prices. Each single is the roll / 20, re-set every day. The
    record under it is the same rule on graded days, so one good week
    is always read next to the rest. */
+/* "I PLACED IT" (owner request 2026-12-17). A placed single becomes a
+   Placed entry in Tracked with its dollar stake, so it settles and
+   counts there like any tracked bet; a placed box is kept here with its
+   stake and settles from the box's own graded day. Your money, beside
+   the $30 plan's replay. Stored on this device (device link carries
+   Tracked). */
+let BOXP = {};
+try { BOXP = JSON.parse(localStorage.getItem('g15boxp') || '{}') || {}; } catch (_) { BOXP = {}; }
+const boxpSave = () => { try { localStorage.setItem('g15boxp', JSON.stringify(BOXP)); } catch (_) {} };
+function boxKey2(S, B, title){
+  const gd = ((B.legs || [])[0] || {}).gd || S.day || '';
+  return `${gd}|${title.split(' \u2014')[0]}`;
+}
+function stakeProp(r){
+  const m = (PROPS || []).find(p => p.pl === r.pl && p.sd === r.sd && (p.ln ?? null) === (r.ln ?? null) && p.mk === r.mk && p.sp === r.sp);
+  return m || {sp: r.sp, pl: r.pl, mk: r.mk, sd: r.sd, ln: r.ln, pr: r.pr, mu: r.mu, kd: r.kd || 'player', gd: r.gd};
+}
+function stakeEntry(r){
+  try { const e = TRK.get(trkKey(stakeProp(r))); return e && e.st === 'done' && e.src === 'stake' ? e : null; } catch (_) { return null; }
+}
+function myMoney(S){
+  const es = [...TRK.values()].filter(e => e.src === 'stake' && e.st === 'done');
+  let staked = 0, pnl = 0, w = 0, l = 0, open = 0;
+  for (const e of es) {
+    const amt = e.stk || 0; staked += amt;
+    const o = trkOutcome(e), pr = e.fpr ?? e.bfz ?? e.bpr;
+    if (o === 'hit' && pr != null) { w++; pnl += amt * (pr > 0 ? pr / 100 : 100 / Math.abs(pr)); }
+    else if (o === 'lost') { l++; pnl -= amt; }
+    else if (o !== 'push') open++;
+  }
+  let bst = 0, bpnl = 0, bopen = 0, bn = 0;
+  for (const [k, v] of Object.entries(BOXP)) {
+    bn++; bst += v.stake;
+    if (v.profit == null) {
+      const [gd, ttl] = k.split('|');
+      const key = /\+1000/.test(ttl) ? 'rr10_rec' : /\+800/.test(ttl) ? 'rr8_rec' : 'rr_rec';
+      const h = (((S || {})[key] || {}).last || []).find(x => x.day === gd);
+      if (h) { v.profit = Math.round(h.profit * v.stake / ((S.rr_rule || {}).stake || 20) * 100) / 100; boxpSave(); }
+    }
+    if (v.profit == null) bopen++; else bpnl += v.profit;
+  }
+  if (!es.length && !bn) return '';
+  const sg = x => (x >= 0 ? '+' : '-') + '$' + Math.abs(x).toFixed(2);
+  return `<div class="mymoney"><b>Your real money</b>
+    <div class="mmrow"><span>Singles placed</span><b>${es.length}</b><span class="dim">${w}-${l}${open ? `, ${open} open` : ''} \u00b7 $${staked.toFixed(2)} staked</span><b class="${pnl >= 0 ? 'pos' : 'neg'}">${sg(pnl)}</b></div>
+    ${bn ? `<div class="mmrow"><span>Boxes placed</span><b>${bn}</b><span class="dim">${bopen ? `${bopen} open \u00b7 ` : ''}$${bst.toFixed(2)} staked</span><b class="${bpnl >= 0 ? 'pos' : 'neg'}">${sg(bpnl)}</b></div>` : ''}
+    <div class="dim" style="font-size:12px">Settled at your typed Fanatics price when you add one in Tracked, else the Fanatics feed price. Boxes settle from the box's graded day.</div></div>`;
+}
+if (typeof document !== 'undefined') document.addEventListener('click', e => {
+  if (!e.target.closest) return;
+  const sb = e.target.closest('[data-splace]');
+  if (sb) {
+    const S = (D && D.singles) || {}, r = (S.today || [])[+sb.dataset.splace]; if (!r) return;
+    const roll = Math.max(1, parseFloat(($('bank') || {}).value) || 30), per = Math.round(roll / (S.n || 20) * 100) / 100;
+    const p = stakeProp(r), k = trkKey(p), cur = TRK.get(k);
+    if (cur && cur.st === 'done' && cur.src === 'stake') { TRK.delete(k); trkCommit(); }
+    else { if (!cur) trkMark(p, 'done'); const en = TRK.get(k); if (en) { en.st = 'done'; en.src = 'stake'; en.stk = per; if (en.bfz == null && r.fz === 'priced') en.bfz = r.pr; trkCommit(); } }
+    try { drawStakes(); } catch (_) {}
+    return;
+  }
+  const bb = e.target.closest('[data-bplace]');
+  if (bb) {
+    const k = bb.dataset.bplace;
+    if (BOXP[k]) delete BOXP[k]; else BOXP[k] = {stake: parseFloat(bb.dataset.bstake) || 20, at: new Date().toISOString(), profit: null};
+    boxpSave(); try { drawStakes(); } catch (_) {}
+  }
+});
 function drawSingles(roll){
   const S = D.singles || {};
   const el = $('singles20');
@@ -11054,14 +11176,16 @@ function drawSingles(roll){
       <small class="dim">${esc(r.sp)} ${esc((r.mk || '').replace(/_/g, ' '))}</small>${extra(r) ? '<br>' + extra(r) : ''}</td>
     <td>${fmt(r.pr)}</td>
     <td style="white-space:nowrap">${pct(r.ch)}<br><small class="dim">needs ${pct(r.be)}</small>${r.mf != null ? `<br><small class="dim">market ${pct(r.mf)}</small>` : ''}${r.bk ? `<br><small class="dim">${r.bk} books</small>` : ''}</td>
-    <td class="pos">$${per.toFixed(2)}</td></tr>`).join('')
+    <td class="pos">$${per.toFixed(2)}${(() => { const e = stakeEntry(r, S); return `<br><button class="chip splace${e ? ' on' : ''}" data-splace="${i}">${e ? 'Placed $' + (e.stk ?? per).toFixed(2) : 'I placed it'}</button>`; })()}</td></tr>`).join('')
     || `<tr><td colspan="4" class="dim">No singles for ${esc(S.day || 'today')} yet \u2014 the list fills when the slate is logged.</td></tr>`;
   const rrBox = (B, rec, title, what) => {
     const legs = B ? (B.legs || []).map((r, i) => `<tr><td>${i + 1}. ${lab(r)}
       <small class="dim">${esc(r.sp)} ${esc((r.mk || '').replace(/_/g, ' '))}</small></td><td>${fmt(r.pr)}</td></tr>`).join('') : '';
     const R = rec ? `<p class="traynote"><b>Record since ${esc(dayTxt(rec.since))}: ${rec.days} days, ${sign(rec.profit)} on $${rec.staked.toFixed(0)}
       (${rec.roi >= 0 ? '+' : ''}${rec.roi}%), up on ${rec.up} of ${rec.days} days.</b> A few big days carry it; expect long dry runs.</p>` : '';
-    return `<details style="margin-top:8px"${B ? ' open' : ''}><summary><b>${title}</b></summary>
+    const bk = B ? boxKey2(S, B, title) : null, bp = bk ? BOXP[bk] : null;
+    const placeBtn = B ? `<button class="chip splace${bp ? ' on' : ''}" data-bplace="${esc(bk)}" data-bstake="${B.stake}" data-btitle="${esc(title.split(' \u2014')[0])}">${bp ? 'Placed $' + bp.stake.toFixed(2) : 'I placed this box'}</button>` : '';
+    return `<details style="margin-top:8px"${B ? ' open' : ''}><summary><b>${title}</b></summary>${placeBtn}
       <p class="traynote">${what}</p>
       ${B ? `<p class="traynote">${B.tickets} tickets at $${B.per.toFixed(2)} each, $${B.stake.toFixed(0)} total.
         If every leg hits: $${B.max_back.toFixed(2)} back.</p>
@@ -11096,7 +11220,7 @@ function drawSingles(roll){
     <td>$${h.stake.toFixed(2)}</td><td class="${h.pnl >= 0 ? 'pos' : 'neg'}">${sign(h.pnl)}</td>
     <td>$${h.bank.toFixed(2)}</td></tr>`).join('');
   const A = S.all;
-  el.innerHTML = `<h3 style="margin:4px 0 6px">Top ${N} singles \u2014 ${fmt(S.min_price ?? -150)} or better</h3>
+  el.innerHTML = `${myMoney(S)}<h3 style="margin:4px 0 6px">Top ${N} singles \u2014 ${fmt(S.min_price ?? -150)} or better</h3>
     <p class="traynote">Up to ${N} straight bets, priced ${fmt(S.min_price ?? -150)} to ${fmt(S.max_price ?? 120)},
       ranked by how far the chance clears what the price needs. One prop per player, only sides
       Fanatics takes, and only props at least ${S.min_books || 3} books price, so the chance is a market
