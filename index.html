@@ -876,6 +876,19 @@ tr.sub td{font-size:11.5px;color:var(--ink-2)}
 .rung.done{background:var(--clover-soft);border-color:var(--clover)}
 .rung.here{background:var(--clover);border-color:var(--clover);color:#fff;font-weight:700}
 .rung .rk{opacity:.8}
+.rung.here{animation:rungGlow 2.4s ease-in-out infinite}
+@keyframes rungGlow{50%{box-shadow:0 0 0 4px var(--clover-soft)}}
+.ladclimb{margin:12px 0 4px}.ladclimb svg{width:100%;height:auto;display:block}
+.ladclimb text{font-size:9px;fill:currentColor;opacity:.6;font-family:var(--m)}
+.lcb{stroke:var(--rule);stroke-width:2}
+.lcs{fill:var(--raise);stroke:var(--rule)}.lcs.lit{fill:var(--clover);stroke:var(--clover)}
+.lcs.goal{stroke:#d4a017;stroke-width:2;stroke-dasharray:4 2}.lcs.lit.goal{fill:#d4a017}
+.lcs.fresh{animation:lcPop .6s ease-out both}
+@keyframes lcPop{0%{fill:var(--raise);transform-box:fill-box;transform-origin:bottom;transform:scaleY(.2)}70%{transform-box:fill-box;transform-origin:bottom;transform:scaleY(1.08)}100%{transform:none}}
+.lcme{color:var(--clover);transition:transform .5s}
+.lcbar{height:6px;border-radius:3px;background:var(--rule);overflow:hidden;margin-top:4px}.lcbar i{display:block;height:100%;background:var(--clover);transition:width .6s}
+.lcnote{font-size:12px;margin-top:4px}
+@media (prefers-reduced-motion: reduce){.rung.here,.lcs.fresh{animation:none}.lcme,.lcbar i{transition:none}}
 .ladnext{margin:10px 0 0;font-size:13px}
 .ladstart{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
 .ladstart input{width:80px;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
@@ -1803,6 +1816,59 @@ header .live{min-width:0} header .live #stamp{min-width:0;overflow:hidden;text-o
 .weekcard summary{display:flex;gap:8px;align-items:center;cursor:pointer;list-style:none}
 .wkgr{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:800;color:#fff;background:#8a9a8a}
 .wkgr.gA,.wkgr.gB{background:#1f9d5a}.wkgr.gD,.wkgr.gF{background:#c0533a}
+/* v12.9 themes */
+.g15snow{position:fixed;inset:0;pointer-events:none;z-index:70}
+.g15th{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-4px 0 10px;padding:7px 12px;border-radius:12px;font:700 12.5px var(--m);border:1px solid var(--rule);background:var(--card)}
+.g15th[hidden]{display:none}
+.g15th .thg1{letter-spacing:.08em;text-transform:uppercase;opacity:.75}.g15th .thg2{font-family:var(--d);font-size:14px}.g15th .thg3{opacity:.7;margin-left:auto}
+.thdoor{margin-left:auto;border:0;border-radius:999px;padding:5px 11px;font:800 12px var(--m);cursor:pointer;background:#c0392b;color:#fff;animation:thPulse 1.8s ease-in-out infinite}
+@keyframes thPulse{50%{box-shadow:0 0 0 5px rgba(192,57,43,.25)}}
+.thg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.thb{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 10px;border-radius:12px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;font:500 12px var(--b)}
+.thb b{font:800 14px var(--d)}.thb span{opacity:.7}.thb.on{border-color:var(--clover);box-shadow:inset 0 0 0 1px var(--clover)}
+.thsnow{display:flex;gap:6px;align-items:center;margin:8px 0 0;font-size:13px}
+.thrk{display:flex;justify-content:space-between;align-items:flex-end;margin:12px 0 4px}.thrk b{display:block;font:900 18px var(--d)}.thxp{font:700 12px var(--m);opacity:.75}
+.advg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.adv{aspect-ratio:1;border-radius:10px;border:1px dashed var(--rule);background:var(--raise);color:var(--ink-2);font:800 15px var(--d);cursor:default}
+.adv.open{background:#1f6f43;border:1px solid #1f6f43;color:#fff}.adv.miss{opacity:.45}
+.adv.today{background:#c0392b;border:1px solid #c0392b;color:#fff;cursor:pointer;animation:thPulse 1.8s ease-in-out infinite}
+.adv.today.open{background:#1f6f43;border-color:#1f6f43;animation:none}
+.advtip{margin:10px 0 0;padding:9px 11px;border-radius:10px;background:var(--raise);font-size:13.5px}
+.g15pow{position:fixed;z-index:95;width:160px;text-align:center;pointer-events:none;font:900 26px var(--d);letter-spacing:.02em;animation:powIn 1.4s cubic-bezier(.2,.9,.2,1) both}
+.g15pow.p-hero{color:#ffd400;-webkit-text-stroke:2px #111;text-shadow:3px 3px 0 #e2231a;transform:rotate(-8deg)}
+.g15pow.p-sports{width:auto;white-space:nowrap;background:#111;border:2px solid #ffb000;border-radius:8px;padding:4px 12px;font:900 18px var(--m);color:#ffb000;letter-spacing:.1em}
+.g15pow.p-xmas{color:#c0392b;text-shadow:0 0 0 #fff,2px 2px 0 #1f6f43}
+@keyframes powIn{0%{opacity:0;transform:scale(.3) rotate(-14deg)}25%{opacity:1;transform:scale(1.15) rotate(-6deg)}70%{opacity:1;transform:scale(1) rotate(-8deg)}100%{opacity:0;transform:translateY(-30px) scale(.95) rotate(-8deg)}}
+/* Christmas */
+[data-g15theme="xmas"] header{background-image:radial-gradient(circle at 6px 100%,#e74c3c 2.5px,transparent 3px),radial-gradient(circle at 20px 100%,#f1c40f 2.5px,transparent 3px),radial-gradient(circle at 34px 100%,#27ae60 2.5px,transparent 3px),radial-gradient(circle at 48px 100%,#3498db 2.5px,transparent 3px);background-size:56px 8px;background-repeat:repeat-x;background-position:0 100%}
+[data-g15theme="xmas"] .g15q{border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,repeating-linear-gradient(45deg,#c0392b 0 8px,#fff 8px 16px,#1f6f43 16px 24px,#fff 24px 32px) border-box}
+[data-g15theme="xmas"] .g15q .qh::before{content:"Advent quests \00b7 ";color:#c0392b}
+[data-g15theme="xmas"] .g15th{border-color:#c0392b;background:linear-gradient(90deg,color-mix(in srgb,#c0392b 10%,var(--card)),var(--card))}
+[data-g15theme="xmas"] h1 .logo{position:relative;filter:drop-shadow(0 -1px 0 #c0392b)}
+[data-g15theme="xmas"] h1{position:relative}
+[data-g15theme="xmas"] h1::before{content:"";position:absolute;left:-2px;top:-9px;width:22px;height:14px;background:linear-gradient(160deg,#c0392b 60%,transparent 61%);border-radius:60% 40% 0 0;transform:rotate(-18deg);box-shadow:0 5px 0 -2px #fff;pointer-events:none}
+/* Superhero */
+[data-g15theme="hero"] .g15q{border:2.5px solid #111;box-shadow:4px 4px 0 #e2231a;background:radial-gradient(circle,rgba(226,35,26,.14) 1.2px,transparent 1.6px) 0 0/9px 9px,var(--card)}
+[data-g15theme="hero"] .g15q .qh{font-family:var(--d);text-transform:uppercase;letter-spacing:.03em}
+[data-g15theme="hero"] .g15q .qh::before{content:"Mission log \00b7 ";color:#e2231a}
+[data-g15theme="hero"] .g15th{border:2px solid #111;box-shadow:3px 3px 0 #ffd400;background:var(--card)}
+[data-g15theme="hero"] .g15th .thg2{color:#e2231a;text-transform:uppercase}
+[data-g15theme="hero"] .lvlchip{border:2px solid #111;box-shadow:2px 2px 0 #ffd400}
+[data-g15theme="hero"] .toast div{border:2px solid #ffd400}
+/* Sports */
+[data-g15theme="sports"] .g15q{background:linear-gradient(180deg,#14171c,#0b0d10);color:#f4f4f4;border:2px solid #2a2f36;box-shadow:inset 0 0 0 1px #000}
+[data-g15theme="sports"] .g15q .qring b{color:#ffb000;font-family:var(--m)}
+[data-g15theme="sports"] .g15q .qf{stroke:#ffb000}
+[data-g15theme="sports"] .g15q .qt{stroke:#2a2f36}
+[data-g15theme="sports"] .g15q .qh span{color:#d8dde3}
+[data-g15theme="sports"] .g15q .qh{color:#ffb000;font-family:var(--m);text-transform:uppercase;letter-spacing:.06em}
+[data-g15theme="sports"] .g15q .qh::before{content:"Scoreboard \00b7 ";color:#fff}
+[data-g15theme="sports"] .g15q .qc{background:#1d2229;color:#e8e8e8;border-color:#333a44}
+[data-g15theme="sports"] .g15q .qc.done{background:#ffb000;color:#111;border-color:#ffb000}
+[data-g15theme="sports"] .g15th{background:#0b0d10;color:#ffb000;border-color:#2a2f36}
+[data-g15theme="sports"] .g15th .thg2{color:#fff}
+@media (prefers-reduced-motion: reduce){.g15pow{animation:none}.thdoor,.adv.today{animation:none}}
+.tstv{margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}
 .mmlive{margin:6px 0;font-size:13px}.mmlv{padding:4px 0;border-top:1px dashed rgba(127,127,127,.25)}
 .mmbar{display:inline-block;vertical-align:middle;width:70px;height:6px;border-radius:3px;background:rgba(127,127,127,.25);margin-left:6px;overflow:hidden}
 .mmbar i{display:block;height:100%;background:#2fbf71}
@@ -2272,6 +2338,7 @@ window.G15A = (() => {
     g('g15pb').innerHTML = `
       <div class="pcard"><h3>${esc(p.name || '')}</h3><div class="pnote">${esc(p.email || '')}${p.role === 'admin' ? '<span class="tag adm">admin</span>' : ''}</div></div>
       <div id="g15clv"><div class="pcard clv"><p class="pnote">Loading your Clover Points\u2026</p></div></div>
+      ${window.G15THEME && G15THEME.card ? G15THEME.card() : ''}
       <div class="pcard"><h3>Your invite link</h3><div class="pnote">Code <span class="code">${esc(p.my_code || '')}</span> \u00b7 used ${p.uses || 0} time${p.uses == 1 ? '' : 's'} \u00b7 ${left}</div>
         ${shareBox(p.my_code || '', 'Anyone who joins with this link is listed as invited by you.')}</div>
       <div class="pcard" style="display:flex;gap:8px;flex-wrap:wrap">${p.role === 'admin' ? '<button class="sbtn good" type="button" id="g15adm">Open admin</button>' : ''}<button class="sbtn bad" type="button" id="g15out">Sign out</button></div>`;
@@ -2495,6 +2562,19 @@ window.G15A = (() => {
       const r = await sb.from('g15_approvals').insert({item_id: b.dataset.apv || b.dataset.rej, title: b.dataset.t, decision: ok ? 'approve' : 'reject', by: await sb.auth.getSession().then(x => x.data.session.user.id).catch(() => null)});
       if (r.error) { b.textContent = 'Failed'; return; } toast(ok ? 'Approved. The weekly review will add it with tests.' : 'Rejected'); admin('care'); };
   }
+  // One-tap decisions from outside the admin panel (v12.9): the Ladder
+  // page's side-by-side tests. Recorded only; applied later by hand.
+  async function decisions() {
+    if (!ME || ME.role !== 'admin' || !(await needSb())) return null;
+    const r = await sb.from('g15_approvals').select('item_id,decision,at').order('at', {ascending: false}).limit(100);
+    return r.error ? null : Object.fromEntries((r.data || []).slice().reverse().map(x => [x.item_id, x]));
+  }
+  async function decide(id, title, ok) {
+    if (!ME || ME.role !== 'admin' || !(await needSb())) return {error: 'admin only'};
+    const by = await sb.auth.getSession().then(x => x.data.session.user.id).catch(() => null);
+    const r = await sb.from('g15_approvals').insert({item_id: id, title, decision: ok ? 'approve' : 'reject', by});
+    return r.error ? {error: r.error.message} : {ok: true};
+  }
   let AV = 'board';
   async function admin(view) {
     await needSb();
@@ -2591,7 +2671,7 @@ window.G15A = (() => {
   // Installable app: a small network-first worker (see build_app.py).
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); } catch (_) {}
   start();
-  return {ready, tab, account, admin, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS};
+  return {ready, tab, account, admin, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide};
 })();
 </script>
 
@@ -2631,6 +2711,7 @@ window.G15A = (() => {
   <div id="movewhy" class="mwcard" hidden></div>
   <div id="hero"></div>
   <div id="g15quest" class="g15q" hidden></div>
+  <div id="g15theme" class="g15th" hidden></div>
   <div class="controls">
     <div class="search">
       <input id="q" type="search" placeholder="Search player or market…"
@@ -9655,6 +9736,29 @@ function ladOpenLegs(){
   const t = ((D && D.ladder) || {}).today || {};
   return t.ticket ? t.ticket.legs.map(i => (t.picks || [])[i]).filter(Boolean) : [];
 }
+/* Ladder progress (v12.9): the climb as steps that light up, toward the
+   cash-out goal (or five flips). A step climbed since the last visit
+   lights up in turn; motion is off under reduced motion. */
+function ladClimb(run){
+  const top = run.goal || Math.max(5, run.rung + 1), n = Math.min(top, 12);
+  let seen = 0; try { seen = +(localStorage.getItem('g15ladseen') || 0); } catch (_) {}
+  try { localStorage.setItem('g15ladseen', String(run.rung)); } catch (_) {}
+  const W = 320, H = 92, sw = (W - 20) / n, sh = (H - 30) / n;
+  let g = '';
+  for (let k = 1; k <= n; k++) {
+    const x = 10 + (k - 1) * sw, y = H - 14 - k * sh, lit = k <= run.rung, fresh = lit && k > seen;
+    g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(sw - 3).toFixed(1)}" height="${(k * sh).toFixed(1)}" rx="3"
+      class="lcs${lit ? ' lit' : ''}${fresh ? ' fresh' : ''}${k === run.goal ? ' goal' : ''}" style="animation-delay:${fresh ? (k - seen - 1) * 0.25 : 0}s"/>`;
+  }
+  const cx = run.rung ? 10 + (Math.min(run.rung, n) - 0.5) * sw - 1.5 : 6, cy = run.rung ? H - 14 - Math.min(run.rung, n) * sh - 10 : H - 22;
+  const pct = Math.round(100 * Math.min(1, run.rung / top));
+  return `<div class="ladclimb" aria-label="Climb: ${run.rung} of ${top} flips">
+    <svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="6" x2="${W - 6}" y1="${H - 13}" y2="${H - 13}" class="lcb"/>${g}
+      <g class="lcme" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(.42)"><g fill="currentColor"><path d="M0 -1 C-2 -5 -2.5 -10 -6.5 -14.5 C-10 -18 -16 -15 -14.5 -10 C-13.5 -6.5 -6 -3.5 0 -1Z"/><path transform="scale(-1 1)" d="M0 -1 C-2 -5 -2.5 -10 -6.5 -14.5 C-10 -18 -16 -15 -14.5 -10 C-13.5 -6.5 -6 -3.5 0 -1Z"/><path transform="rotate(180) scale(-1 1)" d="M0 -1 C-2 -5 -2.5 -10 -6.5 -14.5 C-10 -18 -16 -15 -14.5 -10 C-13.5 -6.5 -6 -3.5 0 -1Z"/><path transform="rotate(180)" d="M0 -1 C-2 -5 -2.5 -10 -6.5 -14.5 C-10 -18 -16 -15 -14.5 -10 C-13.5 -6.5 -6 -3.5 0 -1Z"/></g></g>
+      <text x="8" y="${H - 2}">start</text><text x="${W - 8}" y="${H - 2}" text-anchor="end">${run.goal ? 'goal ' + ladMoney(run.start * Math.pow(2, run.goal)) + '+' : 'flip ' + top}</text></svg>
+    <div class="lcbar"><i style="width:${pct}%"></i></div>
+    <div class="dim lcnote">${run.rung ? `${run.rung} of ${top} flips climbed` : 'On the ground floor. One hit lights the first step.'}${run.best > run.rung ? ` \u00b7 best climb ${run.best}` : ''}</div></div>`;
+}
 function ladRungs(run){
   // Six rungs from where you are: each one the stake doubled. The
   // dollar figures above your rung are the minimum a flip pays, not
@@ -10070,6 +10174,29 @@ function ladLegRate(live){
   for (const d of live) for (const x of ((d.settled || {}).legs || [])) { if (x === 'hit') { h++; n++; } else if (x === 'miss') n++; }
   return n ? `; legs ${h} of ${n} (${ladPct(h / n)})` : '';
 }
+/* One-tap approval (v12.9), admin only: writes a decision to the same
+   approvals table the admin center's Model care view uses. Nothing is
+   switched on here; an approved test is added later, with tests. */
+let TSTDEC = null, TSTDEC_AT = 0;
+function tstVote(id, title){
+  let me = null; try { me = window.G15A && G15A.me(); } catch (_) {}
+  if (!me || me.role !== 'admin') return '';
+  if (!TSTDEC && Date.now() - TSTDEC_AT > 30000) { TSTDEC_AT = Date.now();
+    G15A.decisions().then(d => { if (d) { TSTDEC = d; if (tabOn('ladder')) drawLadder(); } }).catch(() => {}); }
+  const d = TSTDEC && TSTDEC[id];
+  if (d) return `<div class="tstv"><span class="chip on">${d.decision === 'approve' ? 'You approved this' : 'You rejected this'} ${esc(dayTxt(String(d.at || '').slice(0, 10)))}</span></div>`;
+  return `<div class="tstv"><button class="chip" type="button" data-tvote="1" data-tid="${esc(id)}" data-tt="${esc(title)}">Approve</button><button class="chip" type="button" data-tvote="0" data-tid="${esc(id)}" data-tt="${esc(title)}">Reject</button><span class="dim"> recorded for review, not switched on</span></div>`;
+}
+if (typeof document !== 'undefined') document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-tvote]'); if (!b) return;
+  const ok = b.dataset.tvote === '1';
+  if (!confirm(`${ok ? 'Approve' : 'Reject'} "${b.dataset.tt}"? It is recorded for review; nothing changes until it is added with tests.`)) return;
+  b.disabled = true;
+  const r = await G15A.decide(b.dataset.tid, b.dataset.tt, ok).catch(() => ({error: 'offline'}));
+  if (r.error) { b.disabled = false; toast('Could not record: ' + r.error); return; }
+  toast(ok ? 'Approved. It will be added with tests at the next review.' : 'Rejected.');
+  TSTDEC = null; TSTDEC_AT = 0; drawLadder();
+});
 /* SIDE-BY-SIDE TESTS (owner-approved 2026-12-17). Logged and graded,
    never bet: each test against the rule on the same days. */
 function ladTests(L){
@@ -10082,7 +10209,7 @@ function ladTests(L){
   const rrb = r => r && r.days ? `${r.profit >= 0 ? '+' : '-'}$${Math.abs(r.profit).toFixed(2)} (${pct(r.roi)}) over ${r.days} day${r.days === 1 ? '' : 's'}` : '\u2014';
   const row = (lbl, a, b) => `<tr><td>${lbl}</td><td>${a}</td><td>${b}</td></tr>`;
   const part = (k, title, what, body) => `<div class="tst"><b>${title}</b><div class="dim">${what}</div>
-    <table class="tsttab"><tr><th></th><th>Rule now</th><th>Test</th></tr>${body}</table></div>`;
+    <table class="tsttab"><tr><th></th><th>Rule now</th><th>Test</th></tr>${body}</table>${tstVote('side:' + k, title)}</div>`;
   const A = k => (T && T[k] && T[k].all) || null, R = (T && T.rule && T.rule.all) || null;
   let h = '<h3 class="ph">Side-by-side tests</h3><p class="dim">Graded every day next to the rule, never bet. Nothing here changes a pick until you approve it.</p>';
   if (T) {
@@ -10130,6 +10257,7 @@ function drawLadder(){
           \u00b7 best ${run.best} \u00b7 ${run.busts} restart${run.busts === 1 ? '' : 's'}${run.cashouts ? ` \u00b7 banked ${ladMoney(run.banked)} in ${run.cashouts} cash-out${run.cashouts === 1 ? '' : 's'}` : ''}</div>
         <div class="dim">put in ${ladMoney(run.putIn)} \u00b7 net <b class="${run.net >= 0 ? 'hit' : 'miss'}">${run.net >= 0 ? '+' : ''}${ladMoney(run.net)}</b>${toGoal ? ` \u00b7 ${toGoal} flip${toGoal === 1 ? '' : 's'} to your rung-${run.goal} goal` : ''}</div></div>
         <button class="chip" data-ladreset="1">Reset</button></div>
+      ${ladClimb(run)}
       ${ladRungs(run)}
       ${next ? `<p class="ladnext">Today's ticket pays ${ladMoney(next)} on ${ladMoney(run.bal)} (\u00d7${tkDec.toFixed(2)}${nfz ? ' at your Fanatics prices' : ''}).${
           run.goal && run.rung + 1 >= run.goal ? ' A hit reaches your goal and banks it.' : ''}</p>`
@@ -11312,6 +11440,9 @@ function drawSingles(roll){
     const placeBtn = B ? `<button class="chip splace${bp ? ' on' : ''}" data-bplace="${esc(bk)}" data-bstake="${B.stake}" data-btitle="${esc(title.split(' \u2014')[0])}">${bp ? 'Placed $' + bp.stake.toFixed(2) : 'I placed this box'}</button>` : '';
     return `<details style="margin-top:8px"${B ? ' open' : ''}><summary><b>${title}</b></summary>${placeBtn}
       <p class="traynote">${what}</p>
+      ${B ? (() => { const g = (B.legs || []).map(l => `${l.sp}|${l.mu}`), dup = g.length - new Set(g).size;
+        return dup ? `<p class="traynote"><span class="chip neg">Same-game legs: ${dup}</span> Two legs share a game, so they can win or lose together. Fanatics may price that ticket as a same-game parlay.</p>`
+          : `<p class="traynote"><span class="chip">Correlation check: one leg per game</span></p>`; })() : ''}
       ${B ? `<p class="traynote">${B.tickets} tickets at $${B.per.toFixed(2)} each, $${B.stake.toFixed(0)} total.
         If every leg hits: $${B.max_back.toFixed(2)} back.</p>
         <div class="tscroll"><table><thead><tr><th>Leg</th><th>Price</th></tr></thead><tbody>${legs}</tbody></table></div>`
@@ -15668,6 +15799,156 @@ function clockNote(){
 }
 
 
+/* THEMES (v12.9). Christmas, superhero and sports skins over the game
+   layer: a theme picker, a rank ladder per theme, an Advent calendar
+   in December, snowfall, themed win bursts and themed quest dressing.
+   All of it is for fun and lives on this phone: no pick, price, stake
+   or Clover Point changes here (points are still settled by the
+   database). Motion is off under reduced motion. */
+window.G15THEME = typeof document === 'undefined' ? {card: () => '', pop() {}, apply() {}, cur: () => 'classic', advent: () => 0, tried: () => 0, strip() {}} : (() => {
+  const rd = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (_) { return d; } };
+  const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
+  const chi = () => { const p = new Date().toLocaleDateString('en-CA', {timeZone: 'America/Chicago'}).split('-').map(Number); return {y: p[0], m: p[1], d: p[2], iso: p.join('-')}; };
+  const season = () => { const c = chi(); return c.m === 12 || (c.m === 1 && c.d <= 6); };
+  const THEMES = [['auto', 'Auto', 'Christmas in December, clover the rest of the year'], ['classic', 'Clover', 'The original green'],
+    ['xmas', 'Christmas', 'Snow, lights and an Advent calendar'], ['hero', 'Superhero', 'Comic bursts and hero ranks'], ['sports', 'Sports', 'Scoreboard look and MVP ranks']];
+  const pick = () => rd('g15theme', 'auto');
+  const cur = () => { const p = pick(); return p === 'auto' ? (season() ? 'xmas' : 'classic') : p; };
+  const RANKS = {
+    classic: ['Seed', 'Sprout', 'Bloom', 'Four-Leaf', 'Emerald Legend'],
+    xmas: ['Elf in Training', 'Toy Maker', 'Sleigh Crew', 'Reindeer Captain', "Santa's Right Hand"],
+    hero: ['Civilian', 'Sidekick', 'Vigilante', 'Superhero', 'Legend of the League'],
+    sports: ['Rookie', 'Starter', 'All-Star', 'MVP', 'Hall of Fame']};
+  const XP_AT = [0, 60, 180, 450, 1000];
+  const WORDS = {xmas: ['HO HO HO', 'SLEIGHED IT', 'JINGLE', 'NICE LIST'], hero: ['POW!', 'BAM!', 'KAPOW!', 'WHAM!', 'ZAP!'],
+    sports: ['SCORE!', 'BUCKET!', 'SWISH!', 'GOAL!', 'AND ONE!'], classic: []};
+  const GREET = {xmas: 'Advent mode', hero: 'Hero mode', sports: 'Game day', classic: ''};
+  function xp() {
+    let s = {}; try { s = (window.G15GAME && G15GAME.stats && G15GAME.stats()) || {}; } catch (_) {}
+    return (s.sheets || 0) + 5 * (s.stakeDays || 0) + 15 * (s.wins || 0) + 20 * (s.qdays || 0) + 25 * (s.badges || 0) + 10 * advent();
+  }
+  function rank() {
+    const x = xp(), R = RANKS[cur()] || RANKS.classic; let i = 0;
+    for (let k = 0; k < XP_AT.length; k++) if (x >= XP_AT[k]) i = k;
+    const nx = XP_AT[i + 1];
+    return {i, name: R[i], next: nx != null ? R[i + 1] : null, xp: x, to: nx != null ? nx - x : 0, q: nx != null ? (x - XP_AT[i]) / (nx - XP_AT[i]) : 1};
+  }
+  /* ---- Advent calendar: one door a day, Dec 1 to 25 ---- */
+  const TIPS = ['Beating the closing line is the earliest sign of an edge. Check the close on your picks.',
+    'A single at -150 needs to hit 60% of the time just to break even.',
+    'Three legs at -110 pay about +600. Each leg added multiplies the risk too.',
+    'One leg per game keeps a round robin honest: legs from the same game win and lose together.',
+    'Roll / 20 per single means a bad day costs a slice, not the bank.',
+    'A line that moves your way after you bet is the market agreeing with you.',
+    'Unders on alternate lines are not offered at Fanatics. Plan the ladder around overs there.',
+    'The books price a back-to-back. So does Green15: check the rest days on the prop sheet.',
+    'Minutes drive every counting stat. Rotation rank is on each Top 20 row.',
+    'A hot week is not an edge. The record since Nov 17 is the honest number.',
+    'Late scratches move lines fast. Turn on alerts to hear about news in your games.',
+    'Shot zones: a defence that gives up the paint feeds bigs, not shooters.',
+    'Pace is a multiplier: a fast game is more possessions for everyone.',
+    'Fanatics FanCash pays on settled bets, wins or losses. It adds up across a season.',
+    'Track before you place. Tracked picks feed your own record and the live tracker.',
+    'A push on a whole-number line returns the stake. Half-points never push.',
+    'The +800 box is high swing by design: most days lose, a few days carry it.',
+    'Correlation cuts both ways: a star scoring big lifts his assists, not the other team.',
+    'Defence vs position matters more than defence overall for player props.',
+    'Never chase a loss with a bigger stake. The ladder restarts small for a reason.',
+    'Home and away splits are on the sheet. Some players travel badly.',
+    'The model and the market agree most days. The gaps are where the work is.',
+    'Grading is free and runs every morning. Check the record before the slate.',
+    'Rest well, stake small, track everything. That is the whole playbook.',
+    'Merry Christmas from Green15. Thank you for building this one day at a time.'];
+  function advent() { return (rd('g15advent', {days: []}).days || []).length; }
+  function adventCard() {
+    const c = chi(); if (c.m !== 12) return '';
+    const A = rd('g15advent', {y: c.y, days: []}); if (A.y !== c.y) { A.y = c.y; A.days = []; }
+    let doors = '';
+    for (let d = 1; d <= 25; d++) {
+      const open = A.days.includes(d), today = d === c.d, past = d < c.d;
+      doors += `<button type="button" class="adv${open ? ' open' : ''}${today ? ' today' : ''}${!open && past ? ' miss' : ''}" ${today && !open ? `data-advent="${d}"` : 'disabled'} aria-label="Door ${d}${open ? ', opened' : today ? ', open today' : ''}">${d}</button>`;
+    }
+    const tip = A.days.includes(c.d) && c.d <= 25 ? `<p class="advtip"><b>Door ${c.d}:</b> ${TIPS[c.d - 1]}</p>` : c.d <= 25 ? '<p class="pnote">Today\'s door is lit. Tap it.</p>' : '<p class="pnote">Advent is over. See you next December.</p>';
+    return `<div class="pcard advcard"><h3>Advent calendar <span class="pnote">${A.days.length} of 25 opened</span></h3><div class="advg">${doors}</div>${tip}
+      <p class="pnote">One door a day, for fun. Five doors earns the Santa's Helper badge.</p></div>`;
+  }
+  function card() {
+    const t = pick(), r = rank(), c = cur();
+    return `<div class="pcard thcard"><h3>Theme</h3><div class="thg">${THEMES.map(([k, l, w]) =>
+      `<button type="button" class="thb${t === k ? ' on' : ''}" data-thm="${k}" aria-pressed="${t === k}"><b>${l}</b><span>${w}</span></button>`).join('')}</div>
+      ${c === 'xmas' ? `<label class="thsnow"><input type="checkbox" id="g15snowck"${rd('g15snow', true) ? ' checked' : ''}> Snowfall</label>` : ''}
+      <div class="thrk"><div><span class="pnote">Your rank</span><b>${r.name}</b></div><div class="thxp">${r.xp} XP${r.next ? ` \u00b7 ${r.to} to ${r.next}` : ' \u00b7 top rank'}</div></div>
+      <div class="lcbar"><i style="width:${Math.round(100 * r.q)}%"></i></div>
+      <p class="pnote">XP comes from props opened, days you check the Top 20, tracked wins, quest days, badges and Advent doors. Ranks are for show and stay on this phone.</p></div>${adventCard()}`;
+  }
+  /* ---- snow ---- */
+  let snowCv = null, snowRaf = 0, flakes = [];
+  function snow(on) {
+    if (!on || RM()) { if (snowCv) { cancelAnimationFrame(snowRaf); snowCv.remove(); snowCv = null; } return; }
+    if (snowCv) return;
+    snowCv = document.createElement('canvas'); snowCv.className = 'g15snow'; snowCv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(snowCv);
+    const cx = snowCv.getContext('2d'); if (!cx) return;
+    const size = () => { snowCv.width = innerWidth; snowCv.height = innerHeight; };
+    size(); addEventListener('resize', size);
+    flakes = Array.from({length: Math.min(46, Math.round(innerWidth / 9))}, () => ({x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.2, s: .3 + Math.random() * .7, w: Math.random() * 6.28}));
+    const tick = () => {
+      if (!snowCv) return;
+      if (!document.hidden) {
+        cx.clearRect(0, 0, snowCv.width, snowCv.height); cx.fillStyle = /^#[01]/.test(getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()) ? 'rgba(255,255,255,.8)' : 'rgba(120,150,190,.55)';
+        for (const f of flakes) { f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .3; if (f.y > snowCv.height + 4) { f.y = -4; f.x = Math.random() * snowCv.width; }
+          cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
+      }
+      snowRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  /* ---- themed word burst ---- */
+  function pop(kind, el) {
+    const c = cur(), W = WORDS[c] || []; if (!W.length) return;
+    let word = W[Math.floor(Math.random() * W.length)];
+    if (c === 'sports' && kind === 'claim') word = 'BUZZER BEATER!';
+    if (c === 'hero' && kind === 'badge') word = 'LEVEL UP!';
+    if (c === 'xmas' && kind === 'claim') word = 'NICE LIST!';
+    const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : {left: innerWidth / 2 - 60, top: innerHeight / 3, width: 120};
+    const d = document.createElement('div'); d.className = 'g15pow p-' + c; d.textContent = word; d.setAttribute('aria-hidden', 'true');
+    d.style.left = Math.max(10, Math.min(innerWidth - 190, r.left + (r.width || 0) / 2 - 80)) + 'px'; d.style.top = Math.max(60, r.top - 30) + 'px';
+    document.body.appendChild(d); setTimeout(() => d.remove(), RM() ? 900 : 1400);
+  }
+  /* ---- the strip under the daily quests ---- */
+  function strip() {
+    const el = document.getElementById('g15theme'); if (!el) return;
+    let me = null; try { me = window.G15A && G15A.me(); } catch (_) {}
+    const c = cur(); if (!me || c === 'classic') { el.hidden = true; return; }
+    const r = rank(), d = chi(), A = rd('g15advent', {days: []});
+    const door = c === 'xmas' && d.m === 12 && d.d <= 25 && !(A.y === d.y && (A.days || []).includes(d.d));
+    el.hidden = false;
+    el.innerHTML = `<span class="thg1">${GREET[c]}</span><span class="thg2">${r.name}</span>${door ? `<button type="button" class="thdoor" data-thopen="1">Door ${d.d} is ready</button>`
+      : c === 'xmas' && d.m === 12 && d.d <= 25 ? `<span class="thg3">${25 - d.d} sleep${25 - d.d === 1 ? '' : 's'} to Christmas</span>` : `<span class="thg3">${r.next ? r.to + ' XP to ' + r.next : 'Top rank'}</span>`}`;
+  }
+  function apply() {
+    const c = cur();
+    document.documentElement.dataset.g15theme = c;
+    const tried = new Set(rd('g15thtried', [])); if (pick() !== 'auto') { tried.add(pick()); wr('g15thtried', [...tried]); }
+    snow(c === 'xmas' && rd('g15snow', true));
+    strip();
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest) return;
+    const t = e.target.closest('[data-thm]');
+    if (t) { wr('g15theme', t.dataset.thm); apply(); pop('theme', t); try { G15A.account(); } catch (_) {} return; }
+    const a = e.target.closest('[data-advent]');
+    if (a) { const c = chi(), A = rd('g15advent', {y: c.y, days: []}); if (A.y !== c.y) { A.y = c.y; A.days = []; }
+      const d = +a.dataset.advent; if (d === c.d && !A.days.includes(d)) { A.days.push(d); wr('g15advent', A); pop('advent', a); try { window.g15burst && g15burst(innerWidth / 2, 200, 18); } catch (_) {} }
+      strip(); try { G15A.account(); } catch (_) {} return; }
+    if (e.target.closest('[data-thopen]')) { try { G15A.account(); } catch (_) {} }
+  });
+  document.addEventListener('change', e => { if (e.target && e.target.id === 'g15snowck') { wr('g15snow', !!e.target.checked); apply(); } });
+  try { apply(); } catch (_) {}
+  return {card, pop, apply, cur, strip, advent, tried: () => rd('g15thtried', []).length};
+})();
+
 /* GAME EVERYWHERE (v12.3). Daily quests on the Board, badges, a win
    moment on tracked picks, a fresh-board ribbon, scroll-in reveals on
    every tab and a tap ring on buttons. Nothing here touches a pick, a
@@ -15702,7 +15983,23 @@ window.G15GAME = typeof document === 'undefined' ? {ev() {}, wins() {}, start() 
     ['hot_hand', 'Hot Hand', 'Three tracked picks hit in a row', () => hotHand()],
     ['quester', 'Quest Master', 'Finished the daily quests 3 times', () => QS && QS.days >= 3],
     ['week', 'Week Strong', 'Checked in 7 days in a row', () => PTS && PTS.streak >= 7],
+    // v12.9 themed badges
+    ['elf', "Santa's Helper", 'Opened 5 Advent doors', () => window.G15THEME && G15THEME.advent() >= 5],
+    ['hattrick', 'Hat Trick', 'Three tracked picks hit on one day', () => hatTrick()],
+    ['mvp', 'MVP', '10 tracked picks hit', () => C.wins >= 10],
+    ['clutch', 'Clutch', 'A pick flagged in trouble came back and hit', () => clutch()],
+    ['shifter', 'Shapeshifter', 'Tried every theme', () => window.G15THEME && G15THEME.tried() >= 4],
   ];
+  function hatTrick() {
+    if (typeof TRK === 'undefined' || typeof trkOutcome !== 'function') return false;
+    const by = {}; for (const e of TRK.values()) { let o = null; try { o = trkOutcome(e); } catch (_) {} if (o === 'hit' && e.day) by[e.day] = (by[e.day] || 0) + 1; }
+    return Object.values(by).some(n => n >= 3);
+  }
+  function clutch() {
+    if (typeof TRK === 'undefined' || typeof ALERTED === 'undefined') return false;
+    for (const [k, e] of TRK) { if (!ALERTED.has('tb:' + k)) continue; let o = null; try { o = trkOutcome(e); } catch (_) {} if (o === 'hit') return true; }
+    return false;
+  }
   const GOT = rd('g15bdg', {}) || {};
   let primed = false;
   function hotHand() {
@@ -15721,6 +16018,7 @@ window.G15GAME = typeof document === 'undefined' ? {ev() {}, wins() {}, start() 
   function showBadges() {
     if (bt || !bq.length) return;
     const nm = bq.shift(); say('Badge unlocked: ' + nm); fx(document.getElementById('g15lvl') || document.getElementById('acctbtn'), 22); buzz([20, 30, 20]);
+    try { window.G15THEME && G15THEME.pop('badge', document.getElementById('g15lvl')); G15THEME.strip(); } catch (_) {}
     bt = setTimeout(() => { bt = null; showBadges(); }, 3900);
   }
   const MEDAL = '<svg viewBox="0 0 24 26" aria-hidden="true"><path d="M7 1h4l2 6-3 2zM17 1h-4l-2 6 3 2z" fill="currentColor" opacity=".55"/><circle cx="12" cy="16" r="7.5" fill="currentColor"/><path d="M12 11.6l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="var(--card)"/></svg>';
@@ -15750,7 +16048,7 @@ window.G15GAME = typeof document === 'undefined' ? {ev() {}, wins() {}, start() 
       cb.disabled = true; cb.textContent = 'Claiming\u2026';
       const r = await A().claimQuest().catch(() => ({error: 'offline'}));
       if (r.state) QS = r.state;
-      if (r.gain) { fx(cb, 28); buzz([25, 40, 25]); say(`+${r.gain} Clover Points. Quests done for today.`); }
+      if (r.gain) { fx(cb, 28); buzz([25, 40, 25]); say(`+${r.gain} Clover Points. Quests done for today.`); try { window.G15THEME && G15THEME.pop('claim', cb); } catch (_) {} }
       else if (r.error) say(r.error);
       drawQuests(); badges();
     };
@@ -15799,7 +16097,7 @@ window.G15GAME = typeof document === 'undefined' ? {ev() {}, wins() {}, start() 
     WON = [...set].slice(-400); wr('g15won', WON); saveC();
     if (fresh.length) {
       const e = fresh[0], what = [e.pl, e.sd, e.ln, e.mk].filter(v => v != null && v !== '').join(' ');
-      setTimeout(() => { fx(null, 34); buzz([30, 50, 30, 50, 60]); say(fresh.length > 1 ? `Cashed: ${fresh.length} tracked picks hit` : `Cashed: ${what}`); }, 300);
+      setTimeout(() => { fx(null, 34); buzz([30, 50, 30, 50, 60]); say(fresh.length > 1 ? `Cashed: ${fresh.length} tracked picks hit` : `Cashed: ${what}`); try { window.G15THEME && G15THEME.pop('win'); } catch (_) {} }, 300);
     }
     badges();
   }
@@ -15841,9 +16139,10 @@ window.G15GAME = typeof document === 'undefined' ? {ev() {}, wins() {}, start() 
   /* ---- start ---- */
   function start(D) {
     window.G15BOARD = () => D;
-    fresh(D); syncQuests(2500); setTimeout(() => { wins(); badges(true); primed = true; }, 4000);
+    fresh(D); syncQuests(2500); setTimeout(() => { wins(); badges(true); primed = true; try { window.G15THEME && G15THEME.apply(); } catch (_) {} }, 4000);
   }
-  return {ev, wins, start, badgesCard, reveal, quests: () => QS};
+  return {ev, wins, start, badgesCard, reveal, quests: () => QS,
+    stats: () => ({sheets: C.sheets, stakeDays: C.stakeDays.length, wins: C.wins, qdays: (QS && QS.days) || 0, badges: Object.keys(GOT).length})};
 })();
 if (typeof drawTrack === 'function') { const _dt = drawTrack; drawTrack = function () { const r = _dt.apply(this, arguments); try { G15GAME.wins(); } catch (_) {} return r; }; }
 
