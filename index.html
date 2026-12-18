@@ -1839,6 +1839,54 @@ header .live{min-width:0} header .live #stamp{min-width:0;overflow:hidden;text-o
 .g15pow.p-sports{width:auto;white-space:nowrap;background:#111;border:2px solid #ffb000;border-radius:8px;padding:4px 12px;font:900 18px var(--m);color:#ffb000;letter-spacing:.1em}
 .g15pow.p-xmas{color:#c0392b;text-shadow:0 0 0 #fff,2px 2px 0 #1f6f43}
 @keyframes powIn{0%{opacity:0;transform:scale(.3) rotate(-14deg)}25%{opacity:1;transform:scale(1.15) rotate(-6deg)}70%{opacity:1;transform:scale(1) rotate(-8deg)}100%{opacity:0;transform:translateY(-30px) scale(.95) rotate(-8deg)}}
+/* v13 themes: generic looks driven by --th1/--th2/--th3 */
+html[data-g15deco] nav.tabs button[aria-selected="true"]{border-bottom-color:var(--th1)}
+html[data-g15deco] nav.tabs button::after{background:var(--th1)!important}
+html[data-g15deco]:not([data-g15deco="fest"]) header{background-image:linear-gradient(90deg,var(--th1),var(--th2),var(--th3));background-size:100% 3px;background-repeat:no-repeat;background-position:0 100%}
+html[data-g15deco="fest"] header{background-image:radial-gradient(circle at 6px 100%,var(--th1) 2.5px,transparent 3px),radial-gradient(circle at 20px 100%,var(--th3) 2.5px,transparent 3px),radial-gradient(circle at 34px 100%,var(--th2) 2.5px,transparent 3px);background-size:42px 8px;background-repeat:repeat-x;background-position:0 100%}
+html[data-g15deco] .g15q .qh::before{content:var(--thq);color:var(--th1)}
+html[data-g15deco] .g15q .qf{stroke:var(--th1)}
+/* fest */
+html[data-g15deco="fest"] .g15q{border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,repeating-linear-gradient(45deg,var(--th1) 0 8px,var(--card) 8px 16px,var(--th2) 16px 24px,var(--card) 24px 32px) border-box}
+html[data-g15deco="fest"] .g15th,html[data-g15deco="fest"] .g15mis{border-color:var(--th1);background:linear-gradient(90deg,color-mix(in srgb,var(--th1) 10%,var(--card)),var(--card))}
+/* comic */
+html[data-g15deco="comic"] .g15q{border:2.5px solid #111;box-shadow:4px 4px 0 var(--th1);background:radial-gradient(circle,color-mix(in srgb,var(--th1) 16%,transparent) 1.2px,transparent 1.6px) 0 0/9px 9px,var(--card)}
+html[data-g15deco="comic"] .g15q .qh{font-family:var(--d);text-transform:uppercase;letter-spacing:.03em}
+html[data-g15deco="comic"] .g15th,html[data-g15deco="comic"] .g15mis{border:2px solid #111;box-shadow:3px 3px 0 var(--th2);background:var(--card)}
+html[data-g15deco="comic"] .g15th .thg2{color:var(--th1);text-transform:uppercase}
+html[data-g15deco="comic"] .lvlchip{border:2px solid #111;box-shadow:2px 2px 0 var(--th2)}
+/* scoreboard */
+html[data-g15deco="board"] .g15q{background:linear-gradient(180deg,#14171c,#0b0d10);color:#f4f4f4;border:2px solid #2a2f36}
+html[data-g15deco="board"] .g15q .qring b{color:var(--th1);font-family:var(--m)}
+html[data-g15deco="board"] .g15q .qt{stroke:#2a2f36}
+html[data-g15deco="board"] .g15q .qh{color:var(--th1);font-family:var(--m);text-transform:uppercase;letter-spacing:.06em}
+html[data-g15deco="board"] .g15q .qh span{color:#d8dde3}
+html[data-g15deco="board"] .g15q .qh::before{color:#fff}
+html[data-g15deco="board"] .g15q .qc{background:#1d2229;color:#e8e8e8;border-color:#333a44}
+html[data-g15deco="board"] .g15q .qc.done{background:var(--th1);color:#111;border-color:var(--th1)}
+html[data-g15deco="board"] .g15th,html[data-g15deco="board"] .g15mis{background:#0b0d10;color:var(--th1);border-color:#2a2f36}
+html[data-g15deco="board"] .g15th .thg2,html[data-g15deco="board"] .g15mis .mst{color:#fff}
+html[data-g15deco="board"] .g15mis .msall{color:#d8dde3}
+/* glow (armor, storm, night, new year) */
+html[data-g15deco="glow"] .g15q{border:1.5px solid var(--th1);box-shadow:0 0 0 1px color-mix(in srgb,var(--th1) 30%,transparent),0 0 18px color-mix(in srgb,var(--th1) 30%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--th1) 12%,var(--card)),var(--card) 55%,color-mix(in srgb,var(--th3) 12%,var(--card)))}
+html[data-g15deco="glow"] .g15q .qh{font-family:var(--d);letter-spacing:.02em}
+html[data-g15deco="glow"] .g15th,html[data-g15deco="glow"] .g15mis{border-color:var(--th1);box-shadow:0 0 12px color-mix(in srgb,var(--th1) 25%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--th1) 12%,var(--card)),var(--card))}
+html[data-g15deco="glow"] h1 .logo{filter:drop-shadow(0 0 5px var(--th1))}
+/* patterns, layered under the quest box content */
+html[data-g15pat] .g15q{position:relative;isolation:isolate}
+html[data-g15pat] .g15q::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:.5}
+html[data-g15pat="web"] .g15q::after{background:repeating-radial-gradient(circle at 100% 0,transparent 0 13px,color-mix(in srgb,var(--th2) 35%,transparent) 13px 14px),repeating-conic-gradient(from 180deg at 100% 0,transparent 0 9deg,color-mix(in srgb,var(--th2) 35%,transparent) 9deg 9.7deg)}
+html[data-g15pat="hex"] .g15q::after{background:repeating-linear-gradient(60deg,transparent 0 10px,color-mix(in srgb,var(--th2) 22%,transparent) 10px 11px),repeating-linear-gradient(-60deg,transparent 0 10px,color-mix(in srgb,var(--th2) 22%,transparent) 10px 11px)}
+html[data-g15pat="stars"] .g15q::after{background:radial-gradient(circle,color-mix(in srgb,var(--th2) 45%,transparent) 1.4px,transparent 1.8px) 0 0/16px 16px,radial-gradient(circle,color-mix(in srgb,var(--th1) 35%,transparent) 1px,transparent 1.4px) 8px 8px/16px 16px}
+html[data-g15pat="turf"] .g15q::after{background:repeating-linear-gradient(90deg,transparent 0 30px,color-mix(in srgb,#fff 14%,transparent) 30px 32px);opacity:.8}
+html[data-g15pat="court"] .g15q::after{background:radial-gradient(circle at 100% 50%,transparent 0 46px,color-mix(in srgb,var(--th1) 60%,transparent) 46px 48px,transparent 48px),linear-gradient(90deg,transparent calc(100% - 2px),color-mix(in srgb,var(--th1) 60%,transparent) 0)}
+html[data-g15pat="stitch"] .g15q::after{inset:4px;border:2px dashed color-mix(in srgb,var(--th1) 75%,transparent);border-radius:12px;opacity:.9}
+/* bursts */
+.g15pow.p-comic{color:var(--th2);-webkit-text-stroke:2px #111;text-shadow:3px 3px 0 var(--th1);transform:rotate(-8deg)}
+.g15pow.p-board{width:auto;white-space:nowrap;background:#111;border:2px solid var(--th1);border-radius:8px;padding:4px 12px;font:900 18px var(--m);color:var(--th1);letter-spacing:.1em}
+.g15pow.p-fest{color:var(--th1);text-shadow:2px 2px 0 var(--th2)}
+.g15pow.p-glow{color:#fff;text-shadow:0 0 6px var(--th1),0 0 14px var(--th1),0 0 2px #000}
+.g15pow.p-plain{color:var(--clover);text-shadow:2px 2px 0 var(--clover-soft)}
 /* Christmas */
 [data-g15theme="xmas"] header{background-image:radial-gradient(circle at 6px 100%,#e74c3c 2.5px,transparent 3px),radial-gradient(circle at 20px 100%,#f1c40f 2.5px,transparent 3px),radial-gradient(circle at 34px 100%,#27ae60 2.5px,transparent 3px),radial-gradient(circle at 48px 100%,#3498db 2.5px,transparent 3px);background-size:56px 8px;background-repeat:repeat-x;background-position:0 100%}
 [data-g15theme="xmas"] .g15q{border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,repeating-linear-gradient(45deg,#c0392b 0 8px,#fff 8px 16px,#1f6f43 16px 24px,#fff 24px 32px) border-box}
@@ -1868,6 +1916,126 @@ header .live{min-width:0} header .live #stamp{min-width:0;overflow:hidden;text-o
 [data-g15theme="sports"] .g15th{background:#0b0d10;color:#ffb000;border-color:#2a2f36}
 [data-g15theme="sports"] .g15th .thg2{color:#fff}
 @media (prefers-reduced-motion: reduce){.g15pow{animation:none}.thdoor,.adv.today{animation:none}}
+/* v13 layout: five main tabs plus a More sheet */
+nav.tabs.g15nav{overflow:visible;gap:0;padding-top:2px}
+nav.tabs.g15nav button{flex:1 1 0;min-width:0;padding:9px 4px 8px;font-size:12.5px;text-align:center;position:relative}
+nav.tabs.g15nav button.tsec{display:none}
+nav.tabs.g15nav .cnt{position:absolute;top:1px;right:2px;margin:0;font-size:9px;line-height:1;padding:2px 4px;border-radius:8px;background:var(--raise);color:var(--ink-2)}
+nav.tabs.g15nav .cnt:empty{display:none}
+nav.tabs button.misdot::before{content:"";position:absolute;top:5px;left:5px;width:6px;height:6px;border-radius:50%;background:var(--th1,var(--clover));box-shadow:0 0 0 2px var(--paper)}
+#tabmore{display:flex;align-items:center;justify-content:center;gap:3px}
+#tabmore.on{color:var(--ink);border-bottom-color:var(--th1,var(--clover))}
+#tabmore svg{width:12px;height:12px}
+.g15more{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.g15more[hidden]{display:none}
+.g15more .msh{width:100%;max-width:560px;background:var(--card);border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.25);animation:mshIn .22s ease-out}
+.g15more h3{margin:0 0 10px;font:800 15px var(--d);display:flex;justify-content:space-between;align-items:center}
+.g15more .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g15more .mgrid button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px;border-radius:14px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font:700 12.5px var(--d)}
+.g15more .mgrid button[aria-current="true"]{border-color:var(--th1,var(--clover));box-shadow:inset 0 0 0 1px var(--th1,var(--clover))}
+.g15more .mgrid svg{width:22px;height:22px;color:var(--th1,var(--clover))}
+.g15more .mgrid small{font:500 10.5px var(--b);color:var(--ink-2)}
+.g15more .mgrid button.misdot::before{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--th1,var(--clover))}
+.g15more .mgrid .admtag{position:absolute;top:6px;left:6px;font:700 9px var(--m);padding:1px 4px;border-radius:5px;background:var(--raise);color:var(--ink-2)}
+@keyframes mshIn{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+/* admin only, and the admin/viewer switch */
+html:not([data-g15adm="1"]) .adm-only{display:none!important}
+html:not([data-g15real="1"]) .real-adm{display:none!important}
+.viewsw{font:700 10.5px var(--m);padding:4px 8px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink-2);margin-right:4px;white-space:nowrap}
+html[data-g15adm="1"] .viewsw{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.admnote{font:600 11px var(--m);color:var(--ink-2);margin:4px 0 8px;display:flex;gap:6px;align-items:center}
+.admnote::before{content:"ADMIN";font:800 9.5px var(--m);padding:2px 5px;border-radius:4px;background:var(--ink);color:var(--paper)}
+/* tab missions */
+.g15mis{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 10px;padding:8px 11px;border-radius:12px;border:1px solid var(--rule);background:var(--card);font-size:12.5px;position:relative;overflow:hidden}
+.g15mis .msi{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--th1,var(--clover));color:#fff;font:800 12px var(--d);flex:none}
+.g15mis .mst{flex:1 1 150px;min-width:0}
+.g15mis .mst b{font:800 12px var(--d);margin-right:4px;color:var(--th1,var(--clover))}
+.g15mis .msn{font:700 11px var(--m);opacity:.75}
+.g15mis .msx{font:800 11px var(--m);padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--th1,var(--clover)) 14%,transparent);color:var(--th1,var(--clover))}
+.g15mis .msall{font:700 11px var(--m);opacity:.7}
+.g15mis .msbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent}
+.g15mis .msbar i{display:block;height:100%;background:var(--th1,var(--clover));transition:width .5s ease}
+.g15mis.done .msi{background:var(--up,#008F55)}
+.g15mis.done .msx{background:var(--up-bg);color:var(--up-ink)}
+html[data-g15deco="board"] .g15mis .mst b{color:var(--th1)}
+/* strip extras */
+.g15th .thpass,.g15th .thmis{font:700 11px var(--m);padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--th1,var(--clover)) 14%,transparent)}
+.g15th{flex-wrap:wrap}
+/* theme picker, season pass, stamps */
+.thauto{width:100%;margin-bottom:6px}
+.thauto span{font-size:12px}
+.thgh{font:700 10.5px var(--m);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin:10px 0 5px}
+.thg{grid-template-columns:repeat(auto-fill,minmax(102px,1fr))!important;gap:6px!important}
+.thb{flex-direction:row!important;align-items:center;gap:7px!important;padding:7px 8px!important}
+.thb b{font-size:12.5px!important;line-height:1.15}
+.thauto{flex-direction:row!important;flex-wrap:wrap}
+.thauto span{flex-basis:100%}
+.thsw{display:inline-block;flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.thcal{margin-top:10px}.thcal summary{font:700 12.5px var(--d);cursor:pointer}
+.thcal ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.thcal li{display:flex;align-items:center;gap:6px;font-size:12px}.thcal li span{font:600 11px var(--m);color:var(--ink-2);min-width:44px}
+.thcal li.now b{color:var(--th1,var(--clover))}
+.pstiers{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:4px 0 2px}
+.pstiers i{display:grid;place-items:center;height:24px;border-radius:6px;background:var(--raise);font:800 10.5px var(--m);font-style:normal;color:var(--ink-2)}
+.pstiers i.on{background:var(--th1,var(--clover));color:#fff}
+.pstiers i.nx{box-shadow:inset 0 0 0 2px var(--th1,var(--clover));color:var(--ink)}
+.stpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.stp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:10px;border:1px dashed var(--rule);font:600 10.5px var(--b);text-align:center;opacity:.45;filter:grayscale(1)}
+.stp.got{opacity:1;filter:none;border-style:solid;border-color:var(--th1,var(--clover))}
+.stp .thsw{width:24px;height:24px}
+/* parlays */
+.phq{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
+.phq div{padding:8px;border-radius:12px;background:var(--card);border:1px solid var(--rule);text-align:center}
+.phq b{display:block;font:900 17px var(--d)}.phq small{font:600 10.5px var(--m);color:var(--ink-2)}
+.pcar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:thin}
+.pcar>.pcard{flex:0 0 88%;max-width:420px;scroll-snap-align:start;margin:0}
+.pcardots{display:flex;justify-content:center;gap:5px;margin:-2px 0 8px}.pcardots i{width:6px;height:6px;border-radius:50%;background:var(--rule)}
+.prar{display:inline-flex;align-items:center;gap:4px;font:800 10px var(--m);letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid currentColor}
+.prar.common{color:#6b7280}.prar.rare{color:#2563eb}.prar.epic{color:#9333ea}.prar.legendary{color:#d97706;background:linear-gradient(90deg,rgba(245,158,11,.15),rgba(250,204,21,.25));box-shadow:0 0 10px rgba(245,158,11,.35)}
+.pcard[data-rar="legendary"]{box-shadow:0 0 0 1.5px rgba(217,119,6,.55),0 6px 20px rgba(217,119,6,.15)}
+.pcard[data-rar="epic"]{box-shadow:0 0 0 1.5px rgba(147,51,234,.4)}
+.ppow{display:flex;align-items:center;gap:6px;font:700 10.5px var(--m);color:var(--ink-2);margin:6px 0 2px}
+.ppow i{flex:1;height:6px;border-radius:3px;background:var(--raise);overflow:hidden}.ppow i i{display:block;height:100%;background:linear-gradient(90deg,var(--under),var(--hold),var(--up))}
+details.pnums{margin-top:4px}
+.pctop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.pctop .ptag{width:auto}details.pnums summary{font:600 11.5px var(--m);color:var(--ink-2);cursor:pointer}
+.pfmore{margin:6px 0 10px;border:1px solid var(--rule);border-radius:12px;padding:6px 10px;background:var(--card)}
+.pfmore summary{font:700 12.5px var(--d);cursor:pointer;padding:4px 0}
+.pfil .pfrow .chips{flex-wrap:wrap;overflow:visible}
+.pmorebtn{display:block;width:100%;margin:6px 0 12px;padding:10px;border-radius:12px;border:1px dashed var(--rule);background:transparent;font:700 13px var(--d);color:var(--ink)}
+/* trending */
+.tpod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0 12px}
+.tpod>div{border-radius:14px;padding:10px;border:1px solid var(--rule);background:var(--card)}
+.tpod h4{margin:0 0 6px;font:800 12.5px var(--d);display:flex;align-items:center;gap:5px}
+.tpod .hot h4{color:#ea580c}.tpod .cold h4{color:#0284c7}
+.tpod ol{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.tpod li{display:flex;justify-content:space-between;gap:6px;font-size:12px;align-items:baseline}
+.tpod li b{font:700 12px var(--d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpod li span{font:800 12px var(--m)}
+.tpod .hot li span{color:#ea580c}.tpod .cold li span{color:#0284c7}
+.theat{display:inline-flex;align-items:center;gap:3px;font:800 10px var(--m);letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-top:3px}
+.theat svg{width:11px;height:11px}
+.theat.h3{background:#ea580c;color:#fff}.theat.h2{background:#fed7aa;color:#9a3412}.theat.h1{background:#ffedd5;color:#9a3412}
+.theat.c3{background:#0284c7;color:#fff}.theat.c2{background:#bae6fd;color:#075985}.theat.c1{background:#e0f2fe;color:#075985}
+.trow.heat-h3{box-shadow:inset 3px 0 0 #ea580c}.trow.heat-c3{box-shadow:inset 3px 0 0 #0284c7}
+#tab-trending .tsplit{flex-wrap:wrap;overflow:visible}
+details.thow{margin:4px 0 8px}details.thow summary{font:600 12px var(--m);color:var(--ink-2);cursor:pointer}
+/* board: filters fold away */
+.fbtn{display:inline-flex;align-items:center;gap:6px;font:700 12.5px var(--d);padding:7px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink);align-self:flex-start}
+.fbtn b{font:800 10.5px var(--m);padding:1px 6px;border-radius:999px;background:var(--th1,var(--clover));color:#fff}
+.fbtn b:empty{display:none}
+.controls.fold #filters{display:none}
+.mwfold>summary{list-style:none;cursor:pointer}
+.mwfold>summary::-webkit-details-marker{display:none}
+.mwfold>summary::after{content:'Open';font:700 11px var(--m);color:var(--th1,var(--clover));margin-left:auto}
+.mwfold[open]>summary::after{content:'Close'}
+.srow{display:flex;gap:8px;align-items:center}
+.srow .search{flex:1;min-width:0}
+.srow .fbtn{align-self:center;flex:none}
+.simbox{max-width:100%;box-sizing:border-box;min-width:0}
+.viewbar .tsplit{flex-wrap:wrap}
+.viewbar .tsplit{flex-wrap:wrap;overflow:visible}
+@media (prefers-reduced-motion: reduce){.g15more .msh{animation:none}.g15mis .msbar i{transition:none}}
 .tstv{margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}
 .mmlive{margin:6px 0;font-size:13px}.mmlv{padding:4px 0;border-top:1px dashed rgba(127,127,127,.25)}
 .mmbar{display:inline-block;vertical-align:middle;width:70px;height:6px;border-radius:3px;background:rgba(127,127,127,.25);margin-left:6px;overflow:hidden}
@@ -1919,6 +2087,31 @@ window.G15A = (() => {
   let ME = null, resolveReady;
   const ready = new Promise(r => { resolveReady = r; });
   const keepMe = m => { try { localStorage.setItem('g15me', JSON.stringify(m)); } catch (_) {} };
+  /* ADMIN ONLY + VIEW SWITCH (v13). Admin pieces carry class adm-only and
+     show only when html[data-g15adm="1"]. A real admin can switch to the
+     viewer's view and back; it is a display switch on this phone, the
+     account keeps its admin role. */
+  const realAdm = () => !!(ME && ME.role === 'admin');
+  const viewing = () => { try { return localStorage.getItem('g15view') === 'viewer'; } catch (_) { return false; } };
+  const isAdm = () => realAdm() && !viewing();
+  function applyRole() {
+    const h = document.documentElement;
+    h.dataset.g15adm = isAdm() ? '1' : '0'; h.dataset.g15real = realAdm() ? '1' : '0';
+    let sw = g('g15view');
+    const live = document.querySelector('header .live');
+    if (!live && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyRole, {once: true});
+    if (realAdm() && live && !sw) { sw = document.createElement('button'); sw.id = 'g15view'; sw.type = 'button'; sw.className = 'viewsw real-adm';
+      sw.onclick = () => setView(isAdm() ? 'viewer' : 'admin'); live.insertBefore(sw, live.querySelector('#refresh')); }
+    if (sw) { sw.textContent = isAdm() ? 'Admin view' : 'Viewer view'; sw.title = isAdm() ? 'Switch to what viewers see' : 'Switch back to the admin view'; sw.setAttribute('aria-pressed', String(isAdm())); }
+    const cur = document.querySelector('nav.tabs button[data-tab][aria-selected="true"]');
+    if (cur && cur.classList.contains('adm-only') && !isAdm()) { const bd = document.querySelector('nav.tabs [data-tab="board"]'); if (bd) bd.click(); }
+    try { window.G15THEME && (G15THEME.banners(), G15THEME.dots(), G15THEME.strip()); } catch (_) {}
+  }
+  function setView(v) {
+    try { localStorage.setItem('g15view', v === 'viewer' ? 'viewer' : 'admin'); } catch (_) {}
+    applySettings(); applyRole(); toast(v === 'viewer' ? 'Viewer view: you now see what viewers see.' : 'Admin view is back on.');
+    if (!g('g15panel').hidden) account();
+  }
   const cachedMe = () => { try { return JSON.parse(localStorage.getItem('g15me') || 'null'); } catch (_) { return null; } };
   const inviteFromUrl = (() => { try { return (new URLSearchParams(location.search).get('invite') || '').toUpperCase(); } catch (_) { return ''; } })();
 
@@ -2237,7 +2430,7 @@ window.G15A = (() => {
     return SET;
   }
   function applySettings() {
-    const a = SET.app || {}, adm = ME && ME.role === 'admin';
+    const a = SET.app || {}, adm = isAdm();
     let bn = g('g15ann');
     if (a.announce && String(a.announce).trim()) {
       if (!bn) { bn = document.createElement('div'); bn.id = 'g15ann'; bn.setAttribute('role', 'status');
@@ -2254,6 +2447,7 @@ window.G15A = (() => {
       b.hidden = off;
       if (off && b.getAttribute('aria-selected') === 'true') { const bd = document.querySelector('nav.tabs [data-tab="board"]'); if (bd) bd.click(); }
     }
+    applyRole();
   }
   function cloverCard(c, lb) {
     const si = stageOf(c.points), nx = STAGES[si + 1];
@@ -2341,10 +2535,11 @@ window.G15A = (() => {
       ${window.G15THEME && G15THEME.card ? G15THEME.card() : ''}
       <div class="pcard"><h3>Your invite link</h3><div class="pnote">Code <span class="code">${esc(p.my_code || '')}</span> \u00b7 used ${p.uses || 0} time${p.uses == 1 ? '' : 's'} \u00b7 ${left}</div>
         ${shareBox(p.my_code || '', 'Anyone who joins with this link is listed as invited by you.')}</div>
-      <div class="pcard" style="display:flex;gap:8px;flex-wrap:wrap">${p.role === 'admin' ? '<button class="sbtn good" type="button" id="g15adm">Open admin</button>' : ''}<button class="sbtn bad" type="button" id="g15out">Sign out</button></div>`;
+      <div class="pcard" style="display:flex;gap:8px;flex-wrap:wrap">${p.role === 'admin' ? `<button class="sbtn good adm-only" type="button" id="g15adm">Open admin</button><button class="sbtn real-adm" type="button" id="g15vsw">${isAdm() ? 'See it as a viewer' : 'Back to admin view'}</button>` : ''}<button class="sbtn bad" type="button" id="g15out">Sign out</button></div>`;
     wireShare(g('g15pb'));
     g('g15out').onclick = async () => { try { await sb.auth.signOut(); } catch (_) {} try { localStorage.removeItem('g15me'); } catch (_) {} location.reload(); };
     if (g('g15adm')) g('g15adm').onclick = () => admin('board');
+    if (g('g15vsw')) g('g15vsw').onclick = () => setView(isAdm() ? 'viewer' : 'admin');
     showPoints().catch(() => { const b = g('g15clv'); if (b) b.innerHTML = ''; });
   }
 
@@ -2671,7 +2866,7 @@ window.G15A = (() => {
   // Installable app: a small network-first worker (see build_app.py).
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); } catch (_) {}
   start();
-  return {ready, tab, account, admin, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide};
+  return {ready, tab, account, admin, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide, isAdm, realAdm, setView};
 })();
 </script>
 
@@ -2683,19 +2878,20 @@ window.G15A = (() => {
       <button id="refresh" class="refbtn" type="button" title="Check which games have started and whether a newer board is published. Free: no odds credits." aria-label="Refresh board">&#8635;</button><button id="g15lvl" class="lvlchip" type="button" hidden onclick="window.G15A&&G15A.account()"></button><button id="acctbtn" class="refbtn acctbtn" type="button" hidden title="Your account and invite link" aria-label="Account" onclick="window.G15A&&G15A.account()"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   </header>
 
-  <nav class="tabs" role="tablist">
+  <nav class="tabs g15nav" role="tablist">
   <button role="tab" aria-selected="true" data-tab="board">Board<span class="cnt" id="cBoard"></span></button>
-  <button role="tab" aria-selected="false" data-tab="compare">Compare</button>
+  <button role="tab" aria-selected="false" class="tsec" data-tab="compare">Compare</button>
   <button role="tab" aria-selected="false" data-tab="parlays">Parlays<span class="cnt" id="cParlays"></span></button>
   <button role="tab" aria-selected="false" data-tab="ladder">Ladder<span class="cnt" id="cLadder"></span></button>
   <button role="tab" aria-selected="false" data-tab="trending">Trending<span class="cnt" id="cTrend"></span></button>
-  <button role="tab" aria-selected="false" data-tab="games">Today<span class="cnt" id="cGames"></span></button>
+  <button role="tab" aria-selected="false" class="tsec" data-tab="games">Today<span class="cnt" id="cGames"></span></button>
   <button role="tab" aria-selected="false" data-tab="stake">Stake</button>
-  <button role="tab" aria-selected="false" data-tab="record">Record</button>
-  <button role="tab" aria-selected="false" data-tab="lab">Lab</button>
-  <button role="tab" aria-selected="false" data-tab="ask">Ask</button>
-  <button role="tab" aria-selected="false" data-tab="track">Tracked<span class="cnt" id="cTrack"></span></button>
-  <button role="tab" aria-selected="false" data-tab="health">Health<span class="cnt" id="cHealth"></span></button>
+  <button role="tab" aria-selected="false" class="tsec" data-tab="record">Record</button>
+  <button role="tab" aria-selected="false" class="tsec adm-only" data-tab="lab">Lab</button>
+  <button role="tab" aria-selected="false" class="tsec" data-tab="ask">Ask</button>
+  <button role="tab" aria-selected="false" class="tsec" data-tab="track">Tracked<span class="cnt" id="cTrack"></span></button>
+  <button role="tab" aria-selected="false" class="tsec adm-only" data-tab="health">Health<span class="cnt" id="cHealth"></span></button>
+  <button type="button" id="tabmore" aria-haspopup="dialog" aria-expanded="false">More<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   </nav>
 </div>
 
@@ -2712,11 +2908,14 @@ window.G15A = (() => {
   <div id="hero"></div>
   <div id="g15quest" class="g15q" hidden></div>
   <div id="g15theme" class="g15th" hidden></div>
-  <div class="controls">
+  <div class="controls fold" id="bcontrols">
+    <div class="srow">
     <div class="search">
       <input id="q" type="search" placeholder="Search player or market…"
              autocomplete="off" spellcheck="false">
       <button id="qclear" hidden>clear</button>
+    </div>
+    <button class="fbtn" id="fbtn" type="button" aria-expanded="false" aria-controls="filters"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 4h12M4.5 8h7M7 12h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Filters <b id="fbtnn"></b></button>
     </div>
     <div class="chips" id="filters"></div>
   </div>
@@ -2783,8 +2982,8 @@ window.G15A = (() => {
     <div id="ladme"></div>
     <div id="ladtoday"></div>
     <div id="ladarea"></div>
-    <div id="ladshadow"></div>
-<div id="ladtests"></div>
+    <div id="ladshadow" class="adm-only"></div>
+    <div id="ladtests" class="adm-only"></div>
     <div id="ladrr"></div>
     <div id="ladrr8"></div>
     <div id="ladrec"></div>
@@ -2879,12 +3078,12 @@ window.G15A = (() => {
 <div id="tab-trending" hidden>
   <section>
     <h2>Roles on the move</h2>
-    <p class="traynote">Every player and team at least <b id="tpct">15</b>%
+    <details class="thow"><summary>How this works</summary><p class="traynote">Every player and team at least <b id="tpct">15</b>%
     off <em>their own</em> season baseline — minutes, shot attempts, touches,
     whichever the box score tracks for that sport. Not ranked and not cut to a
     top N: on a quiet night this is empty, which is the right answer. A move
     here leads the price, because a box-score average takes weeks to absorb a
-    minutes jump and the line takes days.</p>
+    minutes jump and the line takes days.</p></details>
 
     <div class="tsplit" style="margin-bottom:6px">
       <span class="eyebrow" style="align-self:center;margin-right:2px">sport</span>
@@ -2908,6 +3107,7 @@ window.G15A = (() => {
       <button class="chip" data-tdir="down">Trending down <span id="nDown"></span></button>
     </div>
 
+    <div class="tpod" id="trendpod" hidden></div>
     <div id="trendrows"></div>
     <div class="empty" id="notrend" hidden></div>
 
@@ -2923,7 +3123,8 @@ window.G15A = (() => {
 <!-- ───────────────────────── RECORD ──────────────────────── -->
 <div id="tab-record" hidden>
   <div class="strip" id="strip"></div>
-  <section>
+  <p class="admnote adm-only">Model research below is admin only. Viewers see the record, price bands, sports and markets.</p>
+  <section class="adm-only">
     <div class="hrow"><h2>Does the filter discriminate?</h2></div>
     <p class="traynote">Every candidate the engine rejected was graded too, so
     what it took can be compared against what it passed on. Bars are 95%
@@ -2931,7 +3132,7 @@ window.G15A = (() => {
     <div class="scale"><div class="axis" id="axis"></div><div id="ivbars"></div></div>
     <div class="callout" id="disc"></div>
   </section>
-  <section>
+  <section class="adm-only">
     <div class="hrow"><h2>Are the probabilities honest?</h2></div>
     <p class="traynote">When the engine says 60%, does it come in about six
     times in ten? Every edge, every EV and every stake is computed from
@@ -2940,7 +3141,7 @@ window.G15A = (() => {
     to compare a probability against.</p>
     <div id="calib"></div>
   </section>
-  <section>
+  <section class="adm-only">
     <div class="hrow"><h2>Does the ranking predict?</h2></div>
     <p class="traynote">Win rate by the Clover tier a pick carried
     <em>when it was made</em>. Until the score was written onto the ledger
@@ -2960,7 +3161,7 @@ window.G15A = (() => {
     count; older rows are listed as a number, not mixed in.</p>
     <div id="teamrec"></div>
   </section>
-  <section>
+  <section class="adm-only">
     <div class="hrow"><h2>What is each leaf worth?</h2></div>
     <p class="traynote">The Clover score gives all fifteen leaves one point
     each, which assumes they are equally informative. Nothing has ever
@@ -2973,7 +3174,7 @@ window.G15A = (() => {
     and neither can one that is green on almost everything.</p>
     <div id="leafval"></div>
   </section>
-  <section>
+  <section class="adm-only">
     <div class="hrow"><h2>Does the model beat the market?</h2></div>
     <p class="traynote">The engine shrinks every projection 30% of the way
     from the de-vigged line toward its own number, then caps it four points
@@ -2987,7 +3188,7 @@ window.G15A = (() => {
     sits.</p>
     <div id="mvm"></div>
   </section>
-  <section>
+  <section class="adm-only">
     <h2>Ranking power (Gini)</h2>
     <p class="traynote">Calibration asks whether "60%" hits 60% of the time.
     This asks something it cannot: line every graded prop up by its chance
@@ -3000,7 +3201,7 @@ window.G15A = (() => {
     difference counts only past two.</p>
     <div id="gini"></div>
   </section>
-  <section>
+  <section class="adm-only">
     <h2>Quarters and first scorers</h2>
     <p>Every check walks forward: each game is predicted only from the games before it, then scored.
     <b>Team and player quarter numbers</b> are shrunk toward the league because the raw ones did worse than the plain
@@ -3031,7 +3232,7 @@ window.G15A = (() => {
       <tbody id="markets"></tbody>
     </table></div>
   </section>
-  <section>
+  <section class="adm-only">
     <h2>What this does not establish</h2>
     <ul style="color:var(--ink-2);font-size:13.5px;padding-left:18px">
       <li style="margin-bottom:6px"><b style="color:var(--ink)">Profitability.</b>
@@ -3571,7 +3772,8 @@ function drawFilters(){
         ${F[key].size ? '' : 'hidden'}>${CLEAR_LABEL[key] || 'clear'}</button>${
         key === 'def' ? defNote() : ''}</div></details>`;
   }).join('');
-  $('bsort').onchange = e => { SORT = e.target.value; draw(); };
+  $('bsort').onchange = e => { SORT = e.target.value; draw(); fbtnSync(); };
+  fbtnSync();
   // One menu open at a time; a tap on the menu's own heading closes it.
   $('filters').querySelectorAll('details.fdd').forEach(d => d.addEventListener('toggle', () => {
     if (d.open) $('filters').querySelectorAll('details.fdd[open]').forEach(o => {
@@ -3589,15 +3791,24 @@ function drawFilters(){
     if (c) { F[c.dataset.clear].clear();
       $('filters').querySelectorAll(`.chip[data-k="${c.dataset.clear}"]`)
         .forEach(x => x.setAttribute('aria-pressed', 'false'));
-      relabel(c.dataset.clear); draw(); return; }
+      relabel(c.dataset.clear); draw(); fbtnSync(); return; }
     const b = e.target.closest('.chip[data-k]'); if (!b) return;
     const on = b.getAttribute('aria-pressed') === 'true';
     b.setAttribute('aria-pressed', String(!on));
     F[b.dataset.k][on ? 'delete' : 'add'](b.dataset.v);
     relabel(b.dataset.k);
-    draw();
+    draw(); fbtnSync();
   };
 }
+/* Filters fold behind one button so the board opens on the picks. */
+function fbtnSync(){
+  const n = FILTERS.reduce((a, f) => a + F[f[1]].size, 0) + (SORT && SORT !== (SORTS[0] || [])[0] ? 1 : 0);
+  const b = $('fbtnn'); if (b) b.textContent = n ? String(n) : '';
+}
+if (typeof document !== 'undefined' && $('fbtn')) $('fbtn').onclick = () => {
+  const c = $('bcontrols'), f = c.classList.toggle('fold');
+  $('fbtn').setAttribute('aria-expanded', String(!f));
+};
 document.addEventListener('click', e => {
   // A tap outside the filter bar folds any open menu away.
   if (e.target.closest && e.target.closest('#filters')) return;
@@ -4162,6 +4373,8 @@ function whyChips(p, max){
   const head = a ? `<a class="nwh" href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.h)}</a> <span class="dim">${esc(since(a.t))}</span>` : '';
   return {chips: out.slice(0, max || 4).join(''), head, n};
 }
+let MWOPEN = false;
+if (typeof document !== 'undefined') document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('mwfold')) MWOPEN = e.target.open; }, true);
 function drawMoveWhy(){
   const el = $('movewhy'); if (!el) return;
   const mv = PROPS.map(p => [p, moveOf(p)]).filter(([, m]) => m).sort((a, b) => Math.abs(b[1].pts) - Math.abs(a[1].pts));
@@ -4179,12 +4392,12 @@ function drawMoveWhy(){
       ${w.chips || w.head ? `<div class="mwy">${w.chips}${w.head ? `<div>${w.head}</div>` : ''}</div>` : '<div class="mwy dim">No injury change or article found for this player or team. Could be betting money, a lineup note not in the feed, or a book catching up.</div>'}</div>`;
   }).join('');
   const fresh = (N.changes || []).filter(c => hrsAgo(c.at) <= 12 && /out|doubt|active/i.test(c.to || '')).slice(0, 6);
-  el.innerHTML = `<div class="mwhd"><b>What moved and why</b><span class="dim">${mv.length} prop${mv.length === 1 ? '' : 's'} moved ${MOVE_PTS}+ pts across ${top.length} player${top.length === 1 ? '' : 's'}${N.at ? ` \u00b7 news read ${esc(since(N.at))}` : ''}</span></div>
+  el.innerHTML = `<details class="mwfold"${MWOPEN ? ' open' : ''}><summary class="mwhd"><b>What moved and why</b><span class="dim">${mv.length} prop${mv.length === 1 ? '' : 's'} moved ${MOVE_PTS}+ pts across ${top.length} player${top.length === 1 ? '' : 's'}${N.at ? ` \u00b7 news read ${esc(since(N.at))}` : ''}</span></summary>
     ${fresh.length ? `<div class="mwy" style="margin:0 0 8px"><span class="dim">Status changes in the last 12h:</span> ${fresh.map(c => `<span class="nwc hot">${chgTxt(c)}</span>`).join('')}</div>` : ''}
     ${rows || '<div class="dim">No price has moved 3+ points since it was first seen today.</div>'}
     ${mv.length > 8 ? `<button class="chip" data-view="moving">See all ${mv.length} moves</button>` : ''}
     ${(() => { const n = PROPS.filter(p => p.kd !== 'team' && earlyOf(p)).length; return n ? `<div class="mwy dim" style="margin-top:8px">${n} prop${n === 1 ? ' is an early mover' : 's are early movers'} (up 1.5 to 3 points toward the side since first seen), tagged \u25b2 early on the board. A side-by-side test on the Ladder page tracks how they do.</div>` : ''; })()}
-    <p class="mwnote dim">From the graded NBA record: sides that later moved 3+ points toward them hit 56.8% vs 49.7% at the earlier price, but only matched the price after the move. Being early is the edge; chasing a move that already happened is not.</p>`;
+    <p class="mwnote dim">From the graded NBA record: sides that later moved 3+ points toward them hit 56.8% vs 49.7% at the earlier price, but only matched the price after the move. Being early is the edge; chasing a move that already happened is not.</p></details>`;
   el.hidden = false;
 }
 function newsBox(p){
@@ -8189,8 +8402,11 @@ function parlayCard(r, tag){
   }${cmp.best && (!cmp.mine || cmp.best.book !== cmp.mine.book && cmp.best.d > cmp.mine.d + 0.01)
     ? `<span class="dim">\u00b7</span><span class="pb-best">Best: ${esc(cmp.best.name)} ${am(cmp.best.d)} ($${(stake * cmp.best.d).toFixed(2)})</span>`
     : ''}</div>` : '';
-  return `<div class="pcard">
-    <div class="pchead">${tag ? `<span class="ptag">${esc(tag)}</span>` : ''}
+  const rar = ((window.G15THEME && G15THEME.rarity && G15THEME.rarity(dispD)) || ['common'])[0];
+  const pw = Math.max(4, Math.min(100, Math.round(50 + 500 * gap)));
+  return `<div class="pcard" data-rar="${rar}">
+    <div class="pctop">${tag ? `<span class="ptag">${esc(tag)}</span>` : ''}<span class="prar ${rar}">${rar}</span></div>
+    <div class="pchead">
       <span class="pcp"><b>${pc(r.j.est)}</b><small>est. hit</small></span>
       <span class="pcp"><b>${am(r.d)}</b><small>${sgp ? 'naive price' : 'combined'}</small></span>
       <span class="pcp"><b>$${payout.toFixed(2)}</b><small>+$${profit.toFixed(2)} on $${stake}</small></span>
@@ -8207,11 +8423,12 @@ function parlayCard(r, tag){
         sl ? `<a class="pleg-go" href="${esc(sl.u)}" target="_blank" rel="noopener" title="Open in ${esc(BOOK_NAME[MYBOOK] || MYBOOK)}">${esc(BOOK[MYBOOK] || MYBOOK)} \u2197</a>` : ''}</li>`;
     }).join('')}</ol>
     ${bookCmpHtml}
-    <div class="pfoot">if independent ${pc(r.j.ind)}${r.j.rs.length ? ` \u00b7 same-game correlation ${r.j.rs.map(x => (x > 0 ? '+' : '') + x.toFixed(2)).join(', ')}` : ''}
+    <div class="ppow" title="Estimated hit chance against the break-even chance at this price"><span>Power</span><i><i style="width:${pw}%"></i></i><span>${gap > 0 ? 'above' : 'below'} break-even</span></div>
+    <div class="pfoot"><details class="pnums"><summary>The numbers</summary>if independent ${pc(r.j.ind)}${r.j.rs.length ? ` \u00b7 same-game correlation ${r.j.rs.map(x => (x > 0 ? '+' : '') + x.toFixed(2)).join(', ')}` : ''}
       ${shade == null ? '' : `\u00b7 if each leg is ${cg.toFixed(1)} pts worse (largest measured miss): ${pc(shade)} `}\u00b7 break-even ${pc(be)}${
       sgp ? ' \u00b7 same game: the book will price this lower than shown' : ''}${
       r.j.unmeasured ? ` \u00b7 ${r.j.unmeasured} same-game pair${r.j.unmeasured > 1 ? 's' : ''} unmeasured` : ''}${
-      stale ? ` \u00b7 <span class="miss">${stale} price${stale > 1 ? 's' : ''} old \u2014 re-check</span>` : ''}
+      stale ? ` \u00b7 <span class="miss">${stale} price${stale > 1 ? 's' : ''} old \u2014 re-check</span>` : ''}</details>
       <div class="pfbtn"><button class="h2go" data-padd="${ids}">Add to slip</button>
       <button class="h2go${pkSaved(r.legs) ? ' saved' : ''}" data-psave="${ids}" data-ptag="${esc(tag || '')}">${pkSaved(r.legs) ? 'Saved \u2713' : 'Save parlay'}</button>
       ${shareBtn('k:' + ids + '|' + (tag || ''), 'Share')}</div></div>
@@ -8276,7 +8493,10 @@ function drawParlays(){
   const mks = [...new Set(PROPS.filter(p => !F.kind || p.kd === F.kind).map(p => p.mk))].sort();
   const ch = (k, v, lab, on) => `<button class="chip" data-pf="${k}|${v}" aria-pressed="${on ? 'true' : 'false'}">${lab}</button>`;
   const row = (lab, html) => `<div class="pfrow"><span class="cfl">${lab}</span><div class="chips">${html}</div></div>`;
-  $('parlayfil').innerHTML = [
+  const DEFPF = {sp: 0, games: 0, starts: 0, within: 0, mk: 0, minMp: 0.55, minEd: -1, minN: 'auto', l3: '', odds: '-400|400', grade: 'B', corr: 'any', maxGame: 3, fz: 'avail', stale: 1, oneGame: 0, lock: 0};
+  const moreSet = [F.games.size, F.starts.size, F.within, F.mk.size, F.minMp !== 0.55, F.minEd !== -1, String(F.minN) !== 'auto', F.l3, `${F.minPr}|${F.maxPr}` !== '-400|400',
+    F.grade !== 'B', F.corr !== 'any', F.maxGame !== 3, (F.fz || '') !== 'avail', F.oneGame, F.lock].filter(Boolean).length;
+  const fr = [
     row('legs', [2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => ch('legs', n, n, F.legs === n)).join('')),
     row('sport', ch('sp', '', 'All', !F.sp.size) + sports.map(s => ch('sp', s, s, F.sp.has(s))).join('')),
     row('game', ch('games', '', 'All', !F.games.size) + gamesOnBoard()
@@ -8304,7 +8524,13 @@ function drawParlays(){
     row('also', ch('upcoming', 1, 'Not started only', F.upcoming) + ch('stale', 1, 'Include old prices', F.stale) + ch('onePl', 1, 'One leg per player', F.onePl)
       + ch('oneGame', 1, 'One game only', F.oneGame)
       + ch('lock', 1, `Build around my slip${SEL.size ? ` (${SEL.size})` : ''}`, F.lock)),
-  ].join('');
+  ];
+  // Five rows up top; the rest fold under More filters so the tab is not a wall of chips.
+  const PRIM = [0, 1, 5, 7, 16];
+  const pfo = $('parlayfil').querySelector('details.pfmore');
+  const wasOpen = pfo ? pfo.open : false;
+  $('parlayfil').innerHTML = PRIM.map(i => fr[i]).join('') + `<details class="pfmore"${wasOpen ? ' open' : ''}><summary>More filters${moreSet ? ` \u00b7 ${moreSet} set` : ''}</summary>${fr.filter((_, i) => !PRIM.includes(i)).join('')}</details>`;
+  void DEFPF;
   const {out, pool} = generateParlays(F, 8);
   // Recommended: fixed recipes, always on model probability.
   const base = Object.assign({}, PF, {sp: new Set(), mk: new Set(), kind: 'player', side: '', minEd: -1, l3: '', grade: 'B', corr: 'diff', maxGame: 1, sort: 'prob', minPr: -250, maxPr: 400,
@@ -8334,14 +8560,17 @@ function drawParlays(){
     $('cParlays') && ($('cParlays').textContent = recs.length || '');
     $('parlayrec').innerHTML = `<div class="pshuf"><button class="h2go" data-pshuf="1">Shuffle \u2014 new mix</button>${
       PSEED ? `<button class="h2go" data-pshuf="0">Back to best</button><span class="dim">mix ${PSEED}</span>` : ''}</div>
-    <h3 class="ph">Recommended <span class="dim">model \u2265 55% \u00b7 grade B or better \u00b7 games not started</span></h3>
-    ${recs.length ? recs.map(([t, r]) => parlayCard(r, t)).join('') : `<div class="empty">No legs pass the recommended filters on the current board. ${esc(poolDiag(base))}</div>`}`; }
+    ${recs.length ? `<div class="phq"><div><b>${legPool(base).length}</b><small>legs in pool</small></div><div><b>${pc(Math.max(...recs.map(x => x[1].j.est)))}</b><small>best est. hit</small></div><div><b>${am(Math.max(...recs.map(x => x[1].d)))}</b><small>top price</small></div></div>` : ''}
+    <h3 class="ph">Recommended <span class="dim">model \u2265 55% \u00b7 grade B or better \u00b7 games not started \u00b7 swipe</span></h3>
+    ${recs.length ? `<div class="pcar">${recs.map(([t, r]) => parlayCard(r, t)).join('')}</div><div class="pcardots">${recs.map(() => '<i></i>').join('')}</div>` : `<div class="empty">No legs pass the recommended filters on the current board. ${esc(poolDiag(base))}</div>`}`; }
   PSHOWN = new Set([...out, ...recs.map(x => x[1])].flatMap(r => r.legs.map(p => p.i)).concat([...PSHOWN_REC]));
   if (recs.length) PSHOWN_REC = new Set(recs.flatMap(x => x[1].legs.map(p => p.i)));
   el.innerHTML = `<h3 class="ph">Your parlays <span class="dim">${pool} legs in pool${PSEED ? ` \u00b7 mix ${PSEED}` : ''}</span></h3>
     <div class="pshuf"><button class="h2go" data-pshuf="1">Shuffle \u2014 new mix</button></div>
-    ${out.length ? out.map(r => parlayCard(r)).join('') : `<div class="empty">No ${F.legs}-leg parlay fits these filters. ${esc(poolDiag(F))}</div>`}`;
+    ${out.length ? out.slice(0, PMORE ? out.length : 3).map(r => parlayCard(r)).join('') + (out.length > 3 && !PMORE ? `<button class="pmorebtn" type="button" data-pmore="1">Show ${out.length - 3} more</button>` : '') : `<div class="empty">No ${F.legs}-leg parlay fits these filters. ${esc(poolDiag(F))}</div>`}`;
 }
+let PMORE = 0;
+if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pmore]'); if (b) { PMORE = 1; drawParlays(); } });
 let PSHOWN = new Set(), PSHOWN_REC = new Set();
 /* New mix: set back what is on screen, reseed, rebuild both lists. When
    almost the whole pool has been shown, start the rotation over. */
@@ -10179,13 +10408,13 @@ function ladLegRate(live){
    switched on here; an approved test is added later, with tests. */
 let TSTDEC = null, TSTDEC_AT = 0;
 function tstVote(id, title){
-  let me = null; try { me = window.G15A && G15A.me(); } catch (_) {}
-  if (!me || me.role !== 'admin') return '';
+  let adm = false; try { adm = !!(window.G15A && G15A.isAdm && G15A.isAdm()); } catch (_) {}
+  if (!adm) return '';
   if (!TSTDEC && Date.now() - TSTDEC_AT > 30000) { TSTDEC_AT = Date.now();
     G15A.decisions().then(d => { if (d) { TSTDEC = d; if (tabOn('ladder')) drawLadder(); } }).catch(() => {}); }
   const d = TSTDEC && TSTDEC[id];
-  if (d) return `<div class="tstv"><span class="chip on">${d.decision === 'approve' ? 'You approved this' : 'You rejected this'} ${esc(dayTxt(String(d.at || '').slice(0, 10)))}</span></div>`;
-  return `<div class="tstv"><button class="chip" type="button" data-tvote="1" data-tid="${esc(id)}" data-tt="${esc(title)}">Approve</button><button class="chip" type="button" data-tvote="0" data-tid="${esc(id)}" data-tt="${esc(title)}">Reject</button><span class="dim"> recorded for review, not switched on</span></div>`;
+  if (d) return `<div class="tstv adm-only"><span class="chip on">${d.decision === 'approve' ? 'You approved this' : 'You rejected this'} ${esc(dayTxt(String(d.at || '').slice(0, 10)))}</span></div>`;
+  return `<div class="tstv adm-only"><button class="chip" type="button" data-tvote="1" data-tid="${esc(id)}" data-tt="${esc(title)}">Approve</button><button class="chip" type="button" data-tvote="0" data-tid="${esc(id)}" data-tt="${esc(title)}">Reject</button><span class="dim"> recorded for review, not switched on</span></div>`;
 }
 if (typeof document !== 'undefined') document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('[data-tvote]'); if (!b) return;
@@ -11457,12 +11686,12 @@ function drawSingles(roll){
     + rrBox(S.rr10, S.rr10_rec, `+1000 box \u2014 top 4 legs ${fmt((RRr.rr10_price || [120])[0])} to ${fmt((RRr.rr10_price || [0, 175])[1])}, 3-leg parlays`,
       `The four highest-chance legs priced ${fmt((RRr.rr10_price || [120])[0])} to ${fmt((RRr.rr10_price || [0, 175])[1])} (one per game, no NHL players, NBA top ${RRr.rr10_rot || 5} in minutes), every 3-leg parlay: 4 tickets, each about +1000. Three of four legs pays one ticket; all four pays all four. It was the best of 21,058 round robin setups tested, but all four legs hit on 5 of 20 days where the prices imply under one, so expect the record to come down. No box on a day with fewer than four legs.`)
     + rr10Steps(S.rr10_rec)
-    + ((S.shadow_rule || []).length ? `<h3 style="margin:14px 0 4px">Shadow boxes \u2014 no money, record only</h3>
+    + ((S.shadow_rule || []).length ? `<div class="adm-only"><h3 style="margin:14px 0 4px">Shadow boxes \u2014 no money, record only</h3>
       <p class="traynote">The steadiest round robin at each other payout from the backtests, run on the same days so they can be
       compared with the live boxes before any carries a stake. NBA players top ${S.shadow_rule[0].rot} in minutes, NHL players in,
       value ${Math.round(100 * S.shadow_rule[0].min_value)} to ${Math.round(100 * (S.max_value ?? 0.06))} points, highest chance first, one leg per game.</p>`
       + S.shadow_rule.map(c => rrBox((S.shadow || {})[c.id], (S.shadow_rec || {})[c.id], `Shadow: ${esc(c.name)}`,
-        `The top ${c.legs} legs priced ${fmt(c.lo)} to ${fmt(c.hi)}, every ${c.size}-leg parlay. Not a bet; tracked to see if it holds up.`)).join('') : '');
+        `The top ${c.legs} legs priced ${fmt(c.lo)} to ${fmt(c.hi)}, every ${c.size}-leg parlay. Not a bet; tracked to see if it holds up.`)).join('') + '</div>' : '');
   const C = (S.all || {}).clv;
   function rr10Steps(R){
     if (!R || !R.steps) return '';
@@ -11863,9 +12092,10 @@ function trendRow(r, id, name, sub, rank){
   // ranking starts meaning something it does not.
   const badge = rank == null ? ''
     : `<span class="rank ${rank <= 3 ? 'top' : ''}">${rank}</span>`;
-  return `<div class="trow card">
+  const ht = window.G15THEME && G15THEME.heat ? G15THEME.heat(top.pct) : null;
+  return `<div class="trow card${ht ? ' heat-' + ht[0] : ''}">
     <div class="tname">${badge}<div><span class="tnm">${esc(name)}</span>
-      <div class="tsub">${sub}</div></div></div>
+      <div class="tsub">${sub}</div>${ht ? `<span class="theat ${ht[0]}">${ht[1]}</span>` : ''}</div></div>
     <div class="tbig ${top.pct == null ? '' : top.pct > 0 ? 'up' : 'down'}">${
       top.pct == null ? 'n/a' : (top.pct > 0 ? '+' : '') + top.pct + '%'}</div>
     <div class="tmoves">${ms.map(moveChip).join('')}${
@@ -11874,8 +12104,8 @@ function trendRow(r, id, name, sub, rank){
         title="${esc(dv.note || '')}">${esc(dv.state)}</span>`)(dvRead(r.dv)) : ''}</div>
     ${trendRoleNote(r)}
     ${trendChart(seriesFor(r, top.stat), +TWIN || 3, top)}
-    ${r.player ? trendShots(r) : ''}
-    <button class="tgl" data-trow="${id}">${open ? 'hide games' : 'show games'}</button>
+    <button class="tgl" data-trow="${id}">${open ? 'Hide shot map and games' : r.player ? 'Shot map and games' : 'Show games'}</button>
+    ${open && r.player ? trendShots(r) : ''}
     ${open ? ms.map(m => (m.stat === top.stat ? '' : trendChart(
         seriesFor(r, m.stat), +TWIN || 3, m))
         + detailFor(m)).join('') : ''}</div>`;
@@ -11957,6 +12187,14 @@ function drawTrending(){
   const key = [TSPORT, TDIR, TWIN].join('|');
   if (key !== TREND_KEY) { TREND_KEY = key; TREND_N = TREND_PAGE; }
   TREND_LIST = list;
+  const pod = $('trendpod');
+  if (pod) {
+    const tp = r => (winRows(r).reduce((a, b) => Math.abs(b.pct || 0) > Math.abs(a.pct || 0) ? b : a).pct || 0);
+    const li = arr => arr.map(r => `<li><b>${esc(r.player)}</b><span>${tp(r) > 0 ? '+' : ''}${tp(r)}%</span></li>`).join('');
+    const hot = [...up].sort((a, b) => tp(b) - tp(a)).slice(0, 3), cold = [...down].sort((a, b) => tp(a) - tp(b)).slice(0, 3);
+    pod.hidden = TMODE === 'games' || !(hot.length || cold.length);
+    pod.innerHTML = `<div class="hot"><h4>Heating up</h4><ol>${li(hot) || '<li class="dim">None tonight</li>'}</ol></div><div class="cold"><h4>Cooling off</h4><ol>${li(cold) || '<li class="dim">None tonight</li>'}</ol></div>`;
+  }
   $('trendrows').innerHTML = trendBatch(0, TREND_N);
   trendWatch();
 
@@ -12116,7 +12354,7 @@ document.addEventListener('click', e => {
   }
   const g = e.target.closest('[data-trow]');
   if (g) { const k = g.dataset.trow;
-    OPENT.has(k) ? OPENT.delete(k) : OPENT.add(k);
+    OPENT.has(k) ? OPENT.delete(k) : (OPENT.add(k), !k.startsWith('sim') && window.G15THEME && G15THEME.ctr('maps'));
     k.startsWith('sim') ? (redrawRow(g) || draw()) : drawTrending(); }
 });
 
@@ -13963,6 +14201,8 @@ function countUp(root){
 }
 const COUNTED = new Set();
 function showTab(name){
+  { const tb = document.querySelector(`nav.tabs button[data-tab="${name}"]`);
+    if (tb && tb.classList.contains('adm-only') && !moreAdm()) name = 'board'; }
   ensureTab(name);
   try { window.G15A && G15A.tab(name); } catch (_) {}
   try { window.G15GAME && requestAnimationFrame(() => G15GAME.ev('tab', name)); } catch (_) {}
@@ -13972,7 +14212,47 @@ function showTab(name){
     if (el) el.hidden = t.dataset.tab !== name;
   }
   if (!COUNTED.has(name)) { COUNTED.add(name); requestAnimationFrame(() => countUp($('tab-' + name))); }
+  try { syncMore(name); } catch (_) {}
 }
+/* MORE SHEET (v13). Five tabs fit a phone; the rest open from More.
+   The tab buttons stay in the nav (hidden there) so every existing
+   handler keeps working; the sheet just clicks them. */
+const MORE_ICON = {
+  games: '<path d="M4 6h16v12H4z M4 10h16 M9 6V4 M15 6V4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  compare: '<path d="M7 4v16 M17 4v16 M3 8h8 M13 16h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  record: '<path d="M5 20V10 M12 20V4 M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  ask: '<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  track: '<path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  lab: '<path d="M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  health: '<path d="M3 12h4l2-5 4 10 2-5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'};
+const MORE_SUB = {games: 'Live and tonight', compare: 'Two players', record: 'How picks did', ask: 'Ask the box scores', track: 'Your picks', lab: 'Test rules', health: 'Daily checks'};
+function moreAdm(){ try { return !!(window.G15A && G15A.isAdm && G15A.isAdm()); } catch (_) { return false; } }
+function syncMore(name){
+  const more = $('tabmore'); if (!more) return;
+  const b = document.querySelector(`nav.tabs button[data-tab="${name}"]`);
+  const sec = !!(b && b.classList.contains('tsec'));
+  more.classList.toggle('on', sec); more.setAttribute('aria-selected', String(sec));
+  more.firstChild.nodeValue = sec ? b.childNodes[0].nodeValue.trim() : 'More';
+}
+function openMore(){
+  let sh = $('g15more');
+  if (!sh) { sh = document.createElement('div'); sh.id = 'g15more'; sh.className = 'g15more'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'More sections'); document.body.appendChild(sh);
+    sh.addEventListener('click', e => {
+      const t = e.target.closest('[data-mtab]');
+      if (t) { closeMore(); showTab(t.dataset.mtab); window.scrollTo({top: 0}); return; }
+      if (e.target === sh || e.target.closest('[data-mclose]')) closeMore();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sh.hidden) closeMore(); }); }
+  const cur = (document.querySelector('nav.tabs button[data-tab][aria-selected="true"]') || {}).dataset || {};
+  const tabs = [...document.querySelectorAll('nav.tabs button.tsec[data-tab]')].filter(b => !b.hidden && (!b.classList.contains('adm-only') || moreAdm()));
+  sh.innerHTML = `<div class="msh"><h3>More <button class="chip" type="button" data-mclose="1">Close</button></h3><div class="mgrid">${tabs.map(b => {
+    const t = b.dataset.tab, c = b.querySelector('.cnt'), n = c && c.textContent.trim();
+    return `<button type="button" data-mtab="${t}"${cur.tab === t ? ' aria-current="true"' : ''}>${b.classList.contains('adm-only') ? '<span class="admtag">ADMIN</span>' : ''}<svg viewBox="0 0 24 24" aria-hidden="true">${MORE_ICON[t] || ''}</svg>${esc(b.childNodes[0].nodeValue.trim())}${n ? ` <small>${esc(n)}</small>` : ''}<small>${MORE_SUB[t] || ''}</small></button>`; }).join('')}</div></div>`;
+  sh.hidden = false; $('tabmore').setAttribute('aria-expanded', 'true');
+  try { window.G15THEME && G15THEME.dots(); } catch (_) {}
+}
+function closeMore(){ const sh = $('g15more'); if (sh) sh.hidden = true; const m = $('tabmore'); if (m) m.setAttribute('aria-expanded', 'false'); }
+if (typeof document !== 'undefined' && $('tabmore')) $('tabmore').onclick = openMore;
 document.querySelector('nav.tabs').onclick = e => {
   const b = e.target.closest('button[data-tab]'); if (!b) return;
   // Derived from the buttons, in ONE place. The hardcoded list was
@@ -15805,35 +16085,194 @@ function clockNote(){
    All of it is for fun and lives on this phone: no pick, price, stake
    or Clover Point changes here (points are still settled by the
    database). Motion is off under reduced motion. */
-window.G15THEME = typeof document === 'undefined' ? {card: () => '', pop() {}, apply() {}, cur: () => 'classic', advent: () => 0, tried: () => 0, strip() {}} : (() => {
+window.G15THEME = typeof document === 'undefined' ? {card: () => '', pop() {}, apply() {}, cur: () => 'classic', advent: () => 0, tried: () => 0, strip() {}, mis() {}, visit() {}, xp: () => 0, sweeps: () => 0, stamps: () => 0, ctr: () => ({}), season: () => null, rarity: () => null, heat: () => null} : (() => {
+  /* THEMES, SEASONS AND MISSIONS (v13). Twenty-two looks, an automatic
+     calendar that changes the look through the year, a season pass per
+     season, a mission on every tab and themed word bursts. All of it is
+     cosmetic and stays on this phone: Clover Points are still settled by
+     the database, and nothing here reads or changes a pick or a price.
+     Hero looks are original designs in the spirit of comic-book heroes;
+     no studio names, characters or logos are used. */
   const rd = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (_) { return d; } };
   const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
-  const chi = () => { const p = new Date().toLocaleDateString('en-CA', {timeZone: 'America/Chicago'}).split('-').map(Number); return {y: p[0], m: p[1], d: p[2], iso: p.join('-')}; };
-  const season = () => { const c = chi(); return c.m === 12 || (c.m === 1 && c.d <= 6); };
-  const THEMES = [['auto', 'Auto', 'Christmas in December, clover the rest of the year'], ['classic', 'Clover', 'The original green'],
-    ['xmas', 'Christmas', 'Snow, lights and an Advent calendar'], ['hero', 'Superhero', 'Comic bursts and hero ranks'], ['sports', 'Sports', 'Scoreboard look and MVP ranks']];
-  const pick = () => rd('g15theme', 'auto');
-  const cur = () => { const p = pick(); return p === 'auto' ? (season() ? 'xmas' : 'classic') : p; };
-  const RANKS = {
-    classic: ['Seed', 'Sprout', 'Bloom', 'Four-Leaf', 'Emerald Legend'],
-    xmas: ['Elf in Training', 'Toy Maker', 'Sleigh Crew', 'Reindeer Captain', "Santa's Right Hand"],
-    hero: ['Civilian', 'Sidekick', 'Vigilante', 'Superhero', 'Legend of the League'],
-    sports: ['Rookie', 'Starter', 'All-Star', 'MVP', 'Hall of Fame']};
+  const chi = () => { const p = new Date().toLocaleDateString('en-CA', {timeZone: 'America/Chicago'}).split('-').map(Number); return {y: p[0], m: p[1], d: p[2], iso: p.map((v, i) => i ? String(v).padStart(2, '0') : v).join('-')}; };
+  const esc2 = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // id: [name, group, deco, c1, c2, c3, effect, pattern, quest title, greeting, ranks, burst words]
+  const T = {
+    classic: ['Clover', 'Classic', '', '#1F6F43', '#7FB79A', '#C7B079', '', '', 'Daily quests', 'Clover', ['Seed', 'Sprout', 'Bloom', 'Four-Leaf', 'Emerald Legend'], ['NICE!', 'CLOVER!', 'LUCKY!']],
+    xmas: ['Christmas', 'Seasonal', 'fest', '#c0392b', '#1f6f43', '#f1c40f', 'snow', '', 'Advent quests', 'Advent mode', ['Elf in Training', 'Toy Maker', 'Sleigh Crew', 'Reindeer Captain', "Santa's Right Hand"], ['HO HO HO', 'SLEIGHED IT', 'JINGLE', 'NICE LIST']],
+    newyear: ['New Year', 'Seasonal', 'glow', '#d4af37', '#1a1a1a', '#f5f5f5', 'confetti', '', 'Resolution quests', 'New Year', ['Fresh Start', 'Countdown Crew', 'Midnight Maker', 'Ball Dropper', 'Year One Legend'], ['CHEERS!', 'POP!', 'NEW YEAR!', 'FRESH START!']],
+    love: ["Valentine's", 'Seasonal', 'fest', '#e63970', '#ff9ab8', '#ffffff', 'hearts', '', 'Sweetheart quests', "Valentine's", ['Admirer', 'Crush', 'Sweetheart', 'Cupid', 'Soulmate'], ['XOXO', 'BE MINE!', 'HEARTS!', 'SWEET!']],
+    shamrock: ["St. Patrick's", 'Seasonal', 'fest', '#1f8f4e', '#f5c518', '#ffffff', 'clovers', '', 'Lucky quests', 'Luck of the Clover', ['Lucky Penny', 'Four-Leaf Finder', 'Rainbow Chaser', 'Pot of Gold', 'Leprechaun King'], ['LUCKY!', 'POT OF GOLD!', 'SLAINTE!', 'FOUR LEAF!']],
+    fireworks: ['Fourth of July', 'Seasonal', 'fest', '#b22234', '#3c3b6e', '#ffffff', 'sparks', 'stars', 'Independence quests', 'Fourth of July', ['Sparkler', 'Roman Candle', 'Rocket', 'Grand Finale', 'Star Spangled'], ['BOOM!', 'KABOOM!', 'FIREWORKS!', 'FREEDOM!']],
+    spooky: ['Halloween', 'Seasonal', 'fest', '#f97316', '#7c3aed', '#1a1a1a', 'bats', '', 'Haunted quests', 'Spooky season', ['Trick-or-Treater', 'Ghost', 'Witch', 'Vampire', 'Pumpkin King'], ['BOO!', 'SPOOKY!', 'TRICK!', 'TREAT!']],
+    harvest: ['Thanksgiving', 'Seasonal', 'fest', '#b45309', '#d97706', '#7c2d12', 'leaves', '', 'Harvest quests', 'Harvest', ['Seedling', 'Gatherer', 'Farmhand', 'Harvest Chief', 'Feast Legend'], ['GOBBLE!', 'FEAST!', 'THANKFUL!', 'HARVEST!']],
+    hero: ['Comic Hero', 'Heroes', 'comic', '#e2231a', '#ffd400', '#111111', '', 'dots', 'Mission log', 'Hero mode', ['Civilian', 'Sidekick', 'Vigilante', 'Superhero', 'Legend of the League'], ['POW!', 'BAM!', 'KAPOW!', 'WHAM!', 'ZAP!']],
+    armor: ['Iron Armor', 'Heroes', 'glow', '#b3121b', '#f2b632', '#4fd1ff', 'embers', 'hex', 'Suit diagnostics', 'Armor online', ['Prototype', 'Mark II', 'Mark V', 'Mark X', 'Mark Legend'], ['REPULSOR!', 'SUIT UP!', 'THRUST!', 'ONLINE!']],
+    web: ['Web Slinger', 'Heroes', 'comic', '#d32f2f', '#1e40af', '#111111', '', 'web', 'Web sense', 'Web mode', ['Bitten', 'Swinger', 'Wall Crawler', 'Web Master', 'Friendly Legend'], ['THWIP!', 'SWING!', 'WEBBED!', 'TINGLE!']],
+    thunder: ['Thunder God', 'Heroes', 'glow', '#3b82f6', '#cbd5e1', '#facc15', 'rain', '', 'Storm trials', 'Storm mode', ['Mortal', 'Storm Caller', 'Hammer Bearer', 'Sky Lord', 'Realm Legend'], ['KRAKOOM!', 'THUNDER!', 'STRIKE!', 'STORM!']],
+    gamma: ['Gamma Smash', 'Heroes', 'comic', '#16a34a', '#7c3aed', '#111111', '', 'dots', 'Rage meter', 'Smash mode', ['Calm', 'Annoyed', 'Angry', 'Smash', 'Unstoppable'], ['SMASH!', 'RAAAH!', 'BOOM!', 'CRUNCH!']],
+    shield: ['Star Shield', 'Heroes', 'comic', '#1e3a8a', '#dc2626', '#111111', '', 'stars', 'Mission brief', 'Shield mode', ['Recruit', 'Soldier', 'Captain', 'Commander', 'Living Legend'], ['SHIELD UP!', 'RALLY!', 'FORWARD!', 'VICTORY!']],
+    night: ['Night Watch', 'Heroes', 'glow', '#facc15', '#0f172a', '#94a3b8', 'rain', '', 'Case file', 'Night patrol', ['Watcher', 'Detective', 'Vigilante', 'Protector', 'Night Legend'], ['BIFF!', 'CRACK!', 'SHADOW!', 'JUSTICE!']],
+    sports: ['Scoreboard', 'Sports', 'board', '#ffb000', '#2a2f36', '#ffffff', '', '', 'Scoreboard', 'Game day', ['Rookie', 'Starter', 'All-Star', 'MVP', 'Hall of Fame'], ['SCORE!', 'BUCKET!', 'SWISH!', 'GOAL!', 'AND ONE!']],
+    biggame: ['Big Game', 'Sports', 'board', '#4caf50', '#1b3d1f', '#ffffff', 'confetti', 'turf', 'Game plan', 'Big Game week', ['Practice Squad', 'Starter', 'Pro Bowl', 'Champion', 'Ring Collector'], ['TOUCHDOWN!', 'FIELD GOAL!', 'FIRST DOWN!', 'PICK SIX!']],
+    madness: ['Tournament', 'Sports', 'board', '#f57c00', '#0d2c6c', '#ffffff', 'confetti', 'court', 'Bracket', 'Tournament time', ['First Four', 'Sweet 16', 'Elite 8', 'Final Four', 'Champion'], ['BUZZER BEATER!', 'CINDERELLA!', 'UPSET!', 'SWISH!']],
+    diamond: ['Opening Day', 'Sports', 'board', '#e03a3e', '#0c2340', '#ffffff', '', 'stitch', 'Lineup card', 'Opening Day', ['Bullpen', 'Leadoff', 'Cleanup', 'Ace', 'Hall of Famer'], ['HOME RUN!', 'GRAND SLAM!', 'STRIKE THREE!', 'WALK-OFF!']],
+    playoffs: ['Finals', 'Sports', 'board', '#d4af37', '#141414', '#ffffff', 'confetti', '', 'Series', 'Finals mode', ['Bench', 'Sixth Man', 'Closer', 'Finals MVP', 'Dynasty'], ['GAME 7!', 'CLUTCH!', 'DAGGER!', 'CHAMPS!']],
+    allstar: ['All-Star Summer', 'Sports', 'board', '#3b82f6', '#13233f', '#facc15', '', 'stars', 'Midsummer', 'All-Star break', ['Reserve', 'Starter', 'All-Star', 'MVP', 'Legend'], ['DERBY!', 'MOONSHOT!', 'ALL-STAR!', 'DINGER!']],
+    kickoff: ['Kickoff', 'Sports', 'board', '#8bc34a', '#1f2a14', '#f59e0b', '', 'turf', 'Drive chart', 'Kickoff season', ['Walk-On', 'Starter', 'Captain', 'All-Pro', 'Hall of Famer'], ['TOUCHDOWN!', 'SACK!', 'PICK!', 'TO THE HOUSE!']],
+  };
+  // The automatic calendar (Chicago dates). Each look runs from its start
+  // until the next one begins.
+  const CAL = [[1, 1, 'newyear'], [1, 5, 'armor'], [2, 1, 'biggame'], [2, 13, 'love'], [2, 16, 'web'], [3, 1, 'shamrock'], [3, 18, 'madness'],
+    [4, 8, 'diamond'], [5, 1, 'thunder'], [6, 1, 'playoffs'], [6, 21, 'gamma'], [7, 1, 'fireworks'], [7, 8, 'allstar'], [8, 1, 'shield'],
+    [8, 26, 'kickoff'], [10, 1, 'night'], [10, 19, 'spooky'], [11, 1, 'harvest'], [12, 1, 'xmas'], [12, 31, 'newyear']];
+  const md = (m, d) => m * 100 + d;
+  function seasonAt(c) {
+    c = c || chi(); const k = md(c.m, c.d); let i = 0;
+    for (let j = 0; j < CAL.length; j++) if (k >= md(CAL[j][0], CAL[j][1])) i = j;
+    if (CAL[i][2] === 'newyear') {
+      const sy = c.m === 12 ? c.y : c.y - 1;
+      return {id: 'newyear', start: `${sy}-12-31`, end: `${sy + 1}-01-04`, key: 'newyear-' + sy, next: CAL[1][2], nextOn: `${MON[CAL[1][0] - 1]} ${CAL[1][1]}`, label: 'Dec 31 to Jan 4'};
+    }
+    const s = CAL[i], n = CAL[(i + 1) % CAL.length];
+    const sy = c.y;
+    const start = `${sy}-${String(s[0]).padStart(2, '0')}-${String(s[1]).padStart(2, '0')}`;
+    const ny = (i + 1) % CAL.length === 0 ? c.y + 1 : c.y;
+    const nx = new Date(Date.UTC(ny, n[0] - 1, n[1])); const last = new Date(nx.getTime() - 864e5);
+    const end = last.toISOString().slice(0, 10);
+    const next = (n[2] === s[2]) ? CAL[(i + 2) % CAL.length] : n;
+    return {id: s[2], start, end, key: s[2] + '-' + sy, next: next[2], nextOn: `${MON[next[0] - 1]} ${next[1]}`,
+      label: `${MON[s[0] - 1]} ${s[1]} to ${MON[last.getUTCMonth()]} ${last.getUTCDate()}`};
+  }
+  const pick = () => { const p = rd('g15theme', 'auto'); return p === 'auto' || T[p] ? p : 'auto'; };
+  const cur = () => { const p = pick(); return p === 'auto' ? seasonAt().id : p; };
+  const th = id => T[id || cur()] || T.classic;
   const XP_AT = [0, 60, 180, 450, 1000];
-  const WORDS = {xmas: ['HO HO HO', 'SLEIGHED IT', 'JINGLE', 'NICE LIST'], hero: ['POW!', 'BAM!', 'KAPOW!', 'WHAM!', 'ZAP!'],
-    sports: ['SCORE!', 'BUCKET!', 'SWISH!', 'GOAL!', 'AND ONE!'], classic: []};
-  const GREET = {xmas: 'Advent mode', hero: 'Hero mode', sports: 'Game day', classic: ''};
+
+  /* ---- XP: a day log (for the season pass) and a running total ---- */
+  function addXP(n, why) {
+    if (!n) return;
+    const d = chi().iso, L = rd('g15xpd', {}); L[d] = (L[d] || 0) + n;
+    const keys = Object.keys(L).sort(); while (keys.length > 140) delete L[keys.shift()];
+    wr('g15xpd', L); wr('g15misxp', rd('g15misxp', 0) + n);
+    passCheck();
+  }
   function xp() {
     let s = {}; try { s = (window.G15GAME && G15GAME.stats && G15GAME.stats()) || {}; } catch (_) {}
-    return (s.sheets || 0) + 5 * (s.stakeDays || 0) + 15 * (s.wins || 0) + 20 * (s.qdays || 0) + 25 * (s.badges || 0) + 10 * advent();
+    return (s.sheets || 0) + 5 * (s.stakeDays || 0) + 15 * (s.wins || 0) + 20 * (s.qdays || 0) + 25 * (s.badges || 0) + 10 * advent() + rd('g15misxp', 0);
   }
   function rank() {
-    const x = xp(), R = RANKS[cur()] || RANKS.classic; let i = 0;
+    const x = xp(), R = th()[10]; let i = 0;
     for (let k = 0; k < XP_AT.length; k++) if (x >= XP_AT[k]) i = k;
     const nx = XP_AT[i + 1];
     return {i, name: R[i], next: nx != null ? R[i + 1] : null, xp: x, to: nx != null ? nx - x : 0, q: nx != null ? (x - XP_AT[i]) / (nx - XP_AT[i]) : 1};
   }
+
+  /* ---- season pass: ten tiers per season, a stamp at tier 10 ---- */
+  const TIER = 60, TIERS = 10;
+  const REWARD = ['Season badge outline', 'Bronze frame', 'Silver frame', 'Gold frame', 'Season title on your strip', 'Platinum frame', 'Diamond frame', 'Master frame', 'Grandmaster frame', 'Season stamp for your collection'];
+  function pass() {
+    const s = seasonAt(), L = rd('g15xpd', {});
+    let x = 0; for (const [d, v] of Object.entries(L)) if (d >= s.start && d <= s.end) x += v;
+    const t = Math.min(TIERS, Math.floor(x / TIER));
+    return {s, xp: x, tier: t, q: t >= TIERS ? 1 : (x % TIER) / TIER, to: t >= TIERS ? 0 : TIER - (x % TIER), reward: REWARD[Math.min(TIERS - 1, t)]};
+  }
+  function passCheck() {
+    const p = pass(), seen = rd('g15tier', {});
+    if ((seen[p.s.key] || 0) < p.tier) {
+      seen[p.s.key] = p.tier; wr('g15tier', seen);
+      if (p.tier >= TIERS) { const st = rd('g15stamps', {}); if (!st[p.s.key]) { st[p.s.key] = chi().iso; wr('g15stamps', st); } }
+      say(`Season pass: tier ${p.tier} of ${TIERS} \u00b7 ${REWARD[p.tier - 1]}`); pop('tier');
+    }
+    const sn = rd('g15seen', []); if (!sn.includes(p.s.key)) { sn.push(p.s.key); wr('g15seen', sn.slice(-40)); }
+  }
+  const say = m => { try { window.g15toast && g15toast(m); } catch (_) {} };
+
+  /* ---- a mission on every tab ---- */
+  const MIS = {
+    board: ['Scout 3 props', 3, null], parlays: ['Save or add a parlay', 1, '[data-psave],[data-padd]'],
+    ladder: ['Check the climb', 1, 'visit'], trending: ['Open 2 shot maps', 2, '[data-trow]'],
+    games: ['Open a game', 1, 'button,summary,a,[data-game]'], stake: ['Review the Top 20', 1, 'visit'],
+    compare: ['Run a comparison', 1, 'button,select'], record: ['Read your record', 1, 'visit'],
+    ask: ['Ask a question', 1, '#askeg button,#askrecent button'], track: ['Check your tracked picks', 1, 'visit'],
+    lab: ['Run a lab test', 1, 'button'], health: ['Run the daily checks', 1, 'visit']};
+  const MIS_XP = 10, SWEEP_XP = 30;
+  const isAdm = () => { try { return !!(window.G15A && G15A.isAdm && G15A.isAdm()); } catch (_) { return false; } };
+  const liveTabs = () => Object.keys(MIS).filter(t => (t !== 'lab' && t !== 'health') || isAdm());
+  function mstate() { const d = chi().iso; let M = rd('g15mis', null); if (!M || M.day !== d) M = {day: d, n: {}, done: {}, sweep: 0}; return M; }
+  function mis(tab, kind) {
+    const def = MIS[tab]; if (!def) return;
+    const M = mstate(); if (M.done[tab]) return;
+    M.n[tab] = (M.n[tab] || 0) + 1;
+    if (M.n[tab] >= def[1]) {
+      M.done[tab] = 1; wr('g15mis', M); addXP(MIS_XP, 'mission');
+      say(`${th()[8]}: ${def[0]} \u00b7 +${MIS_XP} XP`); pop('mission', document.querySelector(`#tab-${tab} .g15mis`) || null);
+      const all = liveTabs(); const M2 = mstate();
+      if (!M2.sweep && all.every(t => M2.done[t])) { M2.sweep = 1; wr('g15mis', M2); wr('g15sweeps', rd('g15sweeps', 0) + 1); addXP(SWEEP_XP, 'sweep'); setTimeout(() => { say(`Full sweep: every mission done today \u00b7 +${SWEEP_XP} XP`); pop('sweep'); }, 1800); }
+    } else wr('g15mis', M);
+    banners(); dots(); strip();
+  }
+  function visit(tab) {
+    const def = MIS[tab]; if (def && def[2] === 'visit') mis(tab, 'visit');
+    banner(tab); dots();
+  }
+  function banner(tab) {
+    const def = MIS[tab], panel = document.getElementById('tab-' + tab); if (!def || !panel) return;
+    if ((tab === 'lab' || tab === 'health') && !isAdm()) return;
+    let el = panel.querySelector(':scope .g15mis');
+    if (!el) {
+      el = document.createElement('div'); el.className = 'g15mis'; el.setAttribute('role', 'status');
+      const anchor = tab === 'board' ? document.getElementById('g15theme') : null;
+      if (anchor && anchor.parentNode === panel) anchor.after(el); else panel.prepend(el);
+    }
+    const M = mstate(), n = Math.min(def[1], M.n[tab] || 0), done = !!M.done[tab], all = liveTabs(), dn = all.filter(t => M.done[t]).length;
+    el.classList.toggle('done', done);
+    el.innerHTML = `<span class="msi" aria-hidden="true">${done ? '\u2713' : '\u2605'}</span><span class="mst"><b>${esc2(th()[8])}</b> ${esc2(def[0])}${def[1] > 1 && !done ? ` <span class="msn">${n}/${def[1]}</span>` : ''}</span>
+      <span class="msx">${done ? 'done' : '+' + MIS_XP + ' XP'}</span><span class="msall" title="Missions finished today">${dn}/${all.length}</span>
+      <i class="msbar" aria-hidden="true"><i style="width:${Math.round(100 * dn / all.length)}%"></i></i>`;
+  }
+  function banners() { for (const t of Object.keys(MIS)) { const p = document.getElementById('tab-' + t); if (p && !p.hidden) banner(t); } }
+  function dots() {
+    const M = mstate();
+    for (const b of document.querySelectorAll('nav.tabs button[data-tab]')) b.classList.toggle('misdot', !!MIS[b.dataset.tab] && !M.done[b.dataset.tab] && liveTabs().includes(b.dataset.tab));
+    for (const b of document.querySelectorAll('[data-mtab]')) b.classList.toggle('misdot', !M.done[b.dataset.mtab] && liveTabs().includes(b.dataset.mtab));
+    const more = document.getElementById('tabmore');
+    if (more) more.classList.toggle('misdot', [...document.querySelectorAll('nav.tabs button.tsec[data-tab]')].some(b => b.classList.contains('misdot')));
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest) return;
+    const panel = e.target.closest('[id^="tab-"]'); if (!panel) return;
+    const tab = panel.id.slice(4), def = MIS[tab]; if (!def || !def[2] || def[2] === 'visit') return;
+    if (e.target.closest(def[2])) mis(tab, 'tap');
+  }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'askq' && String(e.target.value || '').trim()) { mis('ask', 'ask'); ctr('asks'); } });
+
+  /* ---- counters for the newer badges ---- */
+  function ctr(k, n) { const C = rd('g15mctr', {}); if (k) { C[k] = (C[k] || 0) + (n || 1); wr('g15mctr', C); } return C; }
+  document.addEventListener('click', e => {
+    if (!e.target.closest) return;
+    if (e.target.closest('#askeg button,#askrecent button')) ctr('asks');
+    if (e.target.closest('[data-trow]')) ctr('maps');
+    const sv = e.target.closest('[data-psave]');
+    if (sv) { ctr('saves'); const c = sv.closest('[data-rar]'); if (c && c.dataset.rar === 'legendary') ctr('legend'); pop('save', sv); }
+  });
+
+  /* ---- section flair used by Parlays and Trending ---- */
+  // Rarity from the combined decimal price: a long shot is rarer.
+  function rarity(d) {
+    if (!(d > 1)) return null;
+    return d >= 11 ? ['legendary', 'Legendary'] : d >= 5 ? ['epic', 'Epic'] : d >= 3 ? ['rare', 'Rare'] : ['common', 'Common'];
+  }
+  // Heat from a percentage move off the player's own baseline.
+  function heat(p) {
+    if (p == null || !isFinite(p)) return null;
+    if (p >= 100) return ['h3', 'On fire']; if (p >= 50) return ['h2', 'Heating up']; if (p > 0) return ['h1', 'Warming'];
+    if (p <= -60) return ['c3', 'Ice cold']; if (p <= -30) return ['c2', 'Cooling']; return ['c1', 'Dipping'];
+  }
+
   /* ---- Advent calendar: one door a day, Dec 1 to 25 ---- */
   const TIPS = ['Beating the closing line is the earliest sign of an edge. Check the close on your picks.',
     'A single at -150 needs to hit 60% of the time just to break even.',
@@ -15873,66 +16312,117 @@ window.G15THEME = typeof document === 'undefined' ? {card: () => '', pop() {}, a
     return `<div class="pcard advcard"><h3>Advent calendar <span class="pnote">${A.days.length} of 25 opened</span></h3><div class="advg">${doors}</div>${tip}
       <p class="pnote">One door a day, for fun. Five doors earns the Santa's Helper badge.</p></div>`;
   }
+
+  /* ---- account panel: theme picker, season pass, collection ---- */
+  const sw = id => { const t = T[id]; return `<i class="thsw" aria-hidden="true" style="background:linear-gradient(135deg,${t[3]} 0 45%,${t[4]} 45% 75%,${t[5]} 75%)"></i>`; };
   function card() {
-    const t = pick(), r = rank(), c = cur();
-    return `<div class="pcard thcard"><h3>Theme</h3><div class="thg">${THEMES.map(([k, l, w]) =>
-      `<button type="button" class="thb${t === k ? ' on' : ''}" data-thm="${k}" aria-pressed="${t === k}"><b>${l}</b><span>${w}</span></button>`).join('')}</div>
-      ${c === 'xmas' ? `<label class="thsnow"><input type="checkbox" id="g15snowck"${rd('g15snow', true) ? ' checked' : ''}> Snowfall</label>` : ''}
-      <div class="thrk"><div><span class="pnote">Your rank</span><b>${r.name}</b></div><div class="thxp">${r.xp} XP${r.next ? ` \u00b7 ${r.to} to ${r.next}` : ' \u00b7 top rank'}</div></div>
+    const p = pick(), r = rank(), c = cur(), s = seasonAt(), ps = pass(), st = rd('g15stamps', {});
+    const groups = ['Seasonal', 'Heroes', 'Sports', 'Classic'];
+    const btn = id => `<button type="button" class="thb${p === id ? ' on' : ''}" data-thm="${id}" aria-pressed="${p === id}" title="${esc2(T[id][9])}">${sw(id)}<b>${esc2(T[id][0])}</b></button>`;
+    const seasonal = CAL.filter((x, i, a) => a.findIndex(y => y[2] === x[2]) === i);
+    const cal = CAL.filter((x, i) => !(x[2] === 'newyear' && i === 0)).map(x => `<li class="${x[2] === s.id ? 'now' : ''}">${sw(x[2])}<span>${MON[x[0] - 1]} ${x[1]}</span><b>${esc2(T[x[2]][0])}</b></li>`).join('');
+    const stamps = seasonal.map(x => { const got = Object.keys(st).some(k => k.startsWith(x[2] + '-')); return `<div class="stp${got ? ' got' : ''}" title="${esc2(T[x[2]][0])}">${sw(x[2])}<span>${esc2(T[x[2]][0])}</span></div>`; }).join('');
+    const nstamp = seasonal.filter(x => Object.keys(st).some(k => k.startsWith(x[2] + '-'))).length;
+    return `<div class="pcard thcard"><h3>Theme</h3>
+      <button type="button" class="thb thauto${p === 'auto' ? ' on' : ''}" data-thm="auto" aria-pressed="${p === 'auto'}">${sw(s.id)}<b>Automatic</b><span>Changes through the year. Now: ${esc2(T[s.id][0])} (${s.label}). Next: ${esc2(T[s.next][0])} on ${s.nextOn}.</span></button>
+      ${groups.map(g => `<div class="thgh">${g}</div><div class="thg">${Object.keys(T).filter(k => T[k][1] === g).map(btn).join('')}</div>`).join('')}
+      ${th()[6] ? `<label class="thsnow"><input type="checkbox" id="g15snowck"${rd('g15snow', true) ? ' checked' : ''}> Falling effects</label>` : ''}
+      <div class="thrk"><div><span class="pnote">Your rank</span><b>${esc2(r.name)}</b></div><div class="thxp">${r.xp} XP${r.next ? ` \u00b7 ${r.to} to ${esc2(r.next)}` : ' \u00b7 top rank'}</div></div>
       <div class="lcbar"><i style="width:${Math.round(100 * r.q)}%"></i></div>
-      <p class="pnote">XP comes from props opened, days you check the Top 20, tracked wins, quest days, badges and Advent doors. Ranks are for show and stay on this phone.</p></div>${adventCard()}`;
+      <details class="thcal"><summary>The year in themes</summary><ul>${cal}</ul></details>
+      <p class="pnote">Hero looks are original designs inspired by comic-book heroes. XP comes from missions, props opened, Top 20 days, tracked wins, quest days, badges and Advent doors. Ranks are for show and stay on this phone.</p></div>
+    <div class="pcard passcard"><h3>Season pass <span class="pnote">${esc2(T[s.id][0])} \u00b7 ${s.label}</span></h3>
+      <div class="pstiers">${Array.from({length: TIERS}, (_, i) => `<i class="${i < ps.tier ? 'on' : ''}${i === ps.tier ? ' nx' : ''}">${i + 1}</i>`).join('')}</div>
+      <div class="thrk"><div><span class="pnote">Tier</span><b>${ps.tier} of ${TIERS}</b></div><div class="thxp">${ps.xp} season XP${ps.tier < TIERS ? ` \u00b7 ${ps.to} to tier ${ps.tier + 1}` : ' \u00b7 complete'}</div></div>
+      <p class="pnote">${ps.tier < TIERS ? `Next reward: ${REWARD[ps.tier]}.` : 'Season complete. The stamp is in your collection.'} Every tab mission is ${MIS_XP} XP, a full sweep is ${SWEEP_XP} more.</p>
+      <h3 style="margin-top:12px">Stamp collection <span class="pnote">${nstamp} of ${seasonal.length}</span></h3><div class="stpg">${stamps}</div></div>${adventCard()}`;
   }
-  /* ---- snow ---- */
-  let snowCv = null, snowRaf = 0, flakes = [];
-  function snow(on) {
-    if (!on || RM()) { if (snowCv) { cancelAnimationFrame(snowRaf); snowCv.remove(); snowCv = null; } return; }
-    if (snowCv) return;
-    snowCv = document.createElement('canvas'); snowCv.className = 'g15snow'; snowCv.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(snowCv);
-    const cx = snowCv.getContext('2d'); if (!cx) return;
-    const size = () => { snowCv.width = innerWidth; snowCv.height = innerHeight; };
-    size(); addEventListener('resize', size);
-    flakes = Array.from({length: Math.min(46, Math.round(innerWidth / 9))}, () => ({x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.2, s: .3 + Math.random() * .7, w: Math.random() * 6.28}));
-    const tick = () => {
-      if (!snowCv) return;
+
+  /* ---- falling effects, one canvas, per theme ---- */
+  let cv = null, raf = 0, parts = [], fxKind = '';
+  function effects(kind) {
+    if (!kind || RM()) { if (cv) { cancelAnimationFrame(raf); cv.remove(); cv = null; } fxKind = ''; return; }
+    if (cv && fxKind === kind) return;
+    if (cv) { cancelAnimationFrame(raf); cv.remove(); cv = null; }
+    fxKind = kind;
+    cv = document.createElement('canvas'); cv.className = 'g15snow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+    const cx = cv.getContext('2d'); if (!cx) return;
+    const size = () => { if (cv) { cv.width = innerWidth; cv.height = innerHeight; } }; size(); addEventListener('resize', size);
+    const t = th(), cols = [t[3], t[4], t[5]];
+    const N = {snow: 46, confetti: 34, hearts: 18, clovers: 18, leaves: 20, sparks: 0, embers: 26, rain: 40, bats: 7}[kind] || 20;
+    const mk = (top) => ({x: Math.random() * innerWidth, y: top ? -10 : Math.random() * innerHeight, r: 1 + Math.random() * 2.2, s: .3 + Math.random() * .8,
+      w: Math.random() * 6.28, a: Math.random() * 6.28, c: cols[Math.floor(Math.random() * 3)]});
+    parts = Array.from({length: Math.min(N, Math.round(innerWidth / 8))}, () => mk(false));
+    let bursts = [], tick = 0;
+    const dark = () => /^#[01]/.test(getComputedStyle(document.documentElement).getPropertyValue('--paper').trim());
+    const heart = (x, y, s) => { cx.beginPath(); cx.moveTo(x, y + s * .3); cx.bezierCurveTo(x, y - s * .3, x - s, y - s * .3, x - s, y + s * .2); cx.bezierCurveTo(x - s, y + s * .7, x, y + s, x, y + s * 1.2); cx.bezierCurveTo(x, y + s, x + s, y + s * .7, x + s, y + s * .2); cx.bezierCurveTo(x + s, y - s * .3, x, y - s * .3, x, y + s * .3); cx.fill(); };
+    const step = () => {
+      if (!cv) return;
       if (!document.hidden) {
-        cx.clearRect(0, 0, snowCv.width, snowCv.height); cx.fillStyle = /^#[01]/.test(getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()) ? 'rgba(255,255,255,.8)' : 'rgba(120,150,190,.55)';
-        for (const f of flakes) { f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .3; if (f.y > snowCv.height + 4) { f.y = -4; f.x = Math.random() * snowCv.width; }
-          cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
+        tick++; cx.clearRect(0, 0, cv.width, cv.height); cx.globalAlpha = .75;
+        if (kind === 'sparks') {
+          if (tick % 70 === 1 && bursts.length < 3) { const bx = 40 + Math.random() * (cv.width - 80), by = 60 + Math.random() * cv.height * .35, c = cols[Math.floor(Math.random() * 3)];
+            bursts.push(...Array.from({length: 22}, (_, i) => ({x: bx, y: by, vx: Math.cos(i / 22 * 6.28) * (1 + Math.random()), vy: Math.sin(i / 22 * 6.28) * (1 + Math.random()), l: 60, c}))); }
+          bursts = bursts.filter(b => b.l > 0);
+          for (const b of bursts) { b.x += b.vx; b.y += b.vy; b.vy += .02; b.l--; cx.globalAlpha = Math.max(0, b.l / 60) * .8; cx.fillStyle = b.c === '#ffffff' && !dark() ? '#c9c9c9' : b.c; cx.fillRect(b.x, b.y, 2, 2); }
+        }
+        for (const f of parts) {
+          if (kind === 'embers') { f.y -= f.s; f.x += Math.sin(f.w += .02) * .4; if (f.y < -6) Object.assign(f, mk(false), {y: cv.height + 6}); }
+          else if (kind === 'bats') { f.x += f.s * 1.2; f.y += Math.sin(f.w += .05) * .6; if (f.x > cv.width + 20) Object.assign(f, mk(false), {x: -20}); }
+          else if (kind === 'rain') { f.y += f.s * 7; f.x -= 1.2; if (f.y > cv.height + 10) Object.assign(f, mk(true)); }
+          else { f.y += f.s; f.w += .01; f.a += .03; f.x += Math.sin(f.w) * .4; if (f.y > cv.height + 8) Object.assign(f, mk(true)); }
+          cx.fillStyle = kind === 'snow' ? (dark() ? 'rgba(255,255,255,.85)' : 'rgba(120,150,190,.6)') : (f.c === '#ffffff' && !dark() ? '#d0d0d0' : f.c);
+          if (kind === 'snow' || kind === 'embers') { cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
+          else if (kind === 'confetti') { cx.save(); cx.translate(f.x, f.y); cx.rotate(f.a); cx.fillRect(-3, -1.5, 6, 3); cx.restore(); }
+          else if (kind === 'hearts') { cx.fillStyle = f.c === '#ffffff' ? '#ff9ab8' : f.c; heart(f.x, f.y, 3 + f.r); }
+          else if (kind === 'clovers') { cx.fillStyle = f.c === '#ffffff' || f.c === '#f5c518' ? '#1f8f4e' : f.c; const r = 1.6 + f.r * .7; for (let k = 0; k < 4; k++) { cx.beginPath(); cx.arc(f.x + Math.cos(f.a + k * 1.571) * r, f.y + Math.sin(f.a + k * 1.571) * r, r, 0, 6.283); cx.fill(); } }
+          else if (kind === 'leaves') { cx.save(); cx.translate(f.x, f.y); cx.rotate(f.a); cx.beginPath(); cx.ellipse(0, 0, 5 + f.r, 2.4, 0, 0, 6.283); cx.fill(); cx.restore(); }
+          else if (kind === 'rain') { cx.strokeStyle = dark() ? 'rgba(180,200,230,.45)' : 'rgba(90,110,140,.35)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(f.x, f.y); cx.lineTo(f.x - 3, f.y + 10); cx.stroke(); }
+          else if (kind === 'bats') { cx.fillStyle = dark() ? '#ddd' : '#2a2a2a'; const w = 7 + f.r * 2, fl = Math.sin(f.w * 4) * 3; cx.beginPath(); cx.moveTo(f.x, f.y); cx.lineTo(f.x - w, f.y - 3 - fl); cx.lineTo(f.x - w * .5, f.y + 1); cx.lineTo(f.x, f.y + 3); cx.lineTo(f.x + w * .5, f.y + 1); cx.lineTo(f.x + w, f.y - 3 - fl); cx.closePath(); cx.fill(); }
+        }
+        cx.globalAlpha = 1;
       }
-      snowRaf = requestAnimationFrame(tick);
+      raf = requestAnimationFrame(step);
     };
-    tick();
+    step();
   }
+
   /* ---- themed word burst ---- */
   function pop(kind, el) {
-    const c = cur(), W = WORDS[c] || []; if (!W.length) return;
+    const c = cur(), t = th(), W = t[11] || []; if (!W.length) return;
     let word = W[Math.floor(Math.random() * W.length)];
-    if (c === 'sports' && kind === 'claim') word = 'BUZZER BEATER!';
-    if (c === 'hero' && kind === 'badge') word = 'LEVEL UP!';
-    if (c === 'xmas' && kind === 'claim') word = 'NICE LIST!';
+    if (kind === 'tier') word = 'TIER UP!'; else if (kind === 'sweep') word = 'FULL SWEEP!';
+    else if (kind === 'badge' && t[1] === 'Heroes') word = 'LEVEL UP!';
+    else if (c === 'sports' && kind === 'claim') word = 'BUZZER BEATER!';
+    else if (c === 'xmas' && kind === 'claim') word = 'NICE LIST!';
     const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : {left: innerWidth / 2 - 60, top: innerHeight / 3, width: 120};
-    const d = document.createElement('div'); d.className = 'g15pow p-' + c; d.textContent = word; d.setAttribute('aria-hidden', 'true');
+    const d = document.createElement('div'); d.className = `g15pow p-${t[2] || 'plain'} p-${c}`; d.textContent = word; d.setAttribute('aria-hidden', 'true');
     d.style.left = Math.max(10, Math.min(innerWidth - 190, r.left + (r.width || 0) / 2 - 80)) + 'px'; d.style.top = Math.max(60, r.top - 30) + 'px';
     document.body.appendChild(d); setTimeout(() => d.remove(), RM() ? 900 : 1400);
   }
+
   /* ---- the strip under the daily quests ---- */
   function strip() {
     const el = document.getElementById('g15theme'); if (!el) return;
     let me = null; try { me = window.G15A && G15A.me(); } catch (_) {}
-    const c = cur(); if (!me || c === 'classic') { el.hidden = true; return; }
-    const r = rank(), d = chi(), A = rd('g15advent', {days: []});
+    if (!me) { el.hidden = true; return; }
+    const c = cur(), t = th(), r = rank(), d = chi(), A = rd('g15advent', {days: []}), ps = pass(), M = mstate(), all = liveTabs();
     const door = c === 'xmas' && d.m === 12 && d.d <= 25 && !(A.y === d.y && (A.days || []).includes(d.d));
     el.hidden = false;
-    el.innerHTML = `<span class="thg1">${GREET[c]}</span><span class="thg2">${r.name}</span>${door ? `<button type="button" class="thdoor" data-thopen="1">Door ${d.d} is ready</button>`
-      : c === 'xmas' && d.m === 12 && d.d <= 25 ? `<span class="thg3">${25 - d.d} sleep${25 - d.d === 1 ? '' : 's'} to Christmas</span>` : `<span class="thg3">${r.next ? r.to + ' XP to ' + r.next : 'Top rank'}</span>`}`;
+    el.innerHTML = `<span class="thg1">${esc2(t[9])}</span><span class="thg2">${esc2(ps.tier >= 5 ? T[ps.s.id][10][4] : r.name)}</span>
+      <span class="thpass" title="Season pass tier">Tier ${ps.tier}/${TIERS}</span><span class="thmis" title="Tab missions done today">${all.filter(k => M.done[k]).length}/${all.length} missions</span>
+      ${door ? `<button type="button" class="thdoor" data-thopen="1">Door ${d.d} is ready</button>` : c === 'xmas' && d.m === 12 && d.d < 25 ? `<span class="thg3">${25 - d.d} sleep${25 - d.d === 1 ? '' : 's'} to Christmas</span>` : ''}`;
   }
   function apply() {
-    const c = cur();
-    document.documentElement.dataset.g15theme = c;
+    const c = cur(), t = th(), h = document.documentElement;
+    h.dataset.g15theme = c;
+    if (t[2]) h.dataset.g15deco = t[2]; else delete h.dataset.g15deco;
+    if (t[7]) h.dataset.g15pat = t[7]; else delete h.dataset.g15pat;
+    h.style.setProperty('--th1', t[3]); h.style.setProperty('--th2', t[4]); h.style.setProperty('--th3', t[5]);
+    h.style.setProperty('--thq', JSON.stringify(t[8] + ' \u00b7 '));
     const tried = new Set(rd('g15thtried', [])); if (pick() !== 'auto') { tried.add(pick()); wr('g15thtried', [...tried]); }
-    snow(c === 'xmas' && rd('g15snow', true));
-    strip();
+    effects(t[6] && rd('g15snow', true) ? t[6] : '');
+    strip(); banners(); dots(); passCheck();
   }
   document.addEventListener('click', e => {
     if (!e.target.closest) return;
@@ -15940,14 +16430,17 @@ window.G15THEME = typeof document === 'undefined' ? {card: () => '', pop() {}, a
     if (t) { wr('g15theme', t.dataset.thm); apply(); pop('theme', t); try { G15A.account(); } catch (_) {} return; }
     const a = e.target.closest('[data-advent]');
     if (a) { const c = chi(), A = rd('g15advent', {y: c.y, days: []}); if (A.y !== c.y) { A.y = c.y; A.days = []; }
-      const d = +a.dataset.advent; if (d === c.d && !A.days.includes(d)) { A.days.push(d); wr('g15advent', A); pop('advent', a); try { window.g15burst && g15burst(innerWidth / 2, 200, 18); } catch (_) {} }
+      const d = +a.dataset.advent; if (d === c.d && !A.days.includes(d)) { A.days.push(d); wr('g15advent', A); addXP(10, 'advent'); pop('advent', a); try { window.g15burst && g15burst(innerWidth / 2, 200, 18); } catch (_) {} }
       strip(); try { G15A.account(); } catch (_) {} return; }
     if (e.target.closest('[data-thopen]')) { try { G15A.account(); } catch (_) {} }
   });
   document.addEventListener('change', e => { if (e.target && e.target.id === 'g15snowck') { wr('g15snow', !!e.target.checked); apply(); } });
   try { apply(); } catch (_) {}
-  return {card, pop, apply, cur, strip, advent, tried: () => rd('g15thtried', []).length};
+  return {card, pop, apply, cur, strip, advent, mis, visit, banners, dots, rarity, heat, addXP, ctr: () => ctr(), season: seasonAt, pass, themes: () => Object.keys(T), cal: () => CAL.slice(),
+    xp, sweeps: () => rd('g15sweeps', 0), stamps: () => Object.keys(rd('g15stamps', {})).length, seasons: () => rd('g15seen', []).length,
+    tried: () => rd('g15thtried', []).length};
 })();
+
 
 /* GAME EVERYWHERE (v12.3). Daily quests on the Board, badges, a win
    moment on tracked picks, a fresh-board ribbon, scroll-in reveals on
@@ -15988,7 +16481,17 @@ window.G15GAME = typeof document === 'undefined' ? {ev() {}, wins() {}, start() 
     ['hattrick', 'Hat Trick', 'Three tracked picks hit on one day', () => hatTrick()],
     ['mvp', 'MVP', '10 tracked picks hit', () => C.wins >= 10],
     ['clutch', 'Clutch', 'A pick flagged in trouble came back and hit', () => clutch()],
-    ['shifter', 'Shapeshifter', 'Tried every theme', () => window.G15THEME && G15THEME.tried() >= 4],
+    ['shifter', 'Shapeshifter', 'Tried four themes', () => window.G15THEME && G15THEME.tried() >= 4],
+    // v13 badges
+    ['sweep', 'Full Sweep', 'Finished every tab mission in one day', () => window.G15THEME && G15THEME.sweeps() >= 1],
+    ['sweep5', 'Clean Sweeper', 'Five full sweeps', () => window.G15THEME && G15THEME.sweeps() >= 5],
+    ['collector', 'Collector', 'Finished a season pass', () => window.G15THEME && G15THEME.stamps() >= 1],
+    ['traveler', 'Season Traveler', 'Played through three seasons', () => window.G15THEME && G15THEME.seasons() >= 3],
+    ['historian', 'Historian', 'Asked the history 10 questions', () => window.G15THEME && (G15THEME.ctr().asks || 0) >= 10],
+    ['architect', 'Parlay Architect', 'Saved 5 parlays', () => window.G15THEME && (G15THEME.ctr().saves || 0) >= 5],
+    ['legend', 'Legendary Pull', 'Saved a Legendary parlay', () => window.G15THEME && (G15THEME.ctr().legend || 0) >= 1],
+    ['heat', 'Heat Seeker', 'Opened 10 trending shot maps', () => window.G15THEME && (G15THEME.ctr().maps || 0) >= 10],
+    ['chameleon', 'Chameleon', 'Tried ten themes', () => window.G15THEME && G15THEME.tried() >= 10],
   ];
   function hatTrick() {
     if (typeof TRK === 'undefined' || typeof trkOutcome !== 'function') return false;
@@ -16013,7 +16516,7 @@ window.G15GAME = typeof document === 'undefined' ? {ev() {}, wins() {}, start() 
     if (!(A() && A().me && A().me())) return;
     const fresh = [];
     for (const [id, nm, , ok] of BADGES) { let y = false; try { y = ok(); } catch (_) {} if (y && !GOT[id]) { GOT[id] = today(); fresh.push(nm); } }
-    if (fresh.length) { wr('g15bdg', GOT); if (!quiet && primed) { bq.push(...fresh); showBadges(); } }
+    if (fresh.length) { wr('g15bdg', GOT); if (!quiet && primed) { bq.push(...fresh); showBadges(); try { window.G15THEME && G15THEME.addXP(25 * fresh.length, 'badge'); } catch (_) {} } }
   }
   function showBadges() {
     if (bt || !bq.length) return;
@@ -16076,11 +16579,12 @@ window.G15GAME = typeof document === 'undefined' ? {ev() {}, wins() {}, start() 
 
   /* ---- events from the app ---- */
   function ev(kind, x) {
-    if (kind === 'sheet') { C.sheets++; saveC(); try { A() && A().tab('sheet'); } catch (_) {} quest('sheet'); }
+    if (kind === 'sheet') { C.sheets++; saveC(); try { A() && A().tab('sheet'); } catch (_) {} quest('sheet'); try { window.G15THEME && (G15THEME.addXP(1, 'sheet'), G15THEME.mis('board', 'sheet')); } catch (_) {} }
     if (kind === 'tab') {
       if (!C.tabs.includes(x)) C.tabs.push(x);
       if (x === 'stake') { const d = today(); if (!C.stakeDays.includes(d)) C.stakeDays = C.stakeDays.concat(d).slice(-30); quest('top20'); }
       quest('tabs', x); saveC(); reveal(document.getElementById('tab-' + x));
+      try { window.G15THEME && G15THEME.visit(x); } catch (_) {}
     }
     if (kind === 'checkin') quest('checkin');
     badges();
