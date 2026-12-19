@@ -2042,6 +2042,30 @@ details.thow{margin:4px 0 8px}details.thow summary{font:600 12px var(--m);color:
 .mmbar i{display:block;height:100%;background:#2fbf71}
 details.sx{margin-top:2px}details.sx summary{font-size:12px;opacity:.7;cursor:pointer}
 @media (prefers-reduced-motion: reduce){.skel i{animation:none}}
+
+/* TIERS + SIMPLE MODE (v14). html[data-g15tier] is set after sign-in from
+   the server's count of active friends (or the admin's switch). Pieces
+   marked data-need hide below that tier and a lock card shows instead.
+   html[data-g15simple="1"] is beginner mode: fewer controls, same picks. */
+html[data-g15tier="starter"] [data-need="pro"],html[data-g15tier="starter"] [data-need="elite"],html[data-g15tier="pro"] [data-need="elite"]{display:none!important}
+.tlock{display:none;gap:12px;align-items:flex-start;margin:12px 0;padding:14px;border:1px dashed var(--mark);border-radius:12px;background:color-mix(in srgb,var(--mark) 9%,transparent)}
+html[data-g15tier="starter"] .tlock[data-lock="pro"],html[data-g15tier="starter"] .tlock[data-lock="elite"],html[data-g15tier="pro"] .tlock[data-lock="elite"]{display:flex}
+.tlock .tlk-ic{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--mark);color:#1b1b16}
+.tlock b{display:block;font-size:14px;margin-bottom:2px}.tlock p{margin:2px 0 8px;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.tlock .tlk-bar{height:6px;border-radius:3px;background:var(--rule);overflow:hidden;margin:6px 0 8px;max-width:240px}.tlock .tlk-bar i{display:block;height:100%;background:var(--over)}
+.tlock button{border:0;border-radius:8px;padding:7px 12px;font:600 13px var(--b);background:var(--over);color:#fff;cursor:pointer}
+.tierpill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font:700 11px var(--b);letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;border:1px solid var(--rule)}
+.tierpill.pro{background:color-mix(in srgb,var(--over) 16%,transparent);border-color:var(--over)}.tierpill.elite{background:color-mix(in srgb,var(--mark) 26%,transparent);border-color:var(--mark)}
+.g15more .mlock{font-size:11px;opacity:.7;margin-left:4px}
+html[data-g15simple="1"] .chip.adv,html[data-g15simple="1"] #gradebar,html[data-g15simple="1"] #movewhy,html[data-g15simple="1"] #fbtn,html[data-g15simple="1"] #filters,html[data-g15simple="1"] details.pnums,html[data-g15simple="1"] details.pfmore,html[data-g15simple="1"] #boardbk{display:none!important}
+.g15help{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font:700 17px var(--b);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;display:none}
+html[data-g15simple="1"] .g15help{display:block}
+.g15sheet{position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.g15sheet>div{background:var(--paper);color:var(--ink);width:min(560px,100%);max-height:82vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.g15sheet h3{margin:0 0 10px}.g15sheet dl{margin:0}.g15sheet dt{font-weight:700;margin-top:10px}.g15sheet dd{margin:2px 0 0;font-size:14px;line-height:1.45}
+.g15sheet .tour-n{font:600 12px var(--b);opacity:.65;margin-bottom:4px}.g15sheet .tour-b{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.g15sheet .tour-b button{border:1px solid var(--rule);border-radius:8px;padding:8px 14px;font:600 14px var(--b);background:var(--paper);color:var(--ink);cursor:pointer}.g15sheet .tour-b .go{background:var(--over);color:#fff;border-color:var(--over)}
+.rgfoot{margin:26px auto 90px;max-width:640px;padding:0 16px;text-align:center;font-size:12px;line-height:1.5;opacity:.75}
 </style>
 </head>
 <body>
@@ -2053,6 +2077,7 @@ details.sx{margin-top:2px}details.sx summary{font-size:12px;opacity:.7;cursor:po
     <div id="g15gv">
       <p class="gsub">Checking your sign-in…</p>
     </div>
+    <p class="gsub" style="font-size:11px;opacity:.7;margin-top:14px">21+ only. Model estimates, not guarantees. 1-800-GAMBLER</p>
   </div>
 </div>
 <div id="g15panel" class="g15p" hidden role="dialog" aria-modal="true" aria-labelledby="g15pt">
@@ -2106,6 +2131,7 @@ window.G15A = (() => {
     const cur = document.querySelector('nav.tabs button[data-tab][aria-selected="true"]');
     if (cur && cur.classList.contains('adm-only') && !isAdm()) { const bd = document.querySelector('nav.tabs [data-tab="board"]'); if (bd) bd.click(); }
     try { window.G15THEME && (G15THEME.banners(), G15THEME.dots(), G15THEME.strip()); } catch (_) {}
+    applyTier();
   }
   function setView(v) {
     try { localStorage.setItem('g15view', v === 'viewer' ? 'viewer' : 'admin'); } catch (_) {}
@@ -2114,6 +2140,132 @@ window.G15A = (() => {
   }
   const cachedMe = () => { try { return JSON.parse(localStorage.getItem('g15me') || 'null'); } catch (_) { return null; } };
   const inviteFromUrl = (() => { try { return (new URLSearchParams(location.search).get('invite') || '').toUpperCase(); } catch (_) { return ''; } })();
+  /* TIERS + BEGINNER MODE (v14). Starter is free. Pro and Elite unlock
+     by bringing in friends who stay active; the database does the count
+     (g15_my_tier), so a phone cannot unlock itself. The admin switches
+     any member's tier, the thresholds, the free trial, or tiers off for
+     everyone, at any time. A real admin in the viewer view can preview
+     each tier. Simple mode is per phone: on by default for new members. */
+  const TIERS = ['starter', 'pro', 'elite'], TNAME = {starter: 'Starter', pro: 'Pro', elite: 'Elite'};
+  const TGET = {
+    pro: ['Compare: two players side by side', 'Ask: any player, any stat, from real box scores', 'The full parlay builder with filters',
+      'Round robins on the Ladder', 'Kelly sizing on Stake', 'Better elsewhere: where another book pays more', 'Team trends'],
+    elite: ['Everything in Pro', 'The full record: team markets, price bands, by sport and by market', 'Trending by game for every player', 'An Elite badge on your account']};
+  let TIER = (() => { try { return JSON.parse(localStorage.getItem('g15tier') || 'null'); } catch (_) { return null; } })();
+  const tierPv = () => { try { const v = localStorage.getItem('g15tierpv'); return TIERS.includes(v) ? v : 'starter'; } catch (_) { return 'starter'; } };
+  function tierNow() { if (isAdm()) return 'elite'; if (realAdm()) return tierPv(); return TIER && TIERS.includes(TIER.tier) ? TIER.tier : null; }
+  function simpleOn() {
+    try { const v = localStorage.getItem('g15simple'); if (v === '1' || v === '0') return v === '1'; } catch (_) {}
+    if (realAdm() || (cachedMe() || {}).role === 'admin') return false;
+    return !(TIER && (TIER.source === 'override' || TIER.tier === 'elite'));
+  }
+  const LOCK_IC = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+  function lockHtml(need, what) {
+    const t = TIER || {}, at = need === 'elite' ? (t.elite_at || 7) : (t.pro_at || 3), have = Math.min(at, t.active_refs || 0);
+    return `<div class="tlk-ic">${LOCK_IC}</div><div><b>${TNAME[need]} unlocks ${esc(what)}</b>
+      <p>Bring in ${at} friends who open Green15 on 3 different days and ${TNAME[need]} is yours for free. You have ${have} of ${at}.</p>
+      <div class="tlk-bar"><i style="width:${Math.max(4, Math.round(100 * have / at))}%"></i></div>
+      <button type="button" data-tlk>Share my invite link</button></div>`;
+  }
+  function applyTier() {
+    if (typeof document === 'undefined') return;
+    const h = document.documentElement, t = tierNow();
+    if (t) h.dataset.g15tier = t; else delete h.dataset.g15tier;
+    h.dataset.g15simple = simpleOn() ? '1' : '0';
+    for (const el of document.querySelectorAll('.tlock')) {
+      const k = (el.dataset.lock || 'pro') + '|' + JSON.stringify(TIER || {});
+      if (el.dataset.k !== k) { el.dataset.k = k; el.innerHTML = lockHtml(el.dataset.lock || 'pro', el.dataset.what || 'this'); }
+    }
+    let hb = g('g15help');
+    if (!hb && document.body) { hb = document.createElement('button'); hb.id = 'g15help'; hb.type = 'button'; hb.className = 'g15help';
+      hb.textContent = '?'; hb.title = 'Words to know'; hb.setAttribute('aria-label', 'Words to know'); hb.onclick = words; document.body.appendChild(hb); }
+  }
+  if (typeof document !== 'undefined') document.addEventListener('click', e => {
+    if (e.target.closest('[data-tlk]')) { e.preventDefault(); account(); }
+  });
+  async function loadTier() {
+    if (!(await needSb()) || !ME) return TIER;
+    const r = await sb.rpc('g15_my_tier').catch(() => null);
+    if (r && !r.error && r.data) {
+      const was = TIER && TIER.tier; TIER = r.data; try { localStorage.setItem('g15tier', JSON.stringify(TIER)); } catch (_) {}
+      applyTier();
+      if (was && was !== TIER.tier && TIERS.indexOf(TIER.tier) > TIERS.indexOf(was) && !realAdm()) { toast(TNAME[TIER.tier] + ' unlocked. Thank you for sharing Green15.'); burst(innerWidth / 2, innerHeight / 3, 22); }
+    }
+    return TIER;
+  }
+  function setSimple(on) { try { localStorage.setItem('g15simple', on ? '1' : '0'); } catch (_) {} applyTier();
+    toast(on ? 'Simple mode on: fewer controls, same picks.' : 'Advanced mode on: every control and number.'); }
+  function setPreview(t) { try { localStorage.setItem('g15tierpv', t); } catch (_) {} applyTier(); toast('Previewing ' + TNAME[t] + '.'); }
+  function sheet(html) {
+    const sh = document.createElement('div'); sh.className = 'g15sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+    sh.innerHTML = `<div>${html}</div>`; document.body.appendChild(sh);
+    sh.addEventListener('click', e => { if (e.target === sh || e.target.closest('[data-shx]')) sh.remove(); });
+    return sh;
+  }
+  const WORDS = [
+    ['Odds like &minus;150', 'The price. Bet $15 to win $10 (you get $25 back). The bigger the number after the minus, the more likely the book thinks it is.'],
+    ['Odds like +120', 'Bet $10 to win $12. Plus means the book thinks it is less likely than not.'],
+    ['Break-even', 'How often a bet has to hit for you to not lose money at that price. &minus;150 needs 60%, +100 needs 50%.'],
+    ['Prop', 'A bet on one player or team stat, like a player scoring over 20.5 points.'],
+    ['Over / Under', 'Over hits if the stat finishes above the line, under if below. Fanatics does not offer the under on many alternate lines.'],
+    ['Alt line', 'The same stat at a different number. A lower over line is likelier to hit but pays less.'],
+    ['Single', 'One bet on its own. The Stake tab\'s Top 20 are singles.'],
+    ['Parlay', 'Several picks on one ticket. Pays more, but every pick has to hit.'],
+    ['Round robin', 'Many small parlays built from the same picks, so one miss does not sink everything.'],
+    ['Model chance', 'How often Green15 expects the pick to hit, from box scores, roles, matchups and prices.'],
+    ['Edge', 'Model chance minus the break-even. Positive means the price looks better than fair.'],
+    ['Grade', 'A to D. A is the model\'s strongest read, D the weakest.'],
+    ['Closing line', 'The price right before the game. Beating it over time is the best sign picks are good.'],
+    ['Bankroll and stake', 'Bankroll is the money set aside for betting. Stake is how much goes on one bet. Small, even stakes last longest.']];
+  function words() {
+    sheet(`<h3>Words to know</h3><dl>${WORDS.map(([w, d]) => `<dt>${w}</dt><dd>${d}</dd>`).join('')}</dl>
+      <p class="pnote" style="margin-top:14px">21+ only. Model estimates, not guarantees. If gambling stops being fun, call 1-800-GAMBLER.</p>
+      <div class="tour-b"><button type="button" data-tour>Take the tour</button><button type="button" class="go" data-shx>Done</button></div>`)
+      .querySelector('[data-tour]').addEventListener('click', e => { e.target.closest('.g15sheet').remove(); tour(true); });
+  }
+  const STEPS = [
+    ['board', 'Welcome to Green15', 'Every morning Green15 reads the box scores, roles and Fanatics prices and lists the props most likely to hit at a fair price. Missing data means no pick.'],
+    ['board', 'The Board', 'Start with Top 15. Each card shows the pick, the Fanatics price and a grade from A to D. Tap a card to see why.'],
+    ['stake', 'Stake: the Top 20 singles', 'Twenty single bets at &minus;150 or better, each a small, even slice of your bankroll. Slow and steady beats chasing.'],
+    ['ladder', 'The Ladder', 'One ticket a day built to double your money. Win and it rolls up a rung. Lose and you start again from your base.'],
+    ['trending', 'Trending', 'Players whose minutes or shots just jumped. Prices take days to catch up, so these come first.'],
+    ['', 'Unlock Pro for free', 'Bring in 3 friends who open Green15 on 3 days and Pro unlocks: Compare, Ask, the full parlay builder and more. New members get Pro free for their first week. Tap ? any time for the words to know.']];
+  function tour(force) {
+    if (typeof document === 'undefined') return;
+    try { if (!force && localStorage.getItem('g15tour') === '1') return; localStorage.setItem('g15tour', '1'); } catch (_) {}
+    let i = 0; const sh = sheet('');
+    const draw = () => { const [tab, h, b] = STEPS[i];
+      if (tab && typeof showTab === 'function') try { showTab(tab); window.scrollTo({top: 0}); } catch (_) {}
+      sh.firstChild.innerHTML = `<div class="tour-n">${i + 1} of ${STEPS.length}</div><h3>${h}</h3><p style="font-size:15px;line-height:1.5;margin:0">${b}</p>
+        <div class="tour-b">${i ? '<button type="button" data-tb>Back</button>' : '<button type="button" data-shx>Skip</button>'}<button type="button" class="go" data-tn>${i === STEPS.length - 1 ? 'Start' : 'Next'}</button></div>`; };
+    sh.firstChild.addEventListener('click', e => {
+      if (e.target.closest('[data-tb]')) { i = Math.max(0, i - 1); draw(); }
+      else if (e.target.closest('[data-tn]')) { if (i === STEPS.length - 1) { sh.remove(); try { showTab('board'); } catch (_) {} } else { i++; draw(); } }
+    });
+    draw();
+  }
+  function planCard() {
+    const t = TIER || {}, cur = tierNow() || 'starter', adm = realAdm();
+    const src = adm ? (isAdm() ? 'Admin: you always have everything.' : `Admin preview: you are seeing ${TNAME[cur]}.`)
+      : t.source === 'override' ? (t.note ? esc(t.note) + '.' : 'Set by the admin.')
+      : t.source === 'off' ? 'Everything is open to everyone right now.'
+      : t.source === 'trial' ? `Free Pro week until ${day(t.trial_ends)}.` : `${t.active_refs || 0} active friend${t.active_refs == 1 ? '' : 's'}.`;
+    const trial = !adm && t.source === 'trial';
+    const nx = cur === 'starter' || trial ? 'pro' : cur === 'pro' ? 'elite' : null, at = nx === 'elite' ? (t.elite_at || 7) : (t.pro_at || 3), have = Math.min(at, t.active_refs || 0);
+    return `<div class="pcard"><h3>Your plan <span class="tierpill ${cur}">${TNAME[cur]}</span></h3><div class="pnote">${src}</div>
+      ${nx && !adm && t.source !== 'override' ? `<div class="pnote" style="margin-top:6px">${trial ? `Keep Pro after your free week with ${at} active friends.` : `${TNAME[nx]} unlocks at ${at} active friends.`} You have ${have}.</div><div class="clvbar"><i style="width:${Math.max(3, Math.round(100 * have / at))}%"></i></div>` : ''}
+      ${nx ? `<ul class="rules">${TGET[nx].map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+      <p class="pnote">Active means they opened Green15 on 3 different days. Starter keeps the Board, Top 20 singles, the Ladder ticket, Trending, Today and Tracked free for good.</p>
+      ${adm && !isAdm() ? `<div class="ubtns" style="margin-top:8px">${TIERS.map(x => `<button class="sbtn${x === cur ? ' good' : ''}" type="button" data-tpv="${x}">Preview ${TNAME[x]}</button>`).join('')}</div>` : ''}</div>
+      <div class="pcard"><h3>How it looks</h3><label class="chk"><input type="checkbox" id="g15simp"${simpleOn() ? ' checked' : ''}> Simple mode: fewer controls and numbers, same picks</label>
+        <div class="ubtns" style="margin-top:8px"><button class="sbtn" type="button" id="g15tour">Take the tour</button><button class="sbtn" type="button" id="g15words">Words to know</button></div></div>`;
+  }
+  function wirePlan(root) {
+    const c = root.querySelector('#g15simp'); if (c) c.onchange = () => setSimple(c.checked);
+    const tb = root.querySelector('#g15tour'); if (tb) tb.onclick = () => { g('g15panel').hidden = true; tour(true); };
+    const wb = root.querySelector('#g15words'); if (wb) wb.onclick = words;
+    for (const b of root.querySelectorAll('[data-tpv]')) b.onclick = () => { setPreview(b.dataset.tpv); account(); };
+  }
 
   async function call(action, body, token) {
     const h = {'Content-Type': 'application/json', apikey: SB_KEY};
@@ -2138,6 +2290,7 @@ window.G15A = (() => {
     g('g15gate').hidden = true;
     const b = g('acctbtn'); if (b) b.hidden = false;
     resolveReady(true);
+    loadTier().then(() => { if (!realAdm()) setTimeout(() => tour(false), 900); }).catch(() => {});
   }
   function blocked() {
     g('g15gv').innerHTML = '<p class="gsub">This account no longer has access to Green15. If you think this is a mistake, contact the person who invited you.</p>';
@@ -2530,13 +2683,15 @@ window.G15A = (() => {
     if (p.status === 'active') { ME = p; keepMe(p); }
     const left = p.max_uses == null ? 'no limit' : Math.max(0, p.max_uses - (p.uses || 0)) + ' of ' + p.max_uses + ' left';
     g('g15pb').innerHTML = `
-      <div class="pcard"><h3>${esc(p.name || '')}</h3><div class="pnote">${esc(p.email || '')}${p.role === 'admin' ? '<span class="tag adm">admin</span>' : ''}</div></div>
+      <div class="pcard"><h3>${esc(p.name || '')}${(tierNow() || '') === 'elite' && !realAdm() ? ' <span class="tierpill elite">Elite</span>' : ''}</h3><div class="pnote">${esc(p.email || '')}${p.role === 'admin' ? '<span class="tag adm">admin</span>' : ''}</div></div>
+      <div id="g15plan">${planCard()}</div>
       <div id="g15clv"><div class="pcard clv"><p class="pnote">Loading your Clover Points\u2026</p></div></div>
       ${window.G15THEME && G15THEME.card ? G15THEME.card() : ''}
       <div class="pcard"><h3>Your invite link</h3><div class="pnote">Code <span class="code">${esc(p.my_code || '')}</span> \u00b7 used ${p.uses || 0} time${p.uses == 1 ? '' : 's'} \u00b7 ${left}</div>
         ${shareBox(p.my_code || '', 'Anyone who joins with this link is listed as invited by you.')}</div>
       <div class="pcard" style="display:flex;gap:8px;flex-wrap:wrap">${p.role === 'admin' ? `<button class="sbtn good adm-only" type="button" id="g15adm">Open admin</button><button class="sbtn real-adm" type="button" id="g15vsw">${isAdm() ? 'See it as a viewer' : 'Back to admin view'}</button>` : ''}<button class="sbtn bad" type="button" id="g15out">Sign out</button></div>`;
-    wireShare(g('g15pb'));
+    wireShare(g('g15pb')); wirePlan(g('g15pb'));
+    loadTier().then(() => { const pl = g('g15plan'); if (pl && !g('g15panel').hidden) { pl.innerHTML = planCard(); wirePlan(pl); } }).catch(() => {});
     g('g15out').onclick = async () => { try { await sb.auth.signOut(); } catch (_) {} try { localStorage.removeItem('g15me'); } catch (_) {} location.reload(); };
     if (g('g15adm')) g('g15adm').onclick = () => admin('board');
     if (g('g15vsw')) g('g15vsw').onclick = () => setView(isAdm() ? 'viewer' : 'admin');
@@ -2636,6 +2791,26 @@ window.G15A = (() => {
   }
   async function adminView(v, users, PT) {
     if (v === 'board') return boardView();
+    if (v === 'access') {
+      const [r, tr] = await Promise.all([sb.from('g15_settings').select('key,value').eq('key', 'tiers'), sb.rpc('g15_admin_tiers')]);
+      const T = Object.assign({enabled: true, pro_refs: 3, elite_refs: 7, trial_days: 7}, (((r && r.data) || [])[0] || {}).value || {});
+      const TR = Object.fromEntries(((tr && tr.data) || []).map(x => [x.user_id, x]));
+      const auto = x => { const a = x.active_refs || 0; return a >= T.elite_refs ? 'elite' : a >= T.pro_refs ? 'pro'
+        : (Date.now() - new Date(x.created_at).getTime() < T.trial_days * 864e5 ? 'pro (trial)' : 'starter'); };
+      return `<div class="pcard"><h3>Tiers</h3><form class="frm col" id="g15ti">
+          <label class="chk"><input type="checkbox" id="g15ten"${T.enabled !== false ? ' checked' : ''}> Tiers on (off = everyone gets everything)</label>
+          <label>Active friends for Pro<input id="g15tpr" type="number" min="1" value="${T.pro_refs}"></label>
+          <label>Active friends for Elite<input id="g15tel" type="number" min="1" value="${T.elite_refs}"></label>
+          <label>Free Pro days for new members (0 = none)<input id="g15ttd" type="number" min="0" value="${T.trial_days}"></label>
+          <button class="sbtn good" type="submit">Save tiers</button><span class="pnote" id="g15tim"></span></form>
+          <p class="pnote">Active means the friend opened Green15 on 3 different days, the same count Clover Points uses, so self-referrals never count. Changes apply the next time each member opens the app.</p></div>
+        <div class="pcard"><h3>Members</h3><p class="pnote">Automatic follows the friend count. Pick a tier to fix it for that member until you switch it back.</p>
+          ${users.filter(x => x.role !== 'admin').map(x => { const t = TR[x.id] || {}, o = t.tier_override || '';
+            return `<div class="urow"><div><span class="uname">${esc(x.name || x.email)}</span>${o ? ` <span class="tierpill ${o}">${o}</span>` : ''}</div>
+              <div class="ubtns"><select data-tier="${x.id}" aria-label="Tier for ${esc(x.name || x.email)}"><option value=""${o ? '' : ' selected'}>Automatic (${auto(t)})</option>${['starter', 'pro', 'elite'].map(k => `<option value="${k}"${o === k ? ' selected' : ''}>${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select></div>
+              <div class="umeta">${t.active_refs || 0} active of ${t.refs || 0} joined${t.tier_note ? ' \u00b7 ' + esc(t.tier_note) : ''}</div></div>`; }).join('') || '<p class="pnote">No members yet.</p>'}
+          <div class="ubtns" style="margin-top:8px"><button class="sbtn" type="button" data-tall="elite">Give everyone Elite</button><button class="sbtn" type="button" data-tall="">Set everyone to automatic</button></div></div>`;
+    }
     if (v === 'control') {
       const r = await sb.from('g15_settings').select('key,value'); const S = Object.fromEntries(((r && r.data) || []).map(x => [x.key, x.value || {}]));
       const a = S.app || {}, p = S.points || {}, s = S.shop || {}, ht = new Set(a.hidden_tabs || []);
@@ -2718,6 +2893,20 @@ window.G15A = (() => {
         for (const i of pb.querySelectorAll('[data-sk]')) if (i.value !== '') o[i.dataset.sk] = Math.max(1, Math.round(+i.value));
         await up('shop', o, 'g15ssm'); };
     }
+    if (v === 'access') {
+      g('g15ti').onsubmit = async e => { e.preventDefault();
+        await up('tiers', {enabled: g('g15ten').checked, pro_refs: Math.max(1, Math.round(+g('g15tpr').value || 3)),
+          elite_refs: Math.max(1, Math.round(+g('g15tel').value || 7)), trial_days: Math.max(0, Math.round(+g('g15ttd').value || 0))}, 'g15tim'); };
+      const setT = async (uid, t, why) => { const r = await sb.rpc('g15_admin_set_tier', {uid, t: t || null, why: why || null}); return !(r.error || (r.data || {}).error); };
+      for (const sel of pb.querySelectorAll('[data-tier]')) sel.onchange = async () => {
+        const ok = await setT(sel.dataset.tier, sel.value, sel.value ? 'Set by the admin' : null);
+        toast(ok ? (sel.value ? 'Set to ' + sel.value : 'Back to automatic') : 'Failed'); admin('access'); };
+      for (const b of pb.querySelectorAll('[data-tall]')) b.onclick = async () => {
+        if (!confirm(b.dataset.tall ? 'Give every member Elite?' : 'Put every member back on automatic? Founders lose their fixed Elite.')) return;
+        b.disabled = true; const ids = [...pb.querySelectorAll('[data-tier]')].map(x => x.dataset.tier);
+        for (const id of ids) await setT(id, b.dataset.tall, b.dataset.tall ? 'Set by the admin' : null);
+        toast('Done'); admin('access'); };
+    }
     if (v === 'points' && g('g15gp')) g('g15gp').onsubmit = async e => { e.preventDefault();
       const d = Math.round(+g('g15gd').value || 0); if (!d) return say('g15gm', 'Enter points.');
       const r = await sb.rpc('g15_admin_points', {uid: g('g15gu').value, d, why: g('g15gw').value.trim()});
@@ -2798,7 +2987,7 @@ window.G15A = (() => {
       ['Blocked', users.filter(x => x.status === 'blocked').length],
     ];
     let body = `<div class="kpis">${k.map(([l, n, c]) => `<div class="kpi ${c || ''}"><div class="kl">${l}</div><div class="kn">${n}</div></div>`).join('')}</div>
-      <div class="seg2" role="group">${[['board', 'Board'], ['people', 'People'], ['tree', 'Who invited whom'], ['codes', 'Invite codes'], ['feed', 'Activity'], ['control', 'Control'], ['points', 'Points'], ['pipeline', 'Pipeline'], ['care', 'Model care']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${AV === v}">${l}</button>`).join('')}</div>`;
+      <div class="seg2" role="group">${[['board', 'Board'], ['people', 'People'], ['tree', 'Who invited whom'], ['codes', 'Invite codes'], ['feed', 'Activity'], ['access', 'Access'], ['control', 'Control'], ['points', 'Points'], ['pipeline', 'Pipeline'], ['care', 'Model care']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${AV === v}">${l}</button>`).join('')}</div>`;
     if (AV === 'people') {
       body += `<div class="pcard"><h3>People</h3><p class="pnote">Newest activity first. Flagged means one account opened on 3 or more devices, or from 4 or more networks, in the last 7 days. That usually means a shared password.</p>
         ${users.slice().sort((a, b) => new Date(b.last_seen || 0) - new Date(a.last_seen || 0)).map(x => `
@@ -2866,7 +3055,8 @@ window.G15A = (() => {
   // Installable app: a small network-first worker (see build_app.py).
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); } catch (_) {}
   start();
-  return {ready, tab, account, admin, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide, isAdm, realAdm, setView};
+  return {ready, tab, account, admin, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide, isAdm, realAdm, setView,
+    tier: () => tierNow(), simple: () => simpleOn(), tour, words};
 })();
 </script>
 
@@ -2923,12 +3113,12 @@ window.G15A = (() => {
     <div class="tsplit">
       <button class="chip on" data-view="all">Full board</button>
       <button class="chip" data-view="top15">Top 15</button>
-      <button class="chip" data-view="topover">Top Overs</button>
-      <button class="chip" data-view="topunder">Top Unders</button>
-      <button class="chip" data-view="team">Team markets <span id="nteam"></span></button>
-      <button class="chip" data-view="pending">Pending <span id="npend"></span></button>
-      <button class="chip" data-view="moving">Moving <span id="nmove"></span></button>
-      <button class="chip" data-view="shop">Better elsewhere <span id="nshop"></span></button>
+      <button class="chip adv" data-view="topover">Top Overs</button>
+      <button class="chip adv" data-view="topunder">Top Unders</button>
+      <button class="chip adv" data-view="team">Team markets <span id="nteam"></span></button>
+      <button class="chip adv" data-view="pending">Pending <span id="npend"></span></button>
+      <button class="chip adv" data-view="moving">Moving <span id="nmove"></span></button>
+      <button class="chip" data-need="pro" data-view="shop">Better elsewhere <span id="nshop"></span></button>
     </div>
     <span class="shopbk" id="boardbk"></span>
     <span class="vcount" id="boardmeta"></span>
@@ -2944,7 +3134,8 @@ window.G15A = (() => {
 
 <!-- ───────────────────────── COMPARE ─────────────────────── -->
 <div id="tab-compare" hidden>
-  <section>
+  <div class="tlock" data-lock="pro" data-what="Compare"></div>
+  <section data-need="pro">
     <div class="hrow"><h2>Player comparison</h2></div>
     <p class="traynote">Put any two player props on tonight's board side by side.
       Compare grade, model chance, edge, projection, recent hit rate, and matchup
@@ -2964,10 +3155,11 @@ window.G15A = (() => {
       from the games both players logged. It is an estimate, not a promise.</p>
     <div id="parlaybar"></div>
     <div id="parlayrec"></div>
-    <h3 class="ph">Build your own</h3>
+    <div class="tlock" data-lock="pro" data-what="the full parlay builder"></div>
+    <div data-need="pro"><h3 class="ph">Build your own</h3>
     <div id="parlaypre" class="ppresets"></div>
     <div id="parlayfil" class="pfil"></div>
-    <div id="parlayout"></div>
+    <div id="parlayout"></div></div>
   </section>
 </div>
 
@@ -2984,8 +3176,9 @@ window.G15A = (() => {
     <div id="ladarea"></div>
     <div id="ladshadow" class="adm-only"></div>
     <div id="ladtests" class="adm-only"></div>
-    <div id="ladrr"></div>
-    <div id="ladrr8"></div>
+    <div class="tlock" data-lock="pro" data-what="the round robins"></div>
+    <div id="ladrr" data-need="pro"></div>
+    <div id="ladrr8" data-need="pro"></div>
     <div id="ladrec"></div>
   </section>
 </div>
@@ -3013,19 +3206,21 @@ window.G15A = (() => {
                inputmode="decimal" style="text-align:right">
       </div></div>
     <div id="singles20"></div>
-    <h3 style="margin:16px 0 6px">Kelly sizing</h3>
+    <div class="tlock" data-lock="pro" data-what="Kelly sizing"></div>
+    <div data-need="pro"><h3 style="margin:16px 0 6px">Kelly sizing</h3>
     <p class="traynote" id="stakenote"></p>
     <div class="tscroll"><table>
       <thead><tr><th>Selection</th><th>Price</th><th>% of roll</th><th>Stake</th></tr></thead>
       <tbody id="stakerows"></tbody>
     </table></div>
-    <div class="callout warn" id="stakeblocked"></div>
+    <div class="callout warn" id="stakeblocked"></div></div>
   </section>
 </div>
 
 <!-- ───────────────────────── HEALTH ─────────────────────── -->
 <div id="tab-ask" hidden>
-  <section>
+  <div class="tlock" data-lock="pro" data-what="Ask"></div>
+  <section data-need="pro">
     <div class="askhero">
       <h2>Ask the history</h2>
       <p>Any player, any stat, any split &mdash; answered from real box scores.</p>
@@ -3099,7 +3294,7 @@ window.G15A = (() => {
     <div class="tsplit" style="margin-bottom:6px">
       <span class="eyebrow" style="align-self:center;margin-right:2px">view</span>
       <button class="chip on" data-tmode="movers">Movers</button>
-      <button class="chip" data-tmode="games">By game · every player</button>
+      <button class="chip" data-need="elite" data-tmode="games">By game · every player</button>
     </div>
     <div class="tsplit">
       <button class="chip on" data-tdir="all">All <span id="nAll"></span></button>
@@ -3111,18 +3306,20 @@ window.G15A = (() => {
     <div id="trendrows"></div>
     <div class="empty" id="notrend" hidden></div>
 
-    <h2 style="margin-top:22px">Teams</h2>
+    <div class="tlock" data-lock="pro" data-what="team trends"></div>
+    <div data-need="pro"><h2 style="margin-top:22px">Teams</h2>
     <p class="traynote">Shot volume against the team's own baseline. A team
     generating 15% more attempts than it has been is a different game
     environment from the one its season numbers describe.</p>
     <div id="teamrows"></div>
-    <div class="empty" id="noteam" hidden>No team has moved that far.</div>
+    <div class="empty" id="noteam" hidden>No team has moved that far.</div></div>
   </section>
 </div>
 
 <!-- ───────────────────────── RECORD ──────────────────────── -->
 <div id="tab-record" hidden>
   <div class="strip" id="strip"></div>
+  <div class="tlock" data-lock="elite" data-what="the full record: team markets, price bands, sports and markets"></div>
   <p class="admnote adm-only">Model research below is admin only. Viewers see the record, price bands, sports and markets.</p>
   <section class="adm-only">
     <div class="hrow"><h2>Does the filter discriminate?</h2></div>
@@ -3153,7 +3350,7 @@ window.G15A = (() => {
     matched chance.</p>
     <div id="tierout"></div>
   </section>
-  <section>
+  <section data-need="elite">
     <div class="hrow"><h2>Team markets</h2></div>
     <p class="traynote">Game totals, spreads and moneylines graded on their
     own, the side the engine took against the side it passed. Units are at
@@ -3210,7 +3407,7 @@ window.G15A = (() => {
     shown only where it beat its baseline.</p>
     <div id="qsplits"></div>
   </section>
-  <section>
+  <section data-need="elite">
     <h2>Where the edge is spent</h2>
     <div class="tscroll"><table>
       <thead><tr><th>Price band</th><th>n</th><th>Hit</th><th>Break-even</th>
@@ -3218,14 +3415,14 @@ window.G15A = (() => {
       <tbody id="bands"></tbody>
     </table></div>
   </section>
-  <section>
+  <section data-need="elite">
     <h2>By sport</h2>
     <div class="tscroll"><table>
       <thead><tr><th>Sport</th><th>n</th><th>Hit</th><th>Units</th></tr></thead>
       <tbody id="sports"></tbody>
     </table></div>
   </section>
-  <section>
+  <section data-need="elite">
     <h2>By market</h2>
     <div class="tscroll"><table>
       <thead><tr><th>Market</th><th>n</th><th>Hit</th><th>vs 50%</th></tr></thead>
@@ -3312,6 +3509,7 @@ window.G15A = (() => {
   </section>
 </div>
 
+<p class="rgfoot" id="rgfoot">21+ only. Green15 shows model estimates, not guarantees, and takes no bets. Bet only what you can afford to lose. If gambling stops being fun, call or text 1-800-GAMBLER.</p>
 <!-- ──────────────────── PARLAY TRAY ──────────────────── -->
 <button id="totop" aria-label="Back to top" title="Back to top">↑</button>
 <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheettitle">
@@ -11885,6 +12083,9 @@ document.addEventListener('input', e => {
 
 /* ---------- trending ---------- */
 let TDIR = 'all', TWIN = '3', TSPORT = 'all', BVIEW = 'all', TMODE = 'movers';
+// Simple mode (v14) opens the board on Top 15 instead of the full board.
+try { if (typeof document !== 'undefined' && window.G15A && G15A.simple && G15A.simple()) {
+  BVIEW = 'top15'; for (const x of document.querySelectorAll('[data-view]')) x.classList.toggle('on', x.dataset.view === BVIEW); } } catch (_) {}
 const OPENT = new Set();
 
 // A window is not a streak. "Last 3" is an average over three games
@@ -14226,6 +14427,7 @@ const MORE_ICON = {
   lab: '<path d="M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   health: '<path d="M3 12h4l2-5 4 10 2-5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'};
 const MORE_SUB = {games: 'Live and tonight', compare: 'Two players', record: 'How picks did', ask: 'Ask the box scores', track: 'Your picks', lab: 'Test rules', health: 'Daily checks'};
+const MORE_LOCK = {compare: 'Pro', ask: 'Pro'};
 function moreAdm(){ try { return !!(window.G15A && G15A.isAdm && G15A.isAdm()); } catch (_) { return false; } }
 function syncMore(name){
   const more = $('tabmore'); if (!more) return;
@@ -14247,7 +14449,7 @@ function openMore(){
   const tabs = [...document.querySelectorAll('nav.tabs button.tsec[data-tab]')].filter(b => !b.hidden && (!b.classList.contains('adm-only') || moreAdm()));
   sh.innerHTML = `<div class="msh"><h3>More <button class="chip" type="button" data-mclose="1">Close</button></h3><div class="mgrid">${tabs.map(b => {
     const t = b.dataset.tab, c = b.querySelector('.cnt'), n = c && c.textContent.trim();
-    return `<button type="button" data-mtab="${t}"${cur.tab === t ? ' aria-current="true"' : ''}>${b.classList.contains('adm-only') ? '<span class="admtag">ADMIN</span>' : ''}<svg viewBox="0 0 24 24" aria-hidden="true">${MORE_ICON[t] || ''}</svg>${esc(b.childNodes[0].nodeValue.trim())}${n ? ` <small>${esc(n)}</small>` : ''}<small>${MORE_SUB[t] || ''}</small></button>`; }).join('')}</div></div>`;
+    return `<button type="button" data-mtab="${t}"${cur.tab === t ? ' aria-current="true"' : ''}>${b.classList.contains('adm-only') ? '<span class="admtag">ADMIN</span>' : ''}<svg viewBox="0 0 24 24" aria-hidden="true">${MORE_ICON[t] || ''}</svg>${esc(b.childNodes[0].nodeValue.trim())}${MORE_LOCK[t] && document.documentElement.dataset.g15tier === 'starter' ? ' <span class="mlock">' + MORE_LOCK[t] + '</span>' : ''}${n ? ` <small>${esc(n)}</small>` : ''}<small>${MORE_SUB[t] || ''}</small></button>`; }).join('')}</div></div>`;
   sh.hidden = false; $('tabmore').setAttribute('aria-expanded', 'true');
   try { window.G15THEME && G15THEME.dots(); } catch (_) {}
 }
