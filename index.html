@@ -1728,6 +1728,18 @@ a.sbtn{text-decoration:none;display:inline-block}
 .tsttab { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
 .tsttab th, .tsttab td { text-align: left; padding: 5px 4px; border-top: 1px solid var(--line, rgba(0,0,0,.1)); vertical-align: top; }
 .tsttab th { font-weight: 600; font-size: 12px; }
+.gplan { border: 2px solid var(--over, #1a7f4b); border-radius: 14px; padding: 12px 14px; margin: 6px 0 12px; }
+.gplan h3 { margin: 0 0 4px; } .gplan .gpbar { height: 10px; border-radius: 6px; background: var(--rule, rgba(0,0,0,.12)); overflow: hidden; margin: 8px 0 4px; }
+.gplan .gpbar i { display: block; height: 100%; background: var(--over, #1a7f4b); }
+.gplan .gpsteps { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .gplan .gpsteps span { font-size: 12px; padding: 3px 8px; border-radius: 10px; border: 1px solid var(--rule, rgba(0,0,0,.15)); }
+html[data-g15plan="1"] nav.tabs button[data-tab]:not([data-tab="stake"]):not([data-tab="track"]), html[data-g15plan="1"] #tabmore,
+html[data-g15plan="1"] #tab-stake .tlock, html[data-g15plan="1"] #tab-stake [data-need], html[data-g15plan="1"] #gpnudge { display: none !important; }
+.gplan h3 #gpmode { float: right; font-size: 12px; }
+.gplan .gpr { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--rule, rgba(0,0,0,.1)); margin: 0; }
+.gplan .gpr input { width: auto; margin-top: 3px; } .gplan .gpr.on { background: rgba(26,127,75,.06); }
+.gplan .gpsteps span.on { background: var(--over, #1a7f4b); color: #fff; border-color: transparent; }
+.gplan .gpdo { font-size: 16px; margin: 8px 0; } .gplan label { font-size: 13px; margin-right: 8px; } .gplan input, .gplan select { width: 90px; }
+.gpnudge { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--over, #1a7f4b); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
 .mymoney { border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 12px; padding: 10px 12px; margin: 6px 0 12px; }
 .mmrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 6px 0; font-size: 13px; }
 .mmrow > .dim { font-size: 12px; flex-basis: 100%; order: 3; } .mmrow > b:last-child { margin-left: auto; font-size: 15px; }
@@ -2227,6 +2239,7 @@ window.G15A = (() => {
     ['board', 'Welcome to Green15', 'Every morning Green15 reads the box scores, roles and Fanatics prices and lists the props most likely to hit at a fair price. Missing data means no pick.'],
     ['board', 'The Board', 'Start with Top 15. Each card shows the pick, the Fanatics price and a grade from A to D. Tap a card to see why.'],
     ['stake', 'Stake: the Top 20 singles', 'Twenty single bets at &minus;150 or better, each a small, even slice of your bankroll. Slow and steady beats chasing.'],
+    ['stake', 'Your $20 plan', 'Start with $20 and follow one rule a day: today&rsquo;s stake on each of the Top 20 singles. The plan grows the stake as your bank grows, slows down after a bad run, and tells you when to start taking money out. Tap &ldquo;I placed it&rdquo; on each bet so it can track you.'],
     ['ladder', 'The Ladder', 'One ticket a day built to double your money. Win and it rolls up a rung. Lose and you start again from your base.'],
     ['trending', 'Trending', 'Players whose minutes or shots just jumped. Prices take days to catch up, so these come first.'],
     ['', 'Unlock Pro for free', 'Bring in 3 friends who open Green15 on 3 days and Pro unlocks: Compare, Ask, the full parlay builder and more. New members get Pro free for their first week. Tap ? any time for the words to know.']];
@@ -2240,7 +2253,7 @@ window.G15A = (() => {
         <div class="tour-b">${i ? '<button type="button" data-tb>Back</button>' : '<button type="button" data-shx>Skip</button>'}<button type="button" class="go" data-tn>${i === STEPS.length - 1 ? 'Start' : 'Next'}</button></div>`; };
     sh.firstChild.addEventListener('click', e => {
       if (e.target.closest('[data-tb]')) { i = Math.max(0, i - 1); draw(); }
-      else if (e.target.closest('[data-tn]')) { if (i === STEPS.length - 1) { sh.remove(); try { showTab('board'); } catch (_) {} } else { i++; draw(); } }
+      else if (e.target.closest('[data-tn]')) { if (i === STEPS.length - 1) { sh.remove(); try { showTab(typeof gpGet === 'function' && !gpGet() ? 'stake' : 'board'); } catch (_) {} } else { i++; draw(); } }
     });
     draw();
   }
@@ -3093,6 +3106,7 @@ window.G15A = (() => {
 
 <!-- ───────────────────────── BOARD ───────────────────────── -->
 <div id="tab-board">
+  <div id="gpnudge" class="gpnudge" hidden></div>
   <div id="feedwarn" class="callout warn" hidden></div>
   <div id="movewhy" class="mwcard" hidden></div>
   <div id="hero"></div>
@@ -6987,6 +7001,7 @@ function detail(p, p0){
 
 function draw(){
   drawHero();
+  try { gpNudge(); } catch (_) {}
   try { if (BVIEW === 'all' || BVIEW === 'moving') drawMoveWhy(); else { const e = $('movewhy'); if (e) e.hidden = true; } } catch (err) { console.error('movewhy', err); }
   boardWhy();
   const gsel = new Set(F.grade); F.grade.clear();
@@ -11817,7 +11832,7 @@ if (typeof document !== 'undefined') document.addEventListener('click', e => {
   const sb = e.target.closest('[data-splace]');
   if (sb) {
     const S = (D && D.singles) || {}, r = (S.today || [])[+sb.dataset.splace]; if (!r) return;
-    const roll = Math.max(1, parseFloat(($('bank') || {}).value) || 30), per = Math.round(roll / (S.n || 20) * 100) / 100;
+    const gpr = gpRoll(S), roll = gpr != null ? gpr : Math.max(1, parseFloat(($('bank') || {}).value) || 30), per = Math.round(roll / (S.n || 20) * 100) / 100;
     const p = stakeProp(r), k = trkKey(p), cur = TRK.get(k);
     if (cur && cur.st === 'done' && cur.src === 'stake') { TRK.delete(k); trkCommit(); }
     else { if (!cur) trkMark(p, 'done'); const en = TRK.get(k); if (en) { en.st = 'done'; en.src = 'stake'; en.stk = per; if (en.bfz == null && r.fz === 'priced') en.bfz = r.pr; trkCommit(); } }
@@ -11831,6 +11846,222 @@ if (typeof document !== 'undefined') document.addEventListener('click', e => {
     boxpSave(); try { drawStakes(); } catch (_) {}
   }
 });
+// THE $20 PLAN (owner-approved 2026-12-19; toplists.plan_block). One
+// plan per member, kept on this device (localStorage g15plan). The bank
+// is the start plus the real result of every Top 20 single marked "I
+// placed it" since the plan began, plus any correction typed in.
+//   seed  bank under seed_top: the whole bank across the 20 (bank / 20 each)
+//   build up to the target: half the bank (bank / 40 each)
+//   brake under 75% of the best bank: stakes halved until it is back
+//   pay   at the target: the stake stops growing; take out what is over it
+const GP_KEY = 'g15plan';
+function gpGet(){ try { const v = JSON.parse(localStorage.getItem(GP_KEY) || 'null'); return v && v.start ? v : null; } catch (_) { return null; } }
+function gpSet(v){ try { if (v) localStorage.setItem(GP_KEY, JSON.stringify(v)); else localStorage.removeItem(GP_KEY); } catch (_) {} }
+function gpPnl(P){
+  let pnl = 0, n = 0, w = 0, l = 0;
+  for (const e of [...TRK.values()]) {
+    if (e.src !== 'stake' || e.st !== 'done') continue;
+    const gd = String(e.gd || e.day || e.d || '').slice(0, 10);
+    if (gd && P.began && gd < P.began) continue;
+    const o = trkOutcome(e), pr = e.fpr ?? e.bfz ?? e.bpr, amt = e.stk || 0;
+    if (o === 'hit' && pr != null) { pnl += amt * (pr > 0 ? pr / 100 : 100 / Math.abs(pr)); n++; w++; }
+    else if (o === 'lost') { pnl -= amt; n++; l++; }
+  }
+  return {pnl, n, w, l};
+}
+function gpState(S){
+  const P = gpGet(); if (!P) return null;
+  const R = (S && S.plan) || {};
+  const goal = P.goal || R.goal || 2000;
+  // The edge of the chosen mix: each route's share of the day's roll
+  // times its counted return (gpRoutes), so any goal and any mix sizes.
+  const mix = gpMix(S, P), roi = mix.edge;
+  const target = roi && roi > 0.002 ? Math.round(goal / (roi * (R.days_month || 25) * 0.5)) : null;
+  const g = gpPnl(P), bank = Math.max(0, P.start + (P.adj || 0) + g.pnl);
+  const peak = Math.max(P.peak || P.start, bank);
+  if (peak !== P.peak) { P.peak = peak; gpSet(P); }
+  const brake = bank < peak * (R.brake || 0.75);
+  const stage = target && bank >= target ? 'pay' : bank < (R.seed_top || 200) ? 'seed' : 'build';
+  let roll = stage === 'seed' ? bank : stage === 'build' ? bank / 2 : target / 2;
+  if (brake) roll /= 2;
+  // Betting days to the target at the plan's chance-adjusted pace.
+  const f = stage === 'seed' ? 1 : 0.5;
+  const eta = target && roi > 0 && bank > 0 && bank < target
+    ? Math.ceil(Math.log(target / bank) / Math.log(1 + roi * f * (brake ? 0.5 : 1))) : null;
+  roll = Math.max(0, roll);
+  return {P, R, goal, target, bank, peak, brake, stage, roll, eta, g, roi, mix,
+    amt: Object.fromEntries(mix.on.map(o => [o.id, roll * o.frac]))};
+}
+// The singles get what the other chosen routes leave of the roll.
+function gpRoll(S){ const st = gpState(S); if (!st || !(st.roll > 0)) return null; return st.amt.singles != null ? st.amt.singles : null; }
+// PLAN ROUTES (owner-requested 2026-12-19): every way to follow the plan,
+// each with its graded record. A box or parlay takes a fixed share of the
+// day's roll; the singles take the rest. A route counts
+// toward the target only with 10+ graded days, on its profit without
+// its two best days, shrunk by days / (days + 60); otherwise 0.
+const GP_ROUTE_IDS = ['singles', 'rr', 'rr10', 'rr8', 'p3', 'hf', 'low'];
+let GP_PICK = ['singles'], gpStart0 = null, gpGoal0 = null;   // choices before a plan starts
+function gpRoutes(S){
+  const RT = S.routes || {}, rec = RT.rec || {}, td = RT.today || {}, RR = S.rr_rule || {}, A = S.all || {}, R = S.plan || {};
+  const box = (r) => r ? {roi: r.roi, days: r.days, up: r.up, nb2: r.no_best2, profit: r.profit, staked: r.staked} : null;
+  // Counted on the profit left after taking out its two best days, so a
+  // record carried by one or two big hits cannot size the plan.
+  const cnt = (r) => !r || r.days < 10 || r.nb2 == null || r.nb2 <= 0 || !(r.staked > 0) ? 0 : (r.nb2 / r.staked) * r.days / (r.days + 60);
+  const fmt = (p) => (p > 0 ? '+' : '') + p;
+  const out = [
+    {id: 'singles', name: `Top ${S.n || 20} singles`, frac: null, risk: 'Steadiest',
+     what: `Straight bets ${fmt(S.min_price ?? -150)} to ${fmt(S.max_price ?? 120)}, the same small stake on each.`,
+     rec: A.n ? {roi: A.roi, days: A.days || (S.history || []).length, picks: A.n, wl: `${A.w}-${A.l}`} : null, r: R.roi_used || 0, has: (S.today || []).length > 0},
+    {id: 'rr', name: `$${RR.stake || 20} round robin`, frac: 0.15, risk: 'Medium',
+     what: `Top ${RR.legs || 5} singles, every 2- and 3-leg parlay.`, rec: box(S.rr_rec), has: !!S.rr},
+    {id: 'rr10', name: '+1000 box', frac: 0.05, risk: 'High',
+     what: 'Four +120 to +175 legs, every 3-leg parlay.', rec: box(S.rr10_rec), has: !!S.rr10},
+    {id: 'rr8', name: '+800 box', frac: 0.05, risk: 'High',
+     what: 'Legs +108 to +150, every 3-leg parlay.', rec: box(S.rr8_rec), has: !!S.rr8},
+    {id: 'p3', name: '3-leg parlay', frac: 0.05, risk: 'High',
+     what: 'The three highest-chance legs priced -150 to -110, one per game, as one parlay (about +500).', rec: box(rec.p3), has: !!td.p3, t: td.p3},
+    {id: 'hf', name: 'Heavy-favorite round robin', frac: 0.05, risk: 'Medium',
+     what: 'Five best-value legs priced -300 to -200, every 3-leg parlay (10 tickets). Most days do not have five.', rec: box(rec.hf), has: !!td.hf, t: td.hf},
+    {id: 'low', name: 'Lowered-line 10-leg parlay', frac: 0.02, risk: 'Test',
+     what: "Ten NBA/NFL Overs, each taken at Fanatics' alternate line near half the main line (never above 60% of it), at Fanatics' own alternate prices. Overs only: Fanatics does not take an Under at a higher alternate line. Graded from Dec 19 on; no replay exists.", rec: box(rec.low), has: !!td.low, t: td.low}
+  ];
+  for (const o of out) if (o.r == null) o.r = cnt(o.rec);
+  return out;
+}
+function gpMix(S, P){
+  const all = gpRoutes(S || {}), pick = new Set((P && P.routes) || ['singles']);
+  const on = all.filter(o => pick.has(o.id));
+  const side = on.filter(o => o.id !== 'singles').reduce((a, o) => a + o.frac, 0);
+  for (const o of on) if (o.id === 'singles') o.frac = Math.max(0, 1 - side);
+  return {all, on, edge: on.reduce((a, o) => a + o.frac * o.r, 0)};
+}
+function gpRouteCard(S, st){
+  const m2 = x => '$' + x.toFixed(2), on = new Set(st.mix.on.map(o => o.id));
+  const pc = v => v == null ? '\u2014' : `${v >= 0 ? '+' : ''}${v}%`;
+  const fmt = (p) => (p > 0 ? '+' : '') + p;
+  const leg = (l) => `${esc(l.pl || '')} ${esc(l.sd || '')} ${l.ln ?? ''}${l.main != null ? ` <small class="dim">(main ${l.main})</small>` : ''} <small class="dim">${fmt(l.pr)}</small>`;
+  return `<div class="gproutes"><h4 style="margin:10px 0 4px">Ways to get there</h4>
+    <p class="traynote dim">Tick the routes you want. Each box or parlay takes a set share of today's roll; the singles take the rest. A route only counts toward the target once it has 10+ graded days, and only on what it made without its two best days.</p>
+    ${st.mix.all.map(o => { const r = o.rec, a = st.amt[o.id];
+      const recTxt = r ? (o.id === 'singles' ? `${r.wl}, ${pc(r.roi)} a bet` : `${pc(r.roi)} over ${r.days} days, up ${r.up}; ${r.nb2 >= 0 ? '+' : '-'}$${Math.abs(r.nb2).toFixed(0)} without its best 2`) : 'no graded days yet';
+      const tk = o.t && o.t.legs ? `<details class="sx"><summary>Today's ${o.id === 'hf' ? 'legs' : 'ticket'}${o.t.pay != null ? ` (pays ${fmt(Math.round(100 * o.t.pay))})` : o.t.tickets ? ` (${o.t.tickets} tickets)` : ''}</summary>${o.t.legs.map((l, i) => `${i + 1}. ${leg(l)}`).join('<br>')}</details>` : '';
+      return `<label class="gpr${on.has(o.id) ? ' on' : ''}"><input type="checkbox" data-gproute="${o.id}"${on.has(o.id) ? ' checked' : ''}>
+        <span><b>${esc(o.name)}</b> <span class="chip${o.risk === 'Test' ? ' neg' : ''}">${o.risk}</span>${on.has(o.id) && a != null ? ` <b class="pos">${m2(a)} today</b>` : ''}${!o.has ? ' <small class="dim">nothing today</small>' : ''}<br>
+        <small class="dim">${esc(o.what)} Record: ${recTxt}. Counts as ${(100 * o.r).toFixed(1)}%.</small>${tk}</span></label>`; }).join('')}
+  </div>`;
+}
+function gpMode(){ try { return localStorage.getItem('g15planmode') === '1'; } catch (_) { return false; } }
+function gpModeApply(){
+  if (typeof document === 'undefined') return;
+  const on = gpMode();
+  if (on) document.documentElement.setAttribute('data-g15plan', '1'); else document.documentElement.removeAttribute('data-g15plan');
+  if (on) { const cur = document.querySelector('nav.tabs button[aria-selected="true"]');
+    if (cur && !['stake', 'track'].includes(cur.dataset.tab)) { try { showTab('stake'); } catch (_) {} } }
+}
+if (typeof document !== 'undefined') gpModeApply();
+function gpCard(S){
+  const R = (S && S.plan) || {}, st = gpState(S), N = S.n || 20;
+  const m = x => '$' + Math.round(x).toLocaleString();
+  const roiTxt = R.roi_used != null ? `${(100 * R.roi_used).toFixed(1)}%` : null;
+  if (!st) {
+    // Pick routes first (owner 2026-12-19): the full route list sits above
+    // the start and goal boxes; amounts preview from the typed start.
+    const mix = gpMix(S, {routes: GP_PICK}), st0 = gpStart0 || R.start || 20;
+    const pre = {mix, amt: Object.fromEntries(mix.on.map(o => [o.id, st0 * o.frac]))};
+    const tg = mix.edge > 0.002 ? Math.round((gpGoal0 || R.goal || 2000) / (mix.edge * (R.days_month || 25) * 0.5)) : null;
+    return `<div class="gplan" id="gplan"><h3>Your plan ${gpModeBtn()}</h3>
+      ${gpRouteCard(S, pre)}
+      <label>Start $<input id="gpstart" type="number" min="5" step="1" value="${st0}" inputmode="decimal"></label>
+      <label>Monthly goal $<input id="gpgoal" type="number" min="1" step="1" value="${gpGoal0 || R.goal || 2000}" inputmode="decimal"></label>
+      <button class="chip on" type="button" id="gpgo">Start my plan</button>
+      <p class="traynote dim">${tg ? `With these routes the bank target is about ${m(tg)}: the bank that makes your goal in a month at their counted pace.` : '<b>The routes ticked have no counted edge yet, so no target can be sized.</b> Add the singles.'}</p>
+      <h4 style="margin:10px 0 4px">How it works</h4>
+      <p class="traynote">Start small and let the bank do the work. Each day you bet the same small amount on each of the Top ${N} singles.
+      The plan sizes it for you, grows it as your bank grows, slows down after a bad run, and tells you when to start taking money out.</p>
+      <div class="gpsteps"><span>1. Seed: whole bank across the ${N}</span><span>2. Build: half the bank</span><span>3. Pay: take out what is over the target</span></div>
+      ${roiTxt ? `<p class="traynote dim">Sized from the Top ${N}'s graded record: ${R.n} picks, ${(100 * R.roi).toFixed(1)}% a bet, counted as ${roiTxt} so a hot month cannot oversize it.
+      No result is promised: the record is short, and a single bad week can cost a third of the bank. Only bet money you can lose. 21+.</p>` : ''}</div>`;
+  }
+  const pct = st.target ? Math.min(100, Math.round(100 * st.bank / st.target)) : 0;
+  const per = st.roll / N;
+  const stTxt = {seed: 'Seed', build: 'Build', pay: 'Pay'}[st.stage];
+  const doTxt = st.stage === 'pay'
+    ? `Today's roll is <b>$${st.roll.toFixed(2)}</b>. Your bank is past the target: take out <b>${m(st.bank - st.target)}</b> this week and keep the bank at ${m(st.target)}.`
+    : `Today's roll is <b>$${st.roll.toFixed(2)}</b>${st.amt.singles != null ? `: <b>$${(st.amt.singles / N).toFixed(2)}</b> on each of today's ${N} singles${(S.today || []).length && (S.today || []).length < N ? ` (${(S.today || []).length} today)` : ''}, then tap <b>I placed it</b> on each one` : ''}${st.mix.on.filter(o => o.id !== 'singles').length ? `${st.amt.singles != null ? ';' : ':'} ${st.mix.on.filter(o => o.id !== 'singles').map(o => `$${st.amt[o.id].toFixed(2)} on the ${esc(o.name)}${o.has ? '' : ' (none today, keep it in the bank)'}`).join(', ')}` : ''}.`;
+  return `<div class="gplan" id="gplan"><h3>Your plan: ${m(st.goal)} a month ${gpModeBtn()}</h3>
+    <div class="gpsteps">${['seed', 'build', 'pay'].map(k => `<span class="${k === st.stage ? 'on' : ''}">${{seed: '1. Seed', build: '2. Build', pay: '3. Pay'}[k]}</span>`).join('')}</div>
+    <div><b>Bank ${'$' + st.bank.toFixed(2)}</b>${st.target ? ` of ${m(st.target)} target` : ''} \u00b7 started ${'$' + st.P.start.toFixed(0)} on ${esc(dayTxt(st.P.began))}${st.g.n ? ` \u00b7 ${st.g.w}-${st.g.l} placed` : ''}</div>
+    ${st.target ? `<div class="gpbar"><i style="width:${pct}%"></i></div>` : ''}
+    <p class="gpdo">${doTxt}</p>
+    ${st.brake ? `<p class="traynote"><span class="chip neg">Brake on</span> The bank is under 75% of its best (${'$' + st.peak.toFixed(2)}), so stakes are halved until it gets back. This is what keeps a cold week from ending the plan.</p>` : ''}
+    <p class="traynote">${stTxt} stage. ${st.stage === 'seed' ? `Under ${m(R.seed_top || 200)} the whole bank is spread across the ${N}.` : st.stage === 'build' ? 'Past the seed stage only half the bank is in play each day.' : 'The stake stays put; growth above the target is your pay.'}
+      ${st.eta ? `At the record's pace that is about ${st.eta} betting days to the target (about ${Math.max(1, Math.round(st.eta / (R.days_month || 25)))} month${Math.round(st.eta / (R.days_month || 25)) > 1 ? 's' : ''}); slower if the edge shrinks.` : ''}
+      ${st.target ? `A month at the target makes about ${m(st.goal)} if your mix keeps ${(100 * st.roi).toFixed(1)}% of each day's roll. Not promised.` : `<b>The routes you picked have no counted edge yet, so no target can be sized.</b> Add the singles or wait for the record to build.`}</p>
+    ${gpRouteCard(S, st)}
+    <details><summary>Adjust</summary>
+      <label>My real bank $<input id="gpreal" type="number" min="0" step="1" value="${st.bank.toFixed(0)}" inputmode="decimal"></label>
+      <label>Monthly goal $<input id="gpgoal2" type="number" min="1" step="1" value="${Math.round(st.goal)}" inputmode="decimal"></label>
+      <button class="chip" type="button" id="gpsave">Save</button> <button class="chip" type="button" id="gpstop">End plan</button>
+      <p class="traynote dim">Type your real Fanatics balance if it differs (a box or parlay result, a bet you did not mark, a deposit, a withdrawal). Kept on this device.</p></details></div>`;
+}
+function gpModeBtn(){ const on = gpMode();
+  return `<button class="chip${on ? ' on' : ''}" type="button" id="gpmode" title="Show only the plan">${on ? 'Plan mode on' : 'Plan mode'}</button>`; }
+function gpNudge(){
+  const el = typeof document !== 'undefined' && document.getElementById('gpnudge'); if (!el) return;
+  gpModeApply();
+  let off = false; try { off = localStorage.getItem('g15gpnudge') === '0'; } catch (_) {}
+  if (gpGet() || off || !D || !D.singles || !(D.singles.today || []).length) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<span><b>New here?</b> Follow the $20 plan: one small stake on each Top 20 single a day, sized for you.</span>
+    <span><button class="chip on" type="button" data-gpopen>Start</button> <button class="chip" type="button" data-gpx>Later</button></span>`;
+}
+if (typeof document !== 'undefined') document.addEventListener('click', e => {
+  if (!e.target.closest) return;
+  if (e.target.closest('[data-gpopen]')) { try { showTab('stake'); window.scrollTo({top: 0}); } catch (_) {} return; }
+  if (e.target.closest('[data-gpx]')) { try { localStorage.setItem('g15gpnudge', '0'); } catch (_) {} gpNudge(); return; }
+  const id = e.target.id;
+  if (id === 'gpgo') {
+    const start = Math.max(5, parseFloat(($('gpstart') || {}).value) || 20), goal = parseFloat(($('gpgoal') || {}).value) || 2000;
+    gpSet({start, goal: Math.max(1, goal), began: (D.singles || {}).day || D.slate_day || null, adj: 0, peak: start, routes: GP_PICK.slice()});
+    gpNudge(); drawStakes();
+  } else if (id === 'gpsave') {
+    const P = gpGet(); if (!P) return;
+    const st = gpState(D.singles || {}), real = parseFloat(($('gpreal') || {}).value);
+    if (!isNaN(real) && st) P.adj = (P.adj || 0) + (real - st.bank);
+    P.goal = Math.max(1, parseFloat(($('gpgoal2') || {}).value) || P.goal);
+    gpSet(P); drawStakes();
+  } else if (id === 'gpmode') {
+    try { localStorage.setItem('g15planmode', gpMode() ? '0' : '1'); } catch (_) {}
+    gpModeApply(); if (gpMode()) { try { showTab('stake'); } catch (_) {} } drawStakes();
+  } else if (e.target.dataset && e.target.dataset.gproute) {
+    const P = gpGet(), k = e.target.dataset.gproute, cur = new Set(P ? P.routes || ['singles'] : GP_PICK);
+    if (e.target.checked) cur.add(k); else cur.delete(k);
+    const pick = GP_ROUTE_IDS.filter(x => cur.has(x));
+    if (P) { P.routes = pick; gpSet(P); }
+    else { GP_PICK = pick; gpStart0 = parseFloat(($('gpstart') || {}).value) || null; gpGoal0 = parseFloat(($('gpgoal') || {}).value) || null; }
+    drawStakes();
+  } else if (id === 'gpstop') {
+    if (typeof confirm === 'function' && !confirm('End your plan? Your placed bets stay in Tracked.')) return;
+    gpSet(null); gpNudge(); drawStakes();
+  }
+});
+// TOP 20 SIDE-BY-SIDE TESTS (owner-approved 2026-12-19; toplists.top20_tests).
+function testsCard(S){
+  const T = S.tests; if (!T || T.error) return '';
+  const pc = v => v == null ? '\u2014' : `${v >= 0 ? '+' : ''}${v}%`;
+  const rec = x => x ? `${x.w}-${x.l}<br>${pc(x.roi)}<br><small class="dim">${x.n} picks, ${x.days} days</small>` : '\u2014';
+  const row = (lbl, base, test, note) => `<tr><td>${lbl}<br><small class="dim">${note}</small></td><td>${rec(base)}</td><td>${rec(test)}</td></tr>`;
+  const part = (k) => { const A = T[k] || {};
+    return row('Learned hit chance', A.rule_l, A.learned, 'Learned from wins and losses, refit weekly; ranks by it, skips what it puts under break-even')
+      + row(`Skip near-the-line props`, A.rule, A.cushion, `Drops player props whose projection is under ${T.cushion_min} SD past the line`)
+      + row('One line lower on Overs', A.rule_s, A.step, `Takes each Over one alternate line lower when Fanatics has it at ${T.step_min} or better${A.step && A.step.swapped != null ? ` (${A.step.swapped} swapped)` : ''}`); };
+  return `<details class="adm-only" style="margin:8px 0"><summary><b>Top 20 side-by-side tests</b></summary>
+    <p class="traynote">Graded every day next to the rule, never bet. Nothing changes a pick until you approve it. Replayed days first, then live days from ${esc(dayTxt(T.since))}. The step-down test has no replay: Fanatics' alternate prices are only saved from now on.</p>
+    <div class="tscroll"><table><thead><tr><th>Replayed</th><th style="min-width:84px">Rule now</th><th style="min-width:84px">Test</th></tr></thead><tbody>${part('all')}</tbody></table></div>
+    <div class="tscroll"><table><thead><tr><th>Live</th><th style="min-width:84px">Rule now</th><th style="min-width:84px">Test</th></tr></thead><tbody>${part('live')}</tbody></table></div>
+    ${(T.today || []).length ? `<p class="traynote">Learned list today: ${(T.today || []).slice(0, 20).map(t => `${esc(t.pl)} ${esc(t.sd)} ${t.ln ?? ''}${t.lc != null ? ` (${(100 * t.lc).toFixed(1)}%)` : ''}`).join('; ')}.</p>` : ''}
+  </details>`;
+}
 function drawSingles(roll){
   const S = D.singles || {};
   const el = $('singles20');
@@ -11850,7 +12081,9 @@ function drawSingles(roll){
   ].filter(Boolean).join('<br>');
   // Compact rows (v12.9): name, price, chance and stake up front; the
   // rest opens on tap.
-  const more = (r) => [extra(r), r.mf != null ? `<small class="dim">market ${pct(r.mf)}</small>` : '', r.bk ? `<small class="dim">${r.bk} books price it</small>` : ''].filter(Boolean).join('<br>');
+  const more = (r) => [extra(r), r.lc != null ? `<small class="dim adm-only">learned chance ${pct(r.lc)} (test)</small>` : '',
+    r.s1 ? `<small class="dim adm-only">one line lower at Fanatics: Over ${r.s1[0]} at ${fmt(r.s1[1])} (test)</small>` : '',
+    r.mf != null ? `<small class="dim">market ${pct(r.mf)}</small>` : '', r.bk ? `<small class="dim">${r.bk} books price it</small>` : ''].filter(Boolean).join('<br>');
   const rows = today.map((r, i) => `<tr>
     <td>${i + 1}. ${lab(r)}
       <small class="dim">${esc(r.sp)} ${esc((r.mk || '').replace(/_/g, ' '))}</small>${r.rk ? ` <small title="Rotation rank in minutes"><b>Rot #${r.rk}</b></small>` : ''}${more(r) ? `<details class="sx"><summary>Details</summary>${more(r)}</details>` : ''}</td>
@@ -11903,7 +12136,18 @@ function drawSingles(roll){
     <td>$${h.stake.toFixed(2)}</td><td class="${h.pnl >= 0 ? 'pos' : 'neg'}">${sign(h.pnl)}</td>
     <td>$${h.bank.toFixed(2)}</td></tr>`).join('');
   const A = S.all;
-  el.innerHTML = `${weekCard(S)}${myMoney(S)}<h3 style="margin:4px 0 6px">Top ${N} singles \u2014 ${fmt(S.min_price ?? -150)} or better</h3>
+  // PLAN MODE: only the plan and the tickets of the routes it uses.
+  if (gpMode()) {
+    const st = gpState(S), on = new Set(st ? st.mix.on.map(o => o.id) : []);
+    el.innerHTML = gpCard(S) + (on.has('singles') ? `<h3 style="margin:4px 0 6px">Top ${N} singles \u2014 $${per.toFixed(2)} each</h3>
+      <div class="tscroll"><table><thead><tr><th>Single</th><th>Price</th><th>Chance</th><th>Stake</th></tr></thead><tbody>${rows}</tbody></table></div>` : '')
+      + (on.has('rr') ? rrHtmlOne(0) : '') + (on.has('rr10') ? rrHtmlOne(2) : '') + (on.has('rr8') ? rrHtmlOne(1) : '');
+    return;
+  }
+  function rrHtmlOne(i){ return [rrBox(S.rr, S.rr_rec, `$${RRr.stake || 20} round robin \u2014 top ${RRr.legs || 5} singles`, 'Every 2-leg and 3-leg parlay of the top singles, one per game.'),
+    rrBox(S.rr8, S.rr8_rec, '+800 box', 'Every 3-leg parlay of legs +108 to +150.'),
+    rrBox(S.rr10, S.rr10_rec, '+1000 box', 'The four highest-chance legs +120 to +175, every 3-leg parlay.')][i]; }
+  el.innerHTML = `${gpCard(S)}${weekCard(S)}${myMoney(S)}${testsCard(S)}<h3 style="margin:4px 0 6px">Top ${N} singles \u2014 ${fmt(S.min_price ?? -150)} or better</h3>
     <p class="traynote">Up to ${N} straight bets, priced ${fmt(S.min_price ?? -150)} to ${fmt(S.max_price ?? 120)},
       ranked by how far the chance clears what the price needs. One prop per player, only sides
       Fanatics takes, and only props at least ${S.min_books || 3} books price, so the chance is a market
@@ -11936,7 +12180,9 @@ function drawSingles(roll){
 
 function drawStakes(){
   const S = D.stakes || {rows:[], blocked:{}};
-  const roll = Math.max(1, parseFloat($('bank').value) || 30);
+  const gpr = gpRoll(D.singles || {});
+  const roll = gpr != null ? gpr : Math.max(1, parseFloat($('bank').value) || 30);
+  if (gpr != null) $('bank').value = gpr.toFixed(0);
   drawSingles(roll);
   if (S.error) { $('stakenote').textContent = S.error; return; }
 
