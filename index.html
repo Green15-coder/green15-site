@@ -760,6 +760,7 @@ html.sheeton #totop,html.sheeton .tray{visibility:hidden}
 .spb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink,#888) 8%,transparent);overflow:hidden}
 .spb i{display:block;height:100%;border-radius:4px} .spb i.simw{background:var(--over)} .spb i.siml{background:var(--flat);opacity:.6}
 #livepicks{margin-bottom:14px}
+#livepicks .lpsearch{margin:6px 0 8px;max-width:none}
 .lprow{border-top:1px solid var(--rule);padding:9px 0}
 .lptop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .lpnm{font-size:13.5px;min-width:0;overflow-wrap:anywhere}
@@ -1734,6 +1735,11 @@ a.sbtn{text-decoration:none;display:inline-block}
 .gplan .gpsteps { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .gplan .gpsteps span { font-size: 12px; padding: 3px 8px; border-radius: 10px; border: 1px solid var(--rule, rgba(0,0,0,.15)); }
 html[data-g15plan="1"] nav.tabs button[data-tab]:not([data-tab="stake"]):not([data-tab="track"]), html[data-g15plan="1"] #tabmore,
 html[data-g15plan="1"] #tab-stake .tlock, html[data-g15plan="1"] #tab-stake [data-need], html[data-g15plan="1"] #gpnudge { display: none !important; }
+.gwatch { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 12px; margin: 6px 0 2px; }
+.gwatch .tvlink, .gwatch .tvname { padding: 2px 8px; border-radius: 10px; border: 1px solid var(--rule, rgba(0,0,0,.15)); text-decoration: none; color: inherit; }
+.gwatch .tvlink { border-color: var(--over, #1a7f4b); }
+.lvrow .gwatch { padding: 0 12px 6px; }
+#sheettitle .gwatch { grid-column: 1 / -1; margin: 4px 0 0; }
 .gplan h3 #gpmode { float: right; font-size: 12px; }
 .gplan .gpr { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--rule, rgba(0,0,0,.1)); margin: 0; }
 .gplan .gpr input { width: auto; margin-top: 3px; } .gplan .gpr.on { background: rgba(26,127,75,.06); }
@@ -7384,7 +7390,7 @@ function renderSheet(){
   const on = SEL.has(p.i);
   $('sheettitle').innerHTML = `${avatar(p, 44, 'avsheet')}<span class="nm">${headline(p)}</span>
     <span class="sub">${esc((p.mk || '').replace(/_/g, ' '))} \u00b7 ${sico(p.sp)}${esc(p.sp)} ${vs(p)}${
-      startTxt(p) ? ` \u00b7 ${clockHtml(p)}` : ''}${startedNow(p) || gameFinal(p) ? ' \u00b7 <b class="lvdot">started</b>' : ''}</span>${featLine(p)}`;
+      startTxt(p) ? ` \u00b7 ${clockHtml(p)}` : ''}${startedNow(p) || gameFinal(p) ? ' \u00b7 <b class="lvdot">started</b>' : ''}</span>${watchHtml(gameInfo(p))}${featLine(p)}`;
   const add = $('sheetadd');
   add.dataset.sel = p.i; add.setAttribute('aria-pressed', String(on));
   add.textContent = on ? '\u2713 in slip' : '+ slip';
@@ -9824,6 +9830,7 @@ function gameCard(g, p0){
     <div class="gtop2"><span class="gsp">${sico(sp)}${esc(sp)}</span>${p0 && startTxt(p0) ? clockHtml(p0) : ''}
       <span class="px ${g.priced_at ? ageClass(g.priced_at) : 'dim'}">${g.priced_at ? 'priced ' + ageText(g.priced_at) : ''}</span></div>
     <div class="gteams">${gameTeam(sp, away, gameOuts(sp, away))}<span class="gat">@</span>${gameTeam(sp, home, gameOuts(sp, home))}</div>
+    ${p0 ? watchHtml(gameInfo(p0)) : ''}
     <div class="glines">
       <div><small>favourite</small><b>${fav ? (fav.team ? esc(teamAbbr(sp, fav.team) || fav.team) + ' ' + fav.ln : 'pick\u2019em') : '\u2014'}</b></div>
       <div><small>total</small><b>${g.total ?? '\u2014'}</b></div>
@@ -15277,6 +15284,36 @@ function startSlots(){
   return [...m.entries()].sort((a, b) => a[1] - b[1]).map(x => x[0]);
 }
 const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
+/* WHERE TO WATCH (owner 2026-12-19). The official channels and streaming
+   services ESPN lists for each game, linked to the service's own site.
+   Only licensed broadcasters: no unofficial stream sites, ever.
+   National first, then each team's local network; a name with no known
+   official site shows as plain text. */
+const TV_URL = {
+  'ESPN': 'https://www.espn.com/watch/', 'ESPN2': 'https://www.espn.com/watch/', 'ESPNU': 'https://www.espn.com/watch/',
+  'ESPN+': 'https://plus.espn.com/', 'ABC': 'https://www.espn.com/watch/', 'ESPN Unlimited': 'https://www.espn.com/watch/',
+  'NBA TV': 'https://www.nba.com/watch/nba-tv', 'NBA League Pass': 'https://www.nba.com/watch/league-pass-stream',
+  'NBC': 'https://www.nbc.com/live', 'Peacock': 'https://www.peacocktv.com/', 'Prime Video': 'https://www.amazon.com/primevideo',
+  'Fox': 'https://www.foxsports.com/live', 'FOX': 'https://www.foxsports.com/live', 'FS1': 'https://www.foxsports.com/live',
+  'CBS': 'https://www.cbs.com/live-tv/', 'Paramount+': 'https://www.paramountplus.com/', 'Netflix': 'https://www.netflix.com/',
+  'NFL Network': 'https://www.nfl.com/plus/', 'NFL+': 'https://www.nfl.com/plus/', 'YouTube': 'https://tv.youtube.com/',
+  'TNT': 'https://www.tntsports.com/', 'truTV': 'https://www.tntsports.com/', 'HBO Max': 'https://www.hbomax.com/',
+  'MLB.TV': 'https://www.mlb.com/live-stream-games', 'MLB Network': 'https://www.mlb.com/live-stream-games',
+  'Apple TV': 'https://tv.apple.com/'
+};
+function espnTv(c){
+  const out = [], seen = new Set(), ord = {national: 0, home: 1, away: 2};
+  const add = (n, m, k) => { n = String(n || '').trim(); if (!n || seen.has(n)) return; seen.add(n); out.push({n, m: String(m || '').toLowerCase(), k: k || ''}); };
+  for (const g of c.geoBroadcasts || []) add((g.media || {}).shortName, (g.market || {}).type, (g.type || {}).shortName);
+  for (const b of c.broadcasts || []) for (const n of b.names || []) add(n, b.market, '');
+  return out.sort((a, b) => (ord[a.m] ?? 3) - (ord[b.m] ?? 3)).slice(0, 6);
+}
+function watchHtml(g){
+  const tv = g && g.tv; if (!tv || !tv.length) return '';
+  const one = t => { const u = TV_URL[t.n], lbl = esc(t.n) + (t.m === 'home' || t.m === 'away' ? ` <small class="dim">${t.m}</small>` : '');
+    return u ? `<a class="tvlink" href="${u}" target="_blank" rel="noopener noreferrer">${lbl}</a>` : `<span class="tvname">${lbl}</span>`; };
+  return `<div class="gwatch"><small class="dim">Where to watch</small> ${tv.map(one).join(' ')}</div>`;
+}
 let SB_INFLIGHT = null;
 function readScoreboards(){
   // The 3-minute timer, the tab coming back and the live tick can
@@ -15307,7 +15344,7 @@ async function readScoreboardsNow(){
         const st = ((e.status || {}).type || {});
         const info = {ct: Date.parse(e.date), st: st.state || null, det: st.shortDetail || '',
           ab: `${a.team.abbreviation} @ ${h.team.abbreviation}`, id: e.id || null,
-          as: a.score ?? null, hs: h.score ?? null};
+          as: a.score ?? null, hs: h.score ?? null, tv: espnTv((e.competitions || [])[0] || {})};
         for (const k of gKeys(sp, a.team.displayName, h.team.displayName)) GAMES.set(k, info);
       }
     } catch (err) { /* offline or blocked: start times from the run still apply */ }
@@ -15795,6 +15832,7 @@ async function drawLive(force){
           <span class="sub">${sico(lg.sp)}${esc(lg.sp)} · ${liveTeamLine(box, lg)}</span></div>
         <span class="px ${lg.g.st === 'in' ? 'lvon' : 'dim'}" style="font-size:10.5px">${esc(st || (lg.g.st === 'in' ? 'live' : 'final'))}</span>
         <span class="add">${isOpen ? '\u2212' : '+'}</span></button>
+      ${lg.g.st === 'in' ? watchHtml(lg.g) : ''}
       ${isOpen ? `<div class="detail">${box ? box.teams.map(t => liveBoxTable(lg.sp, t, liveMarks(lg, box))).join('')
           : '<div class="dim">Box score unavailable right now. Try again in a minute.</div>'}
         <div class="dim" style="font-size:11px">ESPN live box${c ? ` · read ${new Date(c.at).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}` : ''}${
@@ -16046,7 +16084,7 @@ function simParlayHtml(legs, est){
    ================================================================ */
 const LIVE_BAR = 0.04;
 const LPPRICE = new Map();
-const LPF = {sp: '', show: 15};
+const LPF = {sp: '', show: 15, q: ''};
 function amOfProb(p){
   if (!(p > 0 && p < 1)) return null;
   return p >= 0.5 ? -Math.round(100 * p / (1 - p)) : Math.round(100 * (1 - p) / p);
@@ -16118,7 +16156,14 @@ function drawLivePicks(){
   if (!all.length) { el.innerHTML = ''; return; }
   const sports = [...new Set(all.map(x => x.lg.sp))].sort();
   if (LPF.sp && !sports.includes(LPF.sp)) LPF.sp = '';
-  const rows = all.filter(x => !LPF.sp || x.lg.sp === LPF.sp).sort((x, y) => y.r.pct - x.r.pct);
+  // Search (owner 2026-12-19): every word must match the player, market,
+  // side, team or game, so "allen pass" or "lal" both narrow the list.
+  const qw = LPF.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hay = x => [x.p.pl, x.p.sd, x.p.mk, x.p.mkk, x.p.mu, x.lg.mu, x.lg.g.ab, x.lg.sp, x.r.team]
+    .filter(Boolean).join(' ').replace(/_/g, ' ').toLowerCase();
+  const rows = all.filter(x => (!LPF.sp || x.lg.sp === LPF.sp) && (!qw.length || qw.every(w => hay(x).includes(w))))
+    .sort((x, y) => y.r.pct - x.r.pct);
+  const qa = a && a.id === 'lpq' && el.contains(a), qc = qa ? [a.selectionStart, a.selectionEnd] : null;
   const chips = sports.length > 1 ? `<div class="chips">${['', ...sports].map(s =>
     `<button class="chip ${LPF.sp === s ? 'on' : ''}" data-lpsp="${esc(s)}">${s || 'All'}</button>`).join('')}</div>` : '';
   const more = rows.length > LPF.show ? `<button class="chip" data-lpmore="1">Show all ${rows.length}</button>` : '';
@@ -16126,10 +16171,14 @@ function drawLivePicks(){
     <p class="traynote">${rows.length} open prop${rows.length === 1 ? '' : 's'} in games in progress, most likely first. Each price is the
       worst worth taking at our live chance: the chance minus 4 points, the same bar a pregame Moderate bet clears. Type your book's price
       for a bet or pass. Chances under 10% or over 90% are left off; the replay check found the live number least reliable there. Green15 has never recorded a live book price, so whether these beat live books is untested; nothing here is logged as a pick.</p>
-    ${chips}${rows.slice(0, LPF.show).map(lpRowHtml).join('')}${more}`;
+    <div class="search lpsearch"><input id="lpq" type="search" autocomplete="off" spellcheck="false" placeholder="Search player, team or stat"
+      value="${esc(LPF.q)}" aria-label="Search live picks"></div>
+    ${chips}${rows.length ? '' : `<p class="dim">No live props match \u201c${esc(LPF.q)}\u201d.</p>`}${rows.slice(0, LPF.show).map(lpRowHtml).join('')}${more}`;
+  if (qa) { const q = $('lpq'); if (q) { q.focus(); try { q.setSelectionRange(qc[0], qc[1]); } catch (_) {} } }
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('input', e => {
+    if (e.target.id === 'lpq') { LPF.q = e.target.value; drawLivePicks(); return; }
     const t = e.target.closest && e.target.closest('[data-lpk]'); if (!t) return;
     const k = t.dataset.lpk; LPPRICE.set(k, t.value);
     const row = LPROWS.find(x => x.k === k); if (!row) return;
