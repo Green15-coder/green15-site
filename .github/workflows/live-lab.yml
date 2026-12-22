@@ -1,0 +1,114 @@
+name: Publish private Live Parlay Lab UI
+on:
+  push:
+    branches: [main]
+    paths: [index.html, live_lab/client.js, .github/workflows/live-lab.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: live-lab-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Green15-coder/green15-site'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate, integrate and publish the private client
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          published=0
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import hashlib, json, os, subprocess, tempfile, time
+          from pathlib import Path
+          from html.parser import HTMLParser
+          client = Path('live_lab/client.js').read_bytes()
+          assert len(client) <= 65536
+          ops = [{'old': "G15THEME.banners(), G15THEME.dots(), G15THEME.strip()); } catch (_) {}\n    applyTier();\n  }\n  function setView(v) {\n    try { localStorage.setItem('g15view', v === 'viewer' ? 'view", 'new': "G15THEME.banners(), G15THEME.dots(), G15THEME.strip()); } catch (_) {}\n    applyTier();\n    window.dispatchEvent(new Event('g15:access'));\n  }\n  function setView(v) {\n    try { localStorage.setItem('g15view', v === 'viewer' ? 'view"}, {'old': "Session(); return s.data.session ? s.data.session.access_token : null; }\n  async function ping(kind, tab) { const t = await token(); return t ? call('ping', {kind, tab}, t) : {erro", 'new': "Session(); return s.data.session ? s.data.session.access_token : null; }\n  async function liveLab(body) {\n    if (!realAdm() || viewing() || !(await needSb())) return {error:'admin_only', unauthorized:true};\n    const t=await token(); if(!t)return {error:'sign_in_required',unauthorized:true};\n    try {\n      const r=await fetch(SB_URL+'/functions/v1/g15-live-lab',{method:'POST',cache:'no-store',\n        headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+t},body:JSON.stringify(body)});\n      let j={};try{j=await r.json();}catch(_){}\n      if(!r.ok)return {error:j.error||'Private live tool unavailable',unauthorized:r.status===401||r.status===403,pause:j.pause,budget:j.budget,status:r.status};\n      return j;\n    } catch(_){return {error:'Private live tool unavailable'};}\n  }\n  async function ping(kind, tab) { const t = await token(); return t ? call('ping', {kind, tab}, t) : {erro"}, {'old': "sw.js').catch(() => {})); } catch (_) {}\n  start();\n  return {ready, tab, account, admin, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide, isAdm, ", 'new': "sw.js').catch(() => {})); } catch (_) {}\n  start();\n  return {ready, tab, account, admin, liveLab, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide, isAdm, "}, {'old': '─────────── TODAY ──────────────────────── -->\n<div id="tab-games" hidden>\n  <section id="livepicks" hidden></section>\n  <section id="livegames" hidden></section>\n  <section>\n    <', 'new': '─────────── TODAY ──────────────────────── -->\n<div id="tab-games" hidden>\n  <section id="g15-private-live" class="adm-only" hidden></section>\n  <section id="livepicks" hidden></section>\n  <section id="livegames" hidden></section>\n  <section>\n    <'}, {'old': "// never redraw under the reader's typing\n  const all = livePickRows();\n  LPROWS = all;\n  el.hidden = !all.length;\n  if (!all.length) { el.innerHTML = ''; return; }\n  const sports ", 'new': "// never redraw under the reader's typing\n  const all = livePickRows();\n  LPROWS = all;\n  if (window.G15LIVE) G15LIVE.tick();\n  el.hidden = !all.length;\n  if (!all.length) { el.innerHTML = ''; return; }\n  const sports "}]
+          tail = 'LOCK_AT > 60000))\n      readScoreboards().then(ok => { if (ok) reclock(); });\n  });\n})();\n</script>\n'
+          ops.append({'old':tail,'new':tail[:-len('</script>\n')]+'\n'+client.decode()+'\n</script>\n'})
+          spec = json.dumps(ops,ensure_ascii=False,separators=(',',':')).encode()
+          def apply(text, operations):
+              for op in operations:
+                  if text.count(op['old']) != 1:
+                      raise ValueError('Live Lab anchor drift; no page changed')
+                  text = text.replace(op['old'],op['new'],1)
+              return text
+          assert apply('aXb',[{'old':'X','new':'Y'}]) == 'aYb'
+          for bad in ('missing','XX'):
+              try:
+                  apply(bad,[{'old':'X','new':'Y'}])
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError('Ambiguous or missing anchors must fail')
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=False)
+                  self.items=[]; self.kind=None; self.parts=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='script':
+                      a=dict(attrs); self.kind=a.get('type','text/javascript') if 'src' not in a else 'external'; self.parts=[]
+              def handle_data(self,data):
+                  if self.kind is not None: self.parts.append(data)
+              def handle_endtag(self,tag):
+                  if tag=='script' and self.kind is not None:
+                      self.items.append((self.kind,''.join(self.parts))); self.kind=None; self.parts=[]
+          p=Path('index.html')
+          assert p.stat().st_size <= 8388608
+          html=p.read_text()
+          assert '<!doctype html>' in html[:200].lower()
+          stamp='<!-- G15LIVE_SPEC '+hashlib.sha256(spec).hexdigest()+' -->'
+          if 'id="g15-private-live"' in html:
+              if stamp not in html: raise ValueError('Different existing Lab release; page left unchanged')
+              updated=html
+          else:
+              updated=apply(html,ops)+'\n'+stamp+'\n'
+          assert updated.count('id="g15-private-live"') == 1
+          assert 'async function liveLab(body)' in updated and 'window.G15LIVE = ' in updated
+          parser=Scripts(); parser.feed(updated)
+          scripts=[(k,b) for k,b in parser.items if k in ('text/javascript','application/javascript','module') and b.strip()]
+          assert 2 <= len(scripts) <= 4
+          deadline=time.monotonic()+5
+          for kind,body in scripts:
+              remaining=deadline-time.monotonic()
+              if remaining<=0: raise TimeoutError('JavaScript check budget exceeded')
+              subprocess.run(['node','--input-type='+('module' if kind=='module' else 'commonjs'),'--check'],input=body,text=True,capture_output=True,check=True,timeout=remaining)
+          if updated!=html:
+              temp=None
+              try:
+                  with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir='.',prefix='.live-lab-',delete=False) as handle:
+                      temp=Path(handle.name); handle.write(updated)
+                  os.chmod(temp,p.stat().st_mode & 0o777); os.replace(temp,p)
+              finally:
+                  if temp is not None and temp.exists(): temp.unlink()
+          print(json.dumps({'client_syntax_checked':len(scripts),'page_changed':updated!=html,'live_session_verified':False,'models_changed':False}))
+          PY
+            test "$(git diff --name-only)" = 'index.html' || test -z "$(git diff --name-only)"
+            git add -- index.html
+            if git diff --cached --quiet; then published=1; break; fi
+            git commit -m 'Integrate admin-only Live Parlay Lab client'
+            if git push origin HEAD:main; then published=1; break; fi
+            sleep "$attempt"
+          done
+          test "$published" = 1
+          for attempt in 1 2 3 4 5 6; do
+            status="$(gh api repos/Green15-coder/green15-site/pages/builds/latest --jq .status 2>/dev/null || true)"
+            if [ "$status" != 'building' ] && [ "$status" != 'queued' ]; then break; fi
+            sleep 5
+          done
+          gh api --method POST repos/Green15-coder/green15-site/pages/builds --silent
+          echo 'Live Lab client integrated; Pages build requested. Signed-in browser/ownership checks remain to be verified.' >> "$GITHUB_STEP_SUMMARY"
