@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {normalize,selectionKey,usableCachedQuote,activation} from './provider-quote-guard.mjs';
+const now=Date.now(),mapping={unique:true,providerEventId:'event',espnEventId:'score',sport:'NBA',marketPeriod:'full_game',firstObservedLiveAt:new Date(now-60000).toISOString(),marketMap:{player_points:'points'}},policy={maxProviderAgeSeconds:90};
+const row={name:'Over',description:'Synthetic',point:20.5,price:-150},market={key:'player_points',last_update:new Date(now).toISOString(),outcomes:[row]},body={id:'event',bookmakers:[{key:'fanatics',markets:[market]}]};
+const q=normalize(body,mapping,policy,now)[0];assert(q&&!q.eligibleForCurrentPlanner&&q.availability!=='open'&&!('liveEstimate' in q));
+assert(!activation.automaticFetching&&!activation.budgetApproved&&!activation.coverageVerified);
+assert(usableCachedQuote(q,q.selectionKey,now));assert(!usableCachedQuote(q,q.selectionKey,now+91000));assert(!usableCachedQuote(q,'wrong-line',now));assert(selectionKey({...q,line:21.5})!==q.selectionKey);
+assert.equal(normalize({...body,bookmakers:[{key:'fanduel',markets:[market]}]},mapping,policy,now).length,0);
+assert.throws(()=>normalize({...body,id:'wrong-event'},mapping,policy,now));
+console.log(JSON.stringify({provider_preparation_checks:8,automatic_fetching:false,sql_applied:false,network_requests:0}));
