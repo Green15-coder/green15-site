@@ -1,0 +1,104 @@
+name: Release Live Lab results and Fanatics handoff
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/live-results-release.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: live-lab-publication
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'Green15-coder/green15-site'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate results UI, integrate and publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          ok=0
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import ast, hashlib, json, os, subprocess, tempfile, textwrap
+          from pathlib import Path
+          OLD='842c29694aa98063be4f8a0070315e8d6f23ce0d'
+          NEW='652c94df92ff487bf2f7bf4e473d3b258cf7ac7c'
+          def blob(b): return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          changes=[('const quotes=new Map(),root=', 'const quotes=new Map(),lastLinks=new Map(),root='), ('lastInput=[];quotes.clear();pending.clear();recorded.clear();', 'lastInput=[];quotes.clear();lastLinks.clear();pending.clear();recorded.clear();'), ('sourceKey:z.k,label:', "sourceKey:z.k,fanaticsUrl:typeof liveFanaticsLink==='function'?liveFanaticsLink(p):null,label:"), ('  async function call(body){', '  function poolNote(items=pool()){\n    const now=Date.now(),fresh=(at,max)=>{const a=(now-Date.parse(at))/1000;return Number.isFinite(max)&&Number.isFinite(a)&&a>=0&&a<=max;};\n    const confirmed=items.filter(r=>{const q=quotes.get(r.k);return q&&q.status===\'open\'&&q.gameStateObservedAt===r.l.gameState.observedAt&&fresh(q.enteredAt,boot.policy.maxQuoteEntryAgeSeconds)&&fresh(r.l.gameState.observedAt,boot.policy.maxGameStateAgeSeconds);});\n    const games=new Set(confirmed.map(r=>JSON.stringify([r.l.eventProvider,r.l.eventId,r.l.sport])));\n    const keys=new Set(confirmed.map(r=>r.k)),drafts=items.filter(r=>!keys.has(r.k)&&nativePrice(r)!==null).length;\n    return confirmed.length+\' manually confirmed, fresh quotes across \'+games.size+\' games; \'+drafts+\' Live Prices drafts still need current Fanatics confirmation. Server eligibility checks still apply.\';\n  }\n  function updatePoolNote(items){const e=document.getElementById(\'g15-live-pool\');if(e&&boot)e.textContent=poolNote(items);}\n  function outcomeNote(){\n    if(result.choices.length)return \'<p class="dim">Open each leg separately at Fanatics and check its current line and price. These snapshot links do not confirm a combined ticket offer.</p>\';\n    const reasons=[];\n    if(result.eligibleCandidates<2)reasons.push(\'Fewer than two supplied quotes passed the server eligibility checks.\');\n    if(result.dependenceCombinationsSkipped)reasons.push(result.dependenceCombinationsSkipped+\' combinations were skipped because they share a game or player.\');\n    if(result.combinationsEvaluated)reasons.push(result.combinationsEvaluated+\' independent combinations were checked; none met your requested arithmetic return band. This is not a Fanatics combined quote.\');\n    const excluded=Object.entries(result.exclusions||{}).map(([reason,n])=>\'<li>\'+x(String(reason).replace(/_/g,\' \'))+\': \'+x(n)+\'</li>\').join(\'\');\n    return \'<p>No qualifying ticket — pass. This comparison did not place or record a bet.</p>\'+reasons.map(t=>\'<p class="dim">\'+x(t)+\'</p>\').join(\'\')+(excluded?\'<details open><summary>Server exclusions</summary><ul>\'+excluded+\'</ul></details>\':\'\');\n  }\n  async function call(body){'), ('<details open><summary>Live props and Fanatics prices', '<p id="g15-live-pool" class="dim"></p><details open><summary>Live props and Fanatics prices'), ('    drawResults();\n  }\n  function drawResults(){', '    updatePoolNote(items);drawResults();\n  }\n  function drawResults(){'), ('      result.choices.map((r,i)=>', '      outcomeNote()+result.choices.map((r,i)=>'), ('<li>${x(labels.get(k)||k)}</li>', '<li>${x(labels.get(k)||k)}${lastLinks.get(k)?` <a class="chip" href="${x(lastLinks.get(k))}" target="_blank" rel="noopener noreferrer">Open leg at Fanatics &#8599;</a>`:\' <span class="dim">Fanatics selection link unavailable for this snapshot.</span>\'}</li>'), ('{quotes.delete(r.k);return;}', '{quotes.delete(r.k);updatePoolNote();return;}'), ("    quotes.set(r.k,{selectionKey:r.k,americanOdds:v,status:'open',enteredAt:new Date().toISOString(),providerAt:null,gameStateObservedAt:r.l.gameState.observedAt});", "    quotes.set(r.k,{selectionKey:r.k,americanOdds:v,status:'open',enteredAt:new Date().toISOString(),providerAt:null,gameStateObservedAt:r.l.gameState.observedAt});updatePoolNote();"), ('lastInput=pool().filter(r=>quotes.has(r.k)).map(r=>({...r.l,quote:quotes.get(r.k)}));', 'const selected=pool().filter(r=>quotes.has(r.k));lastInput=selected.map(r=>({...r.l,quote:quotes.get(r.k)}));lastLinks.clear();for(const r of selected)if(r.fanaticsUrl)lastLinks.set(r.k,r.fanaticsUrl);'), ('else if(b.dataset.privateClear){quotes.clear();pending.clear();', 'else if(b.dataset.privateClear){quotes.clear();lastLinks.clear();pending.clear();')]
+          path=Path('live_lab/client.js'); current=path.read_text()
+          if blob(current.encode())==OLD:
+              original=current; updated=current
+              for a,b in changes:
+                  if updated.count(a)!=1: raise ValueError('Client anchor drift')
+                  updated=updated.replace(a,b,1)
+          elif blob(current.encode())==NEW:
+              updated=current; original=current
+              for a,b in reversed(changes):
+                  if original.count(b)!=1: raise ValueError('Client reverse-anchor drift')
+                  original=original.replace(b,a,1)
+          else: raise ValueError('Unreviewed client revision; no files changed')
+          assert blob(original.encode())==OLD and blob(updated.encode())==NEW
+          workflow=Path('.github/workflows/live-lab.yml').read_bytes()
+          assert blob(workflow)=='e77bc73ef15b9f262f0654d2802499c7d6c17282'
+          code=textwrap.dedent(workflow.decode().split("            python - <<'PY'\n",1)[1].split('\n          PY\n',1)[0])
+          tree=ast.parse(code)
+          def literal(name):
+              return ast.literal_eval(next(n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id==name for t in n.targets)))
+          base_ops=literal('ops'); tail=literal('tail'); features=literal('features')
+          def operations(client): return base_ops+[{'old':tail,'new':tail[:-len('</script>\n')]+'\n'+client+'\n</script>\n'}]+features
+          def stamp(client): return '<!-- G15LIVE_SPEC '+hashlib.sha256(json.dumps(operations(client),ensure_ascii=False,separators=(',',':')).encode()).hexdigest()+' -->'
+          page=Path('index.html'); assert page.stat().st_size<=8388608
+          html=page.read_text(); assert '<!doctype html>' in html[:200].lower()
+          if html.count(updated)==1 and html.count(stamp(updated))==1:
+              output=html
+          elif html.count(original)==1 and html.count(stamp(original))==1:
+              output=html.replace(original,updated,1).replace(stamp(original),stamp(updated),1)
+          elif 'id="g15-private-live"' not in html:
+              output=html
+              for op in operations(updated):
+                  if output.count(op['old'])!=1: raise ValueError('Core page anchor drift')
+                  output=output.replace(op['old'],op['new'],1)
+              output+='\n'+stamp(updated)+'\n'
+          else: raise ValueError('Unknown existing UI; page left unchanged')
+          with tempfile.TemporaryDirectory(prefix='live-results-') as d:
+              check=Path(d); (check/'live_lab').mkdir()
+              (check/'live_lab/client.js').write_text(updated); (check/'index.html').write_text(output)
+              subprocess.run(['python','-c',code],cwd=check,check=True,timeout=10)
+          for target,value in ((path,updated),(page,output)):
+              if target.read_text()==value: continue
+              temp=None
+              try:
+                  with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=target.parent,delete=False) as handle:
+                      temp=Path(handle.name); handle.write(value)
+                  os.chmod(temp,target.stat().st_mode & 0o777); os.replace(temp,target)
+              finally:
+                  if temp is not None and temp.exists(): temp.unlink()
+          print(json.dumps({'results_ui':'applied_or_already_current','live_session_verified':False,'models_changed':False,'bets_placed':False}))
+          PY
+            test -z "$(git diff --name-only -- . ':!index.html' ':!live_lab/client.js')"
+            git add -- index.html live_lab/client.js
+            if git diff --cached --quiet; then ok=1; break; fi
+            git commit -m 'Show live quote readiness, pass reasons and per-leg Fanatics links'
+            if git push origin HEAD:main; then ok=1; break; fi
+            sleep "$attempt"
+          done
+          test "$ok" = 1
+          for attempt in 1 2 3 4 5 6; do
+            status="$(gh api repos/Green15-coder/green15-site/pages/builds/latest --jq .status 2>/dev/null || true)"
+            if [ "$status" != building ] && [ "$status" != queued ]; then break; fi
+            sleep 5
+          done
+          gh api --method POST repos/Green15-coder/green15-site/pages/builds --silent
