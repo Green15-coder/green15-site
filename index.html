@@ -1314,6 +1314,22 @@ section{padding-block:16px}
   border:1px solid var(--rule);color:var(--ink-2);white-space:nowrap}
 .trkmark.done{border-color:var(--clover);color:var(--clover)}
 .trkmark.intend{border-color:var(--mark);color:var(--mark-t)}
+/* Slip reader (admin only) */
+.slprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.slpgo{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--clover);color:var(--on-clover);font:600 14px var(--b);cursor:pointer}
+.slpgo:focus-within{outline:2px solid var(--clover);outline-offset:2px}
+.slpgo input{position:absolute;width:1px;height:1px;opacity:0}
+.slpleg{border-top:1px solid var(--rule);padding:11px 0}
+.slptop{display:flex;gap:10px;align-items:flex-start}
+.slptop input[type=checkbox]{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--clover)}
+.slpwho{flex:1;min-width:0}.slpwho b{display:block;overflow-wrap:anywhere}.slpwho .dim{display:block;font-size:12.5px}
+.slpwarn{display:block;font-size:13px;color:var(--under);margin-top:3px}
+.slpwho .h2go{margin-top:7px}
+.slpfix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0 0 32px}
+#slipread label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink-2)}
+#slipread label.f input,#slipread label.f select{font-size:16px;min-height:42px;width:100%;box-sizing:border-box;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);padding:0 9px}
+.slptop label.f{width:84px;flex:none}
+#slipread button.chip{min-height:40px}
 .trkbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:15px}
 .trkbad{color:var(--under)}
 
@@ -2460,7 +2476,6 @@ window.G15A = (() => {
     if (cur && cur.classList.contains('adm-only') && !isAdm()) { const bd = document.querySelector('nav.tabs [data-tab="board"]'); if (bd) bd.click(); }
     try { window.G15THEME && (G15THEME.banners(), G15THEME.dots(), G15THEME.strip()); } catch (_) {}
     applyTier();
-    window.dispatchEvent(new Event('g15:access'));
   }
   function setView(v) {
     try { localStorage.setItem('g15view', v === 'viewer' ? 'viewer' : 'admin'); } catch (_) {}
@@ -2606,17 +2621,6 @@ window.G15A = (() => {
     return j;
   }
   async function token() { if (!(await needSb())) return null; const s = await sb.auth.getSession(); return s.data.session ? s.data.session.access_token : null; }
-  async function liveLab(body) {
-    if (!realAdm() || viewing() || !(await needSb())) return {error:'admin_only', unauthorized:true};
-    const t=await token(); if(!t)return {error:'sign_in_required',unauthorized:true};
-    try {
-      const r=await fetch(SB_URL+'/functions/v1/g15-live-lab',{method:'POST',cache:'no-store',
-        headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+t},body:JSON.stringify(body)});
-      let j={};try{j=await r.json();}catch(_){}
-      if(!r.ok)return {error:j.error||'Private live tool unavailable',unauthorized:r.status===401||r.status===403,pause:j.pause,budget:j.budget,status:r.status};
-      return j;
-    } catch(_){return {error:'Private live tool unavailable'};}
-  }
   async function ping(kind, tab) { const t = await token(); return t ? call('ping', {kind, tab}, t) : {error: 'signed out'}; }
 
   async function open() {
@@ -3396,7 +3400,7 @@ window.G15A = (() => {
   // Installable app: a small network-first worker (see build_app.py).
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); } catch (_) {}
   start();
-  return {ready, tab, account, admin, liveLab, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide, isAdm, realAdm, setView,
+  return {ready, tab, account, admin, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide, isAdm, realAdm, setView,
     tier: () => tierNow(), simple: () => simpleOn(), tour, words};
 })();
 </script>
@@ -3531,7 +3535,6 @@ window.G15A = (() => {
 
 <!-- ───────────────────────── TODAY ──────────────────────── -->
 <div id="tab-games" hidden>
-  <section id="g15-private-live" class="adm-only" hidden></section>
   <section id="livepicks" hidden></section>
   <section id="livegames" hidden></section>
   <section>
@@ -3808,6 +3811,14 @@ window.G15A = (() => {
 
 <!-- ──────────────────────── TRACKED ───────────────────────── -->
 <div id="tab-track" hidden>
+  <section id="slipread" class="adm-only">
+    <div class="hrow"><h2>Read a bet slip</h2></div>
+    <p class="traynote">Pick a Fanatics slip screenshot. It is read on this phone and the picture is never uploaded or kept.
+    You check every leg before anything is saved.</p>
+    <div class="slprow"><label class="slpgo">Choose a picture<input type="file" id="slpfile" accept="image/*"></label>
+      <span class="dim" id="slpstat" role="status">Stays on this phone. Nothing is uploaded.</span></div>
+    <div id="slpout"></div>
+  </section>
   <section id="pksec">
     <div class="hrow"><h2>Saved parlays</h2></div>
     <p class="traynote">Parlays you saved from the Parlays tab or your slip, by the day they were
@@ -9309,7 +9320,9 @@ function trkSave(){
    "the node to be removed is no longer a child of this node" on every
    single edit. The board redraws immediately either way: it is a
    different container and holds nothing the event came from. */
+let TRKHOLD = false;   // true while several entries are written at once
 function trkCommit(defer){
+  if (TRKHOLD) return;
   TRKOK = trkSave();
   draw();
   if (SHEET != null) renderSheet();
@@ -9997,6 +10010,260 @@ if (typeof document !== 'undefined') {
     if (t.dataset.pkstake) pk.stake = !s ? null : Number.isFinite(v) && v >= 0 ? v : pk.stake;
     else pk.fill = !s ? null : Number.isFinite(v) && Math.abs(v) >= 100 ? Math.round(v) : pk.fill;
     PKOK = pkStore(); setTimeout(drawSavedParlays, 0);
+  });
+}
+
+/* SLIP READER (admin only, 2026-12-23). A Fanatics slip screenshot is
+   read on this device by Tesseract (loaded the first time it is used),
+   turned into legs, and matched to tonight's board. Fanatics writes
+   "3+" for what the board calls Over 2.5. Nothing is saved until the
+   reader is told what was bet, and a value that was not read is left
+   blank: no stake, price or line is ever filled in by guessing. */
+/* slip-parse:start */
+const SLIP_MK = {
+  points: 'points', rebounds: 'rebounds', assists: 'assists', steals: 'steals', blocks: 'blocks',
+  pointsreboundsassists: 'pra', pointsrebounds: 'points_rebounds', pointsassists: 'points_assists', reboundsassists: 'rebounds_assists',
+  threes: '3-pointers_made', threesmade: '3-pointers_made', madethrees: '3-pointers_made', '3pointersmade': '3-pointers_made', '3pointers': '3-pointers_made',
+  threepointersmade: '3-pointers_made', threepointers: '3-pointers_made', made3pointers: '3-pointers_made',
+  receivingyards: 'receiving_yards', rushingyards: 'rush_yards', passingyards: 'passing_yards', receptions: 'receptions', rushingattempts: 'rush_attempts',
+  shotsongoal: 'shots_on_goal', goals: 'goals'};
+const slipMk = t => SLIP_MK[String(t || '').toLowerCase().replace(/\b(total|player|alternate|alt)\b/g, '').replace(/[^a-z0-9]/g, '')] || null;
+const slipOdds = t => { const m = /([+\-])\s?(\d{3,5})\s*$/.exec(t); return m ? (m[1] === '+' ? 1 : -1) * +m[2] : null; };
+function slipParse(text){
+  const L = String(text || '').replace(/[\u2010-\u2015]/g, '-').split(String.fromCharCode(8722)).join('-').split(/\n/).map(s => s.trim()).filter(Boolean), legs = [];
+  let priced = 0;
+  for (let i = 0; i < L.length; i++) {
+    const odds = slipOdds(L[i]);
+    if (odds != null) priced++;
+    const body = odds != null ? L[i].replace(/[+\-]\s?\d{3,5}\s*$/, '').trim() : L[i];
+    // "3+" on its own line, or "Over 2.5"; anything before it is the
+    // bin icon read as letters or a 1. A number that came out as a
+    // letter ("s+") still makes a leg, with the line left blank.
+    const n = /^(?:\S{1,4}\s)?(\d{1,3})\s?\+$/.exec(body) || (odds != null ? /^(?:\S{1,4}\s)?()\S{1,3}\+$/.exec(body) : null), ou = /\b(over|under)\s+(\d{1,3}(?:\.\d)?)$/i.exec(body);
+    if (!n && !ou) continue;
+    let who = null, game = null;
+    for (let j = i + 1; j <= i + 3 && j < L.length; j++) {
+      const g = /^([A-Z]{2,5})\b[^A-Za-z]*(.+?)\s+(at|v|vs|@)\.?\s+(.+?)(?:\s+(Today|Tomorrow|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b.*?)?\s+(\d{1,2}:\d{2})\s?([ap])\.?m\.?$/i.exec(L[j]);
+      if (g) { game = {sp: g[1].toUpperCase(), a: g[2].trim(), b: g[4].trim(), day: g[5] || '', time: (g[6] + g[7] + 'm').toLowerCase()}; break; }
+      const w = /^(.+?)\s+-\s+(.+)$/.exec(L[j]);
+      if (w && !who) who = [w[1].trim(), w[2].trim()];
+      else if (slipOdds(L[j]) != null || /^(?:\S{1,4}\s)?\d{1,3}\s?\+$/.test(L[j])) break;
+    }
+    legs.push({pl: who ? who[0] : '', mkTxt: who ? who[1] : '', mk: who ? slipMk(who[1]) : null,
+      sd: ou ? (/^o/i.test(ou[1]) ? 'Over' : 'Under') : 'Over', ln: ou ? +ou[2] : n[1] ? +n[1] - 0.5 : null, od: odds, game});
+  }
+  return {legs, missed: Math.max(0, priced - legs.length)};
+}
+const slipName = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, '').replace(/[^a-z0-9]/g, '');
+function slipDist(a, b){
+  let r = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(r[j] + 1, n[j - 1] + 1, r[j - 1] + (a[i - 1] !== b[j - 1])); r = n; }
+  return r[b.length];
+}
+/* The board row for one leg: same player, market, side and line, in the
+   game the slip names. `why` says what is off; ok only when it can be
+   saved. */
+function slipMatch(leg, board){
+  const out = {p: null, near: null, ok: false, why: [], fuzzy: false};
+  const key = slipName(leg.pl);
+  if (!key) { out.why.push('The player could not be read. Type the name.'); return out; }
+  const side = s => slipName(s), G = leg.game;
+  const sameGame = p => { if (!G) return true; const m = matchSides(p), a = side(m.away), b = side(m.home), x = side(G.a), y = side(G.b);
+    const eq = (s, t) => s === t || (s.length > 8 && slipDist(s, t) <= 2);
+    return (eq(a, x) && eq(b, y)) || (eq(a, y) && eq(b, x)); };
+  // A league tag the board does not have was misread; the game still has to match.
+  const sp = G && board.some(p => String(p.sp || '').toUpperCase() === G.sp) ? G.sp : null;
+  const pool = board.filter(p => p.kd !== 'team' && (!sp || String(p.sp || '').toUpperCase() === sp));
+  let mine = pool.filter(p => slipName(p.pl) === key);
+  if (!mine.length) {
+    // One or two letters misread, inside the named game only, and only
+    // when a single player fits.
+    const c = new Map();
+    if (G && key.length > 6) for (const p of pool) if (sameGame(p)) { const k = slipName(p.pl); if (!c.has(k) && slipDist(k, key) <= 2) c.set(k, p); }
+    if (c.size === 1) { const k = [...c.keys()][0]; mine = pool.filter(p => slipName(p.pl) === k); out.fuzzy = true; }
+  }
+  if (!mine.length) { out.why.push('Not on this board, so it cannot be graded.'); return out; }
+  const here = mine.filter(sameGame);
+  if (!here.length) { out.why.push('The slip names a different game than the board has for this player.'); return out; }
+  if (new Set(here.map(p => p.mu)).size > 1) { out.why.push('This player has more than one game on the board.'); return out; }
+  if (!leg.mk) { out.why.push('The market could not be read. Choose it.'); return out; }
+  if (leg.ln == null || !isFinite(leg.ln)) { out.why.push('The line could not be read. Type it.'); return out; }
+  const mk = here.filter(p => p.mk === leg.mk);
+  if (!mk.length) { out.why.push('This market is not on the board for this player.'); return out; }
+  out.p = mk.find(p => p.sd === leg.sd && p.ln === leg.ln) || null;
+  out.near = out.p || mk.filter(p => p.sd === leg.sd).sort((a, b) => Math.abs(a.ln - leg.ln) - Math.abs(b.ln - leg.ln))[0] || null;
+  if (!out.near) { out.why.push('Only the other side of this market is on the board.'); return out; }
+  out.ok = true;
+  if (out.fuzzy) out.why.push(`Read as "${leg.pl}". Check the name.`);
+  if (!out.p) out.why.push('The board does not list this exact line, so it saves without a grade.');
+  if (!G) out.why.push('The game could not be read. Check this is tonight\u2019s slip.');
+  else if (G.time && out.near.ct) {
+    const d = new Date(out.near.ct), t = new Date(); if (/^tom/i.test(G.day)) t.setDate(t.getDate() + 1);
+    if (/^to/i.test(G.day) && d.toDateString() !== t.toDateString()) out.why.push(`The slip says ${G.day.toLowerCase()}, but the board has this game on another day.`);
+    const m = /^(\d+):(\d+)([ap])/.exec(G.time);
+    const min = ((+m[1] % 12) + (m[3] === 'p' ? 12 : 0)) * 60 + +m[2], gap = Math.abs(min - (d.getHours() * 60 + d.getMinutes()));
+    if (Math.min(gap, 1440 - gap) > 45) out.why.push('The start time is different from the board. Check this is tonight\u2019s slip.');
+  }
+  const imp = o => o > 0 ? 100 / (o + 100) : -o / (100 - o);
+  if (leg.od == null) out.why.push('The price could not be read. Type it.');
+  else if (out.p && out.p.pr != null && Math.abs(imp(leg.od) - imp(out.p.pr)) > 0.12) out.why.push(`The board has ${out.p.pr > 0 ? '+' : ''}${out.p.pr}. Check the price was read right.`);
+  return out;
+}
+/* slip-parse:end */
+const SLIP = {legs: null, missed: 0, how: '', stk: '', fill: '', busy: false};
+let SLIPW = null;
+const slipAdm = () => { try { return !!(window.G15A && G15A.isAdm()); } catch (_) { return false; } };
+const slipSay = s => { const e = $('slpstat'); if (e) e.textContent = s || ''; };
+/* The board row a leg is saved from. A line the board does not list
+   keeps the player's projection but carries no grade or model chance. */
+function slipProp(l){
+  const m = l.m; if (!m || !m.ok) return null;
+  if (m.p) return m.p;
+  const r = (altRungs(m.near) || []).find(x => x.l === l.ln);
+  return detKeep({...m.near, ln: l.ln, pr: null, mp: r ? r.m : null, fp: null, ap: null, gr: null, ti: null, sc: null, bcp: r ? r.m : null, alt: 1, mln: m.near.ln, bl: []}, m.near);
+}
+async function slipCanvas(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = url; await im.decode();
+    const w = im.naturalWidth, h = im.naturalHeight; if (!w || !h) throw new Error('empty');
+    const k = Math.min(w < 900 ? 1200 / w : 1, Math.sqrt(9e6 / (w * h)));
+    const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+function slipEngine(){
+  if (SLIPW) return SLIPW;
+  SLIPW = (async () => {
+    if (!window.Tesseract) await new Promise((ok, no) => { const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.crossOrigin = 'anonymous';
+      s.integrity = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';
+      s.onload = ok; s.onerror = () => no(new Error('reader')); document.head.appendChild(s); });
+    const w = await Tesseract.createWorker('eng', 1, {workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+      corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
+      logger: m => { if (SLIP.busy && m.status === 'recognizing text') slipSay(`Reading ${Math.round(100 * m.progress)}%`); }});
+    await w.setParameters({tessedit_pageseg_mode: '6'});
+    return w;
+  })();
+  SLIPW.catch(() => { SLIPW = null; });
+  return SLIPW;
+}
+async function slipRead(file){
+  if (!slipAdm() || SLIP.busy || !file) return;
+  Object.assign(SLIP, {busy: true, legs: null, missed: 0, how: '', stk: '', fill: ''}); drawSlip();
+  let c = null;
+  try {
+    slipSay('Opening the picture');
+    try { c = await slipCanvas(file); } catch (_) { slipSay('That file could not be opened as a picture. Try a screenshot.'); return; }
+    slipSay('Getting the reader ready. The first time takes longer.');
+    let w; try { w = await slipEngine(); } catch (_) { slipSay('The reader could not load. Check your connection and choose the picture again.'); return; }
+    let text; try { text = (await w.recognize(c)).data.text; } catch (_) { slipSay('That picture could not be read. Try a sharper screenshot.'); return; }
+    const r = slipParse(text);
+    if (!r.legs.length) { slipSay('No bets were found in that picture. It needs the line, player and price showing.'); return; }
+    r.legs.forEach(l => { l.m = slipMatch(l, ALLP); l.on = l.m.ok; l.fix = !l.m.ok; });
+    SLIP.legs = r.legs; SLIP.missed = r.missed;
+    slipSay(`${r.legs.length} ${r.legs.length === 1 ? 'leg' : 'legs'} read, ${r.legs.filter(l => l.m.ok).length} matched to the board`);
+  } finally { if (c) c.width = c.height = 0; SLIP.busy = false; drawSlip(); }
+}
+const slipMkName = m => String(m || '').replace(/^(points|rebounds)_(rebounds|assists)$/, '$1 + $2').replace(/_/g, ' ');
+const slipPx = o => o == null ? '' : (o > 0 ? '+' : '') + o;
+function drawSlip(){
+  const el = $('slpout'); if (!el) return;
+  if (!SLIP.legs) { el.innerHTML = ''; return; }
+  const on = SLIP.legs.filter(l => l.on && l.m.ok), many = on.length > 1;
+  const mks = [...new Set(Object.values(SLIP_MK))];
+  const priced = on.every(l => l.od != null), d = priced && on.length ? on.reduce((a, l) => a * dec(l.od), 1) : null;
+  el.innerHTML = `${SLIP.missed ? `<p class="slpwarn">${SLIP.missed} price${SLIP.missed > 1 ? 's' : ''} in the picture did not belong to a leg that was read. Check that none is missing.</p>` : ''}
+    ${SLIP.legs.map((l, k) => { const p = l.m.ok ? l.m.near : null;
+      return `<div class="slpleg"><div class="slptop"><input type="checkbox" data-slpon="${k}"${l.on && l.m.ok ? ' checked' : ''}${l.m.ok ? '' : ' disabled'} aria-label="Include leg ${k + 1}">
+        <div class="slpwho"><b>${esc(p ? p.pl : l.pl || 'Name not read')} ${esc(l.sd)} ${l.ln ?? '?'} ${esc(slipMkName(l.mk || l.mkTxt))}</b>
+          <span class="dim">${p ? `${esc(gameLabel(p.mu))}${l.m.p && l.m.p.gr ? ` \u00b7 grade ${esc(l.m.p.gr)}` : ''}` : ''}</span>
+          ${l.m.why.map(w => `<span class="slpwarn">${esc(w)}</span>`).join('')}
+          <button class="h2go" data-slpfix="${k}" aria-expanded="${!!l.fix}">${l.fix ? 'Close' : 'Fix this leg'}</button></div>
+        <label class="f">Odds<input data-slpf="${k}|od" value="${slipPx(l.od)}" autocomplete="off"></label></div>
+        ${l.fix ? `<div class="slpfix"><label class="f">Player<input data-slpf="${k}|pl" value="${esc(l.pl)}" autocomplete="off"></label>
+          <label class="f">Market<select data-slpf="${k}|mk"><option value="">Choose</option>${mks.map(m => `<option value="${m}"${m === l.mk ? ' selected' : ''}>${esc(slipMkName(m))}</option>`).join('')}</select></label>
+          <label class="f">Side<select data-slpf="${k}|sd">${['Over', 'Under'].map(s => `<option${s === l.sd ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
+          <label class="f">Line<input data-slpf="${k}|ln" inputmode="decimal" value="${l.ln ?? ''}" autocomplete="off"></label></div>` : ''}</div>`; }).join('')}
+    <div class="slpleg">${many ? `<b>How did you bet these ${on.length} legs?</b>
+      <div class="slprow">${[['par', 'One parlay'], ['sep', 'Separate bets']].map(([v, t]) => `<button class="chip" data-slphow="${v}" aria-pressed="${SLIP.how === v}">${t}</button>`).join('')}</div>` : ''}
+      ${on.length && (!many || SLIP.how) ? `<div class="slpfix" style="margin-left:0"><label class="f">${many && SLIP.how === 'sep' ? 'Stake on each, in units' : 'Stake, in units'}<input data-slpt="stk" inputmode="decimal" value="${esc(SLIP.stk)}" placeholder="optional" autocomplete="off"></label>
+        ${many && SLIP.how === 'par' ? `<label class="f">Parlay odds you got<input data-slpt="fill" value="${esc(SLIP.fill)}" placeholder="${d ? am(d) + ' if multiplied' : 'optional'}" autocomplete="off"></label>` : ''}</div>
+        <div class="slprow"><button class="chip" data-slpsave="done">Save as placed</button><button class="chip" data-slpsave="watch">Just watching</button><button class="chip" data-slpsave="">Discard</button></div>`
+        : `<div class="slprow"><button class="chip" data-slpsave="">Discard</button></div>`}</div>`;
+}
+function slipSave(st){
+  if (!slipAdm() || !SLIP.legs) return;
+  const on = SLIP.legs.filter(l => l.on && l.m.ok);
+  const num = s => { const t = String(s || '').replace(/[+,$\s]/g, ''); return t === '' ? null : Number(t); };
+  const stk = num(SLIP.stk), fill = num(SLIP.fill), par = on.length > 1 && SLIP.how === 'par';
+  if (!on.length || (on.length > 1 && !SLIP.how)) return;
+  if (stk != null && !(stk >= 0)) { slipSay('The stake is not a number.'); return; }
+  if (par && fill != null && !(Math.abs(fill) >= 100)) { slipSay('Parlay odds should look like +450 or -120.'); return; }
+  if ((par || st === 'done') && on.some(l => l.od == null)) { slipSay('Type the missing odds first.'); return; }
+  let msg;
+  if (par) {
+    const props = on.map(l => detKeep({...slipProp(l), pr: l.od}, l.m.near));
+    if (new Set(props.map(trkKey)).size < props.length) { slipSay('The same leg is ticked twice. Untick one.'); return; }
+    const legs = props.map(pkLegOf), id = pkIdOf(legs), cur = PSAVED.get(id);
+    if (cur) {
+      if (st !== 'done') { slipSay('This parlay is already saved below.'); return; }
+      cur.placed = true; if (stk != null) cur.stake = stk; if (fill != null) cur.fill = Math.round(fill);
+      msg = 'That parlay was already saved. It is now marked placed.';
+    } else {
+      const j = legs.every(l => l.cal != null) ? jointProb(props) : {est: null, ind: null};
+      PSAVED.set(id, {id, day: D.slate_day || null, at: new Date().toISOString(), tag: 'From a slip picture', legs, est: j.est, ind: j.ind,
+        d: props.reduce((a, p) => a * dec(p.pr), 1), stake: stk, placed: st === 'done', fill: fill == null ? null : Math.round(fill)});
+      msg = `Parlay saved, ${legs.length} legs. It is listed below.`;
+    }
+    PKOK = pkStore(); if (!PKOK) { slipSay('This phone would not store it. Free up space or leave private browsing.'); return; }
+    pkCount(); drawSavedParlays();
+  } else {
+    let add = 0, kept = 0;
+    TRKHOLD = true;
+    try {
+      for (const l of on) {
+        const p = slipProp(l), k = trkKey(p), had = TRK.get(k);
+        if (!had) { trkMark(p, st); add++; }
+        const e = TRK.get(k);
+        if (st === 'done') {
+          e.st = 'done';
+          // A price or stake already typed by hand is never replaced.
+          if (e.fpr == null) { e.fpr = l.od; e.fat = new Date().toISOString(); } else if (e.fpr !== l.od) kept++;
+          if (stk != null && e.stk == null) e.stk = stk;
+        }
+      }
+    } finally { TRKHOLD = false; }
+    trkCommit();
+    if (!TRKOK) { slipSay('This phone would not store it. Free up space or leave private browsing.'); return; }
+    msg = `Saved ${add} new ${add === 1 ? 'bet' : 'bets'}${on.length - add ? `, ${on.length - add} already tracked` : ''}.${kept ? ` Kept the price you had typed on ${kept}.` : ''}`;
+  }
+  SLIP.legs = null; drawSlip(); slipSay(msg);
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('change', e => {
+    const t = e.target; if (!t || !t.dataset) return;
+    if (t.id === 'slpfile') { const f = t.files && t.files[0]; t.value = ''; slipRead(f); return; }
+    if (!SLIP.legs) return;
+    if (t.dataset.slpt) { SLIP[t.dataset.slpt] = t.value; return; }
+    if (t.dataset.slpon != null) SLIP.legs[+t.dataset.slpon].on = t.checked;
+    else if (t.dataset.slpf) {
+      const [k, f] = t.dataset.slpf.split('|'), l = SLIP.legs[+k], v = t.value.trim(), n = Number(v.replace(/[+,\s]/g, ''));
+      if (f === 'od') l.od = v && Number.isFinite(n) && Math.abs(n) >= 100 ? Math.round(n) : null;
+      else if (f === 'ln') l.ln = v && Number.isFinite(n) ? n : null;
+      else l[f] = v || (f === 'mk' ? null : '');
+      const was = l.m.ok; l.m = slipMatch(l, ALLP); if (!was && l.m.ok) l.on = true;
+    } else return;
+    setTimeout(drawSlip, 0);
+  });
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-slpfix],[data-slphow],[data-slpsave]'); if (!t || !SLIP.legs) return;
+    if (t.dataset.slpfix != null) { const l = SLIP.legs[+t.dataset.slpfix]; l.fix = !l.fix; drawSlip(); }
+    else if (t.dataset.slphow) { SLIP.how = t.dataset.slphow; drawSlip(); }
+    else if (t.dataset.slpsave) slipSave(t.dataset.slpsave);
+    else { SLIP.legs = null; drawSlip(); slipSay(''); }
   });
 }
 
@@ -16883,28 +17150,18 @@ function lpVerdict(row, raw){
     ? `<span class="hit">Bet: ${(100 * gap).toFixed(1)} pts over the price (needs 4)</span>`
     : `<span class="miss">Pass: ${(100 * gap).toFixed(1)} pts, needs ${amTxt(row.beat)} or better</span>`;
 }
-function liveFanaticsLink(p){
-  if(!p||!Array.isArray(p.bl))return null;
-  if(p.ln==null&&!/moneyline|h2h/.test(String(p.mkk||p.mk||'')))return null;
-  const exact={...p,bl:p.bl.filter(b=>b&&b.b==='fanatics'&&(b.l==null||b.l===p.ln))};
-  const match=typeof slipFor==='function'?slipFor(exact,'fanatics'):null;
-  if(!match)return null;
-  try{const u=new URL(match.u);return u.protocol==='https:'&&!u.username&&!u.password?match.u:null;}catch(_){return null;}
-}
-
 function lpRowHtml(row){
   const {p, r, box} = row, L = liveLegHtml(p, box);
-  const team = r.team, price = LPPRICE.get(row.k) ?? '', link = liveFanaticsLink(p);
+  const team = r.team, price = LPPRICE.get(row.k) ?? '';
   const title = team ? `${esc(p.sd || p.pl)} ${esc(String(p.mkk || p.mk).replace(/_/g, ' '))}${p.ln != null && !/moneyline/.test(String(p.mkk || p.mk)) ? ' ' + (p.ln > 0 && !/total/.test(String(p.mkk || p.mk)) ? '+' : '') + p.ln : ''}`
     : `${esc(p.pl)} <span class="dim">${esc(p.sd)} ${p.ln} ${esc((p.mk || '').replace(/_/g, ' '))}</span>`;
   return `<div class="lprow" data-lprow="${esc(row.k)}">
-    <div class="lptop"><div class="lpnm">${link?`<a class="live-fanatics-title" href="${esc(link)}" target="_blank" rel="noopener noreferrer" title="Open this selection at Fanatics; check the current live line and price">${title}</a>`:title}<div class="sub">${sico(row.lg.sp)}${esc(row.lg.sp)} \u00b7 ${esc(row.lg.g.ab || p.mu)} \u00b7 ${esc(box.det || 'live')}</div></div>
+    <div class="lptop"><div class="lpnm">${title}<div class="sub">${sico(row.lg.sp)}${esc(row.lg.sp)} \u00b7 ${esc(row.lg.g.ab || p.mu)} \u00b7 ${esc(box.det || 'live')}</div></div>
       <div class="lpbeat"><small>bet at</small><b>${amTxt(row.beat)}</b><small>or better</small></div></div>
     <div class="lvline">${L.html}</div>
     <div class="lpin"><input data-lpk="${esc(row.k)}" inputmode="numeric" autocomplete="off" placeholder="your price" value="${esc(price)}" aria-label="Your book's live price">
       <span class="lpv" data-lpv="${esc(row.k)}">${lpVerdict(row, price)}</span>
       <button class="lptrk" data-lptrk="${esc(row.k)}"${price ? '' : ' hidden'}>Track live</button></div>
-    ${link?`<a class="slipbtn" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open at Fanatics &#8599;</a><p class="dim">Feed-provided selection link. Check the current live line and price in Fanatics; this is not a verified live quote.</p>`:'<p class="dim">No Fanatics selection link for this exact line in the current feed. Open Fanatics manually.</p>'}
   </div>`;
 }
 let LPROWS = [];
@@ -16914,7 +17171,6 @@ function drawLivePicks(){
   if (a && a.dataset && a.dataset.lpk && el.contains(a)) return;   // never redraw under the reader's typing
   const all = livePickRows();
   LPROWS = all;
-  if (window.G15LIVE) G15LIVE.tick();
   el.hidden = !all.length;
   if (!all.length) { el.innerHTML = ''; return; }
   const sports = [...new Set(all.map(x => x.lg.sp))].sort();
@@ -18056,227 +18312,7 @@ if (typeof drawTrack === 'function') { const _dt = drawTrack; drawTrack = functi
       readScoreboards().then(ok => { if (ok) reclock(); });
   });
 })();
-
-/* Thin private-tool client. Ranking logic and strategy defaults are server-only. */
-window.G15LIVE = (() => {
-  let boot=null,owner='',epoch=0,loading=false,actionBusy=false,sourceCount=0,autoAttempts=0,lastBootstrapAt=0,result=null,resultStale=false,lastInput=[],pending=new Map(),recorded=new Set();
-  let legsMode='both',sportFilter='',marketFilter='',revision=0;
-  const excluded=new Set(),drafts=[];
-  const quotes=new Map(),lastLinks=new Map(),root=()=>document.getElementById('g15-private-live');
-  const x=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const money=n=>(n/100).toFixed(2),id=()=>crypto.randomUUID();
-  const who=()=>window.G15A?.me()?.email||'';
-  const allowed=()=>!!window.G15A?.isAdm() && !document.getElementById('tab-games')?.hidden;
-  function clear(){excluded.clear();drafts.length=0;legsMode='both';sportFilter='';marketFilter='';revision++;epoch++;boot=null;owner='';loading=false;actionBusy=false;sourceCount=0;autoAttempts=0;lastBootstrapAt=0;result=null;resultStale=false;lastInput=[];quotes.clear();lastLinks.clear();pending.clear();recorded.clear();const e=root();if(e){e.hidden=true;e.innerHTML='';}}
-  function key(l){return JSON.stringify(['eventProvider','eventId','sport','participant','market','marketPeriod','side','book'].map(k=>l[k]).concat([l.line]));}
-  function rows(){
-    if(!boot||typeof livePickRows!=='function'){sourceCount=0;return [];}
-    const out=[],c=boot.cohort,source=livePickRows();sourceCount=source.length;
-    for(const z of source){
-      const p=z.p,g=z.lg.g,G=GAME_LEN[String(z.lg.sp).toUpperCase()],cached=LIVEBOX.get(g.id);
-      if(!g.id||!G||G.n!==c.regulationPeriods||!c.quarters.includes(+z.box.per)||String(p.sd).toLowerCase()!==String(c.side).toLowerCase()||(p.kd||'player')!==c.kind)continue;
-      if(!cached?.at||p.ln==null)continue;
-      const at=new Date(cached.at).toISOString();
-      const l={kind:p.kd||'player',eventProvider:'espn',eventId:String(g.id),sport:String(z.lg.sp).toUpperCase(),participant:p.pl,
-        market:p.mk,marketPeriod:c.marketPeriod,side:p.sd,line:p.ln,book:'fanatics',
-        gameState:{status:z.box.state,periodType:c.periodType,regulationPeriods:G.n,period:+z.box.per,clock:z.box.clk||'',currentStat:z.r.cur,observedAt:at},
-        liveEstimate:{probability:z.r.pct,asOf:at,gameStateObservedAt:at}};
-      const k=key(l);l.liveEstimate.selectionKey=k;
-      out.push({k,l,sourceKey:z.k,fanaticsUrl:typeof liveFanaticsLink==='function'?liveFanaticsLink(p):null,label:`${p.pl} ${p.sd} ${p.ln} ${String(p.mk).replace(/_/g,' ')}`,detail:`${z.lg.g.ab||p.mu} · Q${z.box.per} ${z.box.clk||''} · current ${z.r.cur??'—'}`});
-    }
-    return out.sort((a,b)=>b.l.liveEstimate.probability-a.l.liveEstimate.probability);
-  }
-  function nativePrice(r){
-    if(typeof LPPRICE==='undefined'||!r.sourceKey)return null;
-    const raw=String(LPPRICE.get(r.sourceKey)??'').trim(),n=Number(raw);
-    return raw&&Number.isSafeInteger(n)&&Math.abs(n)>=100?n:null;
-  }
-  function pool(source=rows()){
-    const priority=r=>quotes.has(r.k)?2:nativePrice(r)!==null?1:0;
-    return source.filter(r=>!excluded.has(r.k)&&(!sportFilter||r.l.sport===sportFilter)&&(!marketFilter||r.l.market===marketFilter)).sort((a,b)=>priority(b)-priority(a)||b.l.liveEstimate.probability-a.l.liveEstimate.probability).slice(0,boot.policy.maxCandidates);
-  }
-  function importLiveQuotes(){
-    const maxAge=boot.policy.maxGameStateAgeSeconds;
-    if(!Number.isFinite(maxAge))throw new Error('Freshness policy unavailable.');
-    const selected=pool().filter(r=>{const age=(Date.now()-Date.parse(r.l.gameState.observedAt))/1000;return nativePrice(r)!==null&&Number.isFinite(age)&&age>=0&&age<=maxAge;});
-    if(!selected.length)throw new Error('No current entered Live Prices match this Q1/Q2 player-Over pool. Enter prices below or refresh the live game state.');
-    const list=selected.map(r=>r.label+' at '+nativePrice(r)).join('\n');
-    if(!confirm('Confirm these exact lines and prices are CURRENT and available at Fanatics. This re-confirms your manual quotes; it does not fetch book prices or place bets.\n\n'+list))return;
-    const enteredAt=new Date().toISOString();
-    for(const r of selected)quotes.set(r.k,{selectionKey:r.k,americanOdds:nativePrice(r),status:'open',enteredAt,providerAt:null,gameStateObservedAt:r.l.gameState.observedAt});
-    result=null;resultStale=false;pending.clear();recorded.clear();render();
-    notice(selected.length+' current Fanatics quotes confirmed from Live Prices. Now compare.');
-  }
-  function poolNote(items=pool()){
-    const now=Date.now(),fresh=(at,max)=>{const a=(now-Date.parse(at))/1000;return Number.isFinite(max)&&Number.isFinite(a)&&a>=0&&a<=max;};
-    const confirmed=items.filter(r=>{const q=quotes.get(r.k);return q&&q.status==='open'&&q.gameStateObservedAt===r.l.gameState.observedAt&&fresh(q.enteredAt,boot.policy.maxQuoteEntryAgeSeconds)&&fresh(r.l.gameState.observedAt,boot.policy.maxGameStateAgeSeconds);});
-    const games=new Set(confirmed.map(r=>JSON.stringify([r.l.eventProvider,r.l.eventId,r.l.sport])));
-    const keys=new Set(confirmed.map(r=>r.k)),drafts=items.filter(r=>!keys.has(r.k)&&nativePrice(r)!==null).length;
-    return confirmed.length+' manually confirmed, fresh quotes across '+games.size+' games; '+drafts+' Live Prices drafts still need current Fanatics confirmation. Server eligibility checks still apply.';
-  }
-  function updatePoolNote(items){const e=document.getElementById('g15-live-pool');if(e&&boot)e.textContent=poolNote(items);}
-  function outcomeNote(){
-    if(result.choices.length)return '<p class="dim">Open each leg separately at Fanatics and check its current line and price. These snapshot links do not confirm a combined ticket offer.</p>';
-    const reasons=[];
-    if(result.eligibleCandidates<2)reasons.push('Fewer than two supplied quotes passed the server eligibility checks.');
-    if(result.dependenceCombinationsSkipped)reasons.push(result.dependenceCombinationsSkipped+' combinations were skipped because they share a game or player.');
-    if(result.combinationsEvaluated)reasons.push(result.combinationsEvaluated+' independent combinations were checked; none met your requested arithmetic return band. This is not a Fanatics combined quote.');
-    const excluded=Object.entries(result.exclusions||{}).map(([reason,n])=>'<li>'+x(String(reason).replace(/_/g,' '))+': '+x(n)+'</li>').join('');
-    return '<p>No qualifying ticket — pass. This comparison did not place or record a bet.</p>'+reasons.map(t=>'<p class="dim">'+x(t)+'</p>').join('')+(excluded?'<details open><summary>Server exclusions</summary><ul>'+excluded+'</ul></details>':'');
-  }
-  function builderControls(all){
-    const select=(name,value,choices)=>`<label>${name}<select id="g15-live-${name.toLowerCase()}">${choices.map(([v,label])=>`<option value="${x(v)}"${String(v)===value?' selected':''}>${x(label)}</option>`).join('')}</select></label>`;
-    return '<div class="pbar">'+select('Legs',legsMode,[['both','2 or 3'],['2','2 legs'],['3','3 legs']])+select('Sport',sportFilter,[['','All eligible sports'],...[...new Set(all.map(r=>r.l.sport))].sort().map(v=>[v,v])])+select('Market',marketFilter,[['','All eligible markets'],...[...new Set(all.map(r=>r.l.market))].sort().map(v=>[v,v.replace(/_/g,' ')])])+'</div>';
-  }
-  function fresh(at,max){const age=(Date.now()-Date.parse(at))/1000;return Number.isFinite(max)&&Number.isFinite(age)&&age>=0&&age<=max;}
-  function resultFresh(){
-    if(!boot||!result||!fresh(result.createdAt,boot.policy.maxQuoteEntryAgeSeconds))return false;
-    const current=new Map(rows().map(r=>[r.k,r]));
-    return lastInput.every(l=>{const k=key(l),r=current.get(k),q=quotes.get(k);return r&&q&&q.status==='open'&&q.americanOdds===l.quote.americanOdds&&q.enteredAt===l.quote.enteredAt&&q.gameStateObservedAt===r.l.gameState.observedAt&&q.gameStateObservedAt===l.gameState.observedAt&&fresh(q.enteredAt,boot.policy.maxQuoteEntryAgeSeconds)&&fresh(r.l.gameState.observedAt,boot.policy.maxGameStateAgeSeconds);});
-  }
-  async function buildTickets(){
-    if(!boot?.budget?.can_plan)throw new Error('Comparison budget unavailable or paused.');
-    const minReturn=Number(document.getElementById('g15-live-min').value),maxReturn=Number(document.getElementById('g15-live-max').value);
-    if(!Number.isFinite(minReturn)||!Number.isFinite(maxReturn)||minReturn<=1||maxReturn<minReturn)throw new Error('Enter a valid total-return range.');
-    const legCounts=legsMode==='both'?[2,3]:legsMode==='2'?[2]:legsMode==='3'?[3]:null;
-    if(!legCounts)throw new Error('Choose 2, 3, or both leg counts.');
-    result=null;resultStale=false;pending.clear();recorded.clear();drawResults();
-    const selected=pool().filter(r=>{const q=quotes.get(r.k);return q&&q.status==='open'&&q.gameStateObservedAt===r.l.gameState.observedAt&&fresh(q.enteredAt,boot.policy.maxQuoteEntryAgeSeconds)&&fresh(r.l.gameState.observedAt,boot.policy.maxGameStateAgeSeconds);});
-    lastInput=selected.map(r=>({...r.l,quote:{...quotes.get(r.k)}}));lastLinks.clear();for(const r of selected)if(r.fanaticsUrl)lastLinks.set(r.k,r.fanaticsUrl);
-    if(lastInput.length<Math.min(...legCounts)||new Set(lastInput.map(l=>JSON.stringify([l.eventProvider,l.eventId,l.sport]))).size<2)throw new Error('Confirm enough fresh Fanatics quotes from different games for the requested leg count.');
-    const startedRevision=revision,reply=await call({action:'plan',candidates:lastInput,minReturn,maxReturn,legCounts});
-    if(reply.budget)boot.budget=reply.budget;
-    if(startedRevision!==revision)throw new Error('Inputs changed while building. Review prices and build again.');
-    result=reply;resultStale=!resultFresh();
-    notice(resultStale?'These results are already outdated; reconfirm and rebuild.':'Built from your confirmed-price pool only. Check the actual combined Fanatics offer.');drawResults();
-  }
-  function saveDraft(n){
-    if(resultStale||!resultFresh())throw new Error('Reconfirm prices and build again before saving a draft.');
-    const choice=result.choices[n];if(!choice)throw new Error('Candidate unavailable.');
-    const byKey=new Map(lastInput.map(l=>[key(l),l]));
-    const legs=choice.selectionKeys.map(k=>byKey.get(k));if(legs.some(l=>!l))throw new Error('Incomplete candidate snapshot.');
-    drafts.unshift(JSON.parse(JSON.stringify({id:id(),at:new Date().toISOString(),owner,legs,choice,min:document.getElementById('g15-live-min').value,max:document.getElementById('g15-live-max').value,stake:document.getElementById('g15-live-stake').value,mode:legsMode,sport:sportFilter,market:marketFilter})));drafts.splice(10);
-    drawDrafts();notice('Session draft saved, not placed or added to your cash record. It clears when you leave this private view or sign out.');
-  }
-  function drawDrafts(){
-    const e=document.getElementById('g15-live-drafts');if(!e)return;
-    e.innerHTML='<h3>Session drafts</h3><p class="dim">Snapshots only, not current offers or placed bets. Kept in memory for this private view, not in Tracked or cash history. At most 10; leaving this view or signing out clears them.</p>'+drafts.filter(d=>d.owner===owner).map(d=>`<div class="pcard"><b>${d.legs.length}-leg draft</b><p class="dim">${x(d.at)} · old prices must be reconfirmed</p><ul>${d.legs.map(l=>`<li>${x(l.participant)} ${x(l.side)} ${x(l.line)} ${x(l.market)}</li>`).join('')}</ul><button class="chip" data-private-restore="${x(d.id)}">Restore settings, then requote</button><button class="chip" data-private-delete="${x(d.id)}">Delete draft</button></div>`).join('');
-  }
-  function restoreDraft(value){
-    const d=drafts.find(r=>r.id===value&&r.owner===owner);if(!d)throw new Error('Draft unavailable for this view.');
-    legsMode=d.mode;sportFilter=d.sport;marketFilter=d.market;excluded.clear();quotes.clear();pending.clear();recorded.clear();result=null;resultStale=false;revision++;
-    for(const [name,value] of [['min',d.min],['max',d.max],['stake',d.stake]]){const e=document.getElementById('g15-live-'+name);if(e)e.value=value;}
-    render();notice('Settings restored. Old draft prices were not restored or confirmed; confirm current prices and build again.');
-  }
-  async function call(body){
-    const e=epoch,r=await G15A.liveLab(body);
-    if(e!==epoch||!allowed()||who()!==owner)throw new Error('View changed');
-    if(r.unauthorized){clear();throw new Error('Admin session required');}
-    if(r.pause){if(boot)boot.budget=r.budget||{can_plan:false,reason:'budget_limit'};const b=document.querySelector('[data-private-build]');if(b){b.disabled=true;b.dataset.budgetPaused='1';}}
-    if(r.error)throw new Error(r.error);return r;
-  }
-  function notice(s){const e=document.getElementById('g15-live-note');if(e)e.textContent=s;}
-  function render(force=false){
-    const e=root();if(!e||!boot||!allowed())return;
-    if(!force&&e.contains(document.activeElement)&&document.activeElement?.matches('input,textarea,select'))return;
-    const all=rows(),items=pool(all);
-    const currentRows=new Map(all.map(r=>[r.k,r]));
-    for(const [k,q] of quotes){if(currentRows.get(k)?.l.gameState.observedAt!==q.gameStateObservedAt)quotes.delete(k);}
-    const historyHtml=document.getElementById('g15-live-history')?.innerHTML||'';
-    const previous={min:document.getElementById('g15-live-min')?.value,max:document.getElementById('g15-live-max')?.value,stake:document.getElementById('g15-live-stake')?.value};
-    e.hidden=false;e.innerHTML=`<h2>Live parlay builder</h2><p class="dim">${x(boot.title)} · admin-only</p><p class="traynote">${x(boot.notice)}</p>
-      ${builderControls(all)}<div class="pbar"><label>Total return from <input id="g15-live-min" type="number" min="1.01" step="0.1" value="${x(previous.min||boot.defaults.minReturn)}"></label>
-      <label>to <input id="g15-live-max" type="number" min="1.01" step="0.1" value="${x(previous.max||boot.defaults.maxReturn)}">×, including stake</label>
-      <label>Cash stake <input id="g15-live-stake" type="number" min="0.01" step="0.01" value="${x(previous.stake||money(boot.defaults.stakeCents))}"></label></div>
-      <p class="dim">${x(boot.cohort.side)} · quarters ${boot.cohort.quarters.map(x).join(', ')} · full-game player props. Enter the exact Fanatics live price. Imported Live Prices values are drafts until confirmed as current Fanatics quotes. A new box snapshot clears the confirmed quote. ${sourceCount} Live Prices rows detected; ${all.length} match the early player-Over cohort. Showing ${items.length}; results search only your quoted pool, not every market.</p>
-      <p class="traynote">Automatic Fanatics pricing is locked pending demonstrated live coverage and an approved ongoing credit budget. Current builds use manually confirmed prices only; no paid feed polling runs here.</p><p id="g15-live-pool" class="dim"></p><details open><summary>Live props and Fanatics prices (${quotes.size} entered)</summary>${items.map(r=>`<div class="pcard"><b>${x(r.label)}</b><button class="chip" data-private-exclude="${x(r.k)}">Exclude leg</button><div class="dim">${x(r.detail)} · app estimate ${(100*r.l.liveEstimate.probability).toFixed(1)}%</div><input data-private-price="${x(r.k)}" inputmode="numeric" placeholder="Actual live American odds" value="${x(quotes.get(r.k)?.americanOdds??nativePrice(r)??'')}"></div>`).join('')||'<p>No matching live rows.</p>'}</details>
-      <div class="lpin"><button class="chip" data-private-build="1"${boot.budget?.can_plan&&!actionBusy?'':' disabled'}>Build live tickets</button><button class="chip" data-private-import="1">Confirm prices from Live Prices</button><button class="chip" data-private-reset-pool="1">Restore excluded legs (${excluded.size})</button><button class="chip" data-private-history="1">Private ticket record</button><button class="chip" data-private-clear="1">Clear entered prices</button><button class="chip" data-private-budget="1">Check comparison budget</button></div>
-      <p id="g15-live-note" class="dim">${boot.budget?.can_plan?'On-demand comparison available.':`New comparisons paused: ${x(boot.budget?.reason||'budget status unavailable')}.`} Limit ${boot.budget?.daily_run_limit??20}/UTC day across admins; at most ${boot.budget?.saved_run_limit??200} saved runs. No bets or automatic stake changes.</p><div id="g15-live-results"></div><div id="g15-live-drafts"></div><div id="g15-live-history">${historyHtml}</div>`;
-    updatePoolNote(items);drawResults();
-  }
-  function drawResults(){
-    const e=document.getElementById('g15-live-results');if(!e)return;
-    drawDrafts();if(!result){e.innerHTML='';return;}
-    const labels=new Map(lastInput.map(l=>[key(l),`${l.participant} ${l.side} ${l.line} ${l.market.replace(/_/g,' ')}`]));
-    const stake=Math.round(Number(document.getElementById('g15-live-stake')?.value)*100)||0;
-    e.innerHTML=`<p class="dim">Snapshot ${x(result.createdAt)}${resultStale?' — OUTDATED: refresh states, re-enter prices and compare again. Do not treat these as current choices.':''}</p><p class="dim">${x(result.status)} · ${result.eligibleCandidates} eligible quoted rows · ${result.combinationsEvaluated} combinations checked. Ranking assumes different-game independence; it is not joint-calibrated. All payout figures below are unconfirmed arithmetic, not Fanatics offers.</p>`+
-      outcomeNote()+result.choices.map((r,i)=>`<div class="pcard"><div class="ptag">Live ticket candidate ${i+1}</div><b>${r.legCount} legs</b><button class="chip" data-private-draft="${i}"${resultStale?' disabled':''}>Save session draft</button><div>Estimated hit ${(100*r.estimatedJointProbability).toFixed(1)}% under the independence assumption · provisional ${r.provisionalDecimalReturn.toFixed(2)}× total return · arithmetic $${money(Math.round(stake*r.provisionalDecimalReturn))} back / $${money(Math.round(stake*(r.provisionalDecimalReturn-1)))} profit if all win, not a confirmed quote</div>
-      <ul>${r.selectionKeys.map(k=>`<li>${x(labels.get(k)||k)} <button class="chip" data-private-replace="${x(k)}">Exclude and rebuild</button>${lastLinks.get(k)?` <a class="chip" href="${x(lastLinks.get(k))}" target="_blank" rel="noopener noreferrer">Open leg at Fanatics &#8599;</a>`:' <span class="dim">Fanatics selection link unavailable for this snapshot.</span>'}</li>`).join('')}</ul><div class="lpin"><input data-private-fill="${i}" placeholder="Combined American odds actually accepted" inputmode="numeric"><input data-private-ref="${i}" placeholder="Book ticket reference (optional)"><button class="chip" data-private-accept="${i}"${recorded.has(i)?' disabled':''}>${recorded.has(i)?'Recorded as placed':'I already placed this exact ticket'}</button></div></div>`).join('');
-  }
-  async function history(){
-    const h=await call({action:'history'}),e=document.getElementById('g15-live-history');if(!e)return;
-    e.innerHTML=`<h3>Private cash record</h3><p>${x(h.scope)} · realized net $${money(h.summary.realizedNetCashCents)} · open stake $${money(h.summary.openStakeCents)}. User-reported, not bookmaker-reconciled.</p>`+
-      h.tickets.map(r=>`<div class="lprow"><b>${x(r.createdAt)} · $${money(r.ticket.stakeCents)} · ${x(r.ticket.status)}</b><div class="lpin"><select data-private-result="${x(r.id)}"><option value="won">Won</option><option value="lost">Lost</option><option value="void">Void</option><option value="cashed_out">Cashed out</option></select><input data-private-return="${x(r.id)}" type="number" min="0" step="0.01" placeholder="Actual cash returned, incl. stake"><button class="chip" data-private-settle="${x(r.id)}">Record return / correction</button></div></div>`).join('');
-  }
-  async function tick(){
-    const e=root();if(!e)return;
-    if(!allowed()){if(boot||owner||loading)clear();return;}
-    if(owner&&owner!==who())clear();
-    if(boot){
-      const current=new Map(rows().map(r=>[r.k,r]));
-      if(result&&!resultStale&&((Date.now()-Date.parse(result.createdAt))/1000>boot.policy.maxQuoteEntryAgeSeconds||lastInput.some(l=>current.get(key(l))?.l.gameState.observedAt!==l.gameState.observedAt))){resultStale=true;if(document.getElementById('g15-live-results')?.contains(document.activeElement))notice('Previous candidates are outdated. Recheck states and prices before a new comparison.');else drawResults();}
-      render();return;
-    }if(loading||autoAttempts>=1)return;
-    owner=who();loading=true;autoAttempts++;lastBootstrapAt=Date.now();const generation=epoch;
-    try{const b=await call({action:'bootstrap'});if(generation!==epoch)return;boot=b;render();}
-    catch(_){if(generation===epoch&&allowed()){e.hidden=false;e.innerHTML='Private live tool unavailable. No recommendations loaded. <button class="chip" data-private-retry="1">Retry manually</button>';}}
-    finally{if(generation===epoch)loading=false;}
-  }
-  document.addEventListener('input',ev=>{
-    const t=ev.target;if(!allowed())return;
-    if(['g15-live-legs','g15-live-sport','g15-live-market'].includes(t.id)){if(t.id==='g15-live-legs')legsMode=t.value;else if(t.id==='g15-live-sport')sportFilter=t.value;else marketFilter=t.value;revision++;result=null;pending.clear();recorded.clear();render(true);return;}
-    const native=t.closest?.('[data-lpk]');
-    if(native){revision++;const r=rows().find(r=>r.sourceKey===native.dataset.lpk);if(r)quotes.delete(r.k);if(result)resultStale=true;render();notice('Live Prices changed. Confirm the current Fanatics quote before comparing.');return;}
-    if(t.id==='g15-live-min'||t.id==='g15-live-max'){revision++;result=null;resultStale=false;pending.clear();recorded.clear();drawResults();return;}
-    if(t.id==='g15-live-stake'){drawResults();return;}
-    if(!t.dataset?.privatePrice)return;revision++;
-    if(result){resultStale=true;drawResults();}
-    const r=rows().find(r=>r.k===t.dataset.privatePrice);if(!r)return;
-    const v=Number(t.value);if(!t.value.trim()||!Number.isInteger(v)||Math.abs(v)<100){quotes.delete(r.k);updatePoolNote();return;}
-    quotes.set(r.k,{selectionKey:r.k,americanOdds:v,status:'open',enteredAt:new Date().toISOString(),providerAt:null,gameStateObservedAt:r.l.gameState.observedAt});updatePoolNote();
-  });
-  document.addEventListener('click',async ev=>{
-    const b=ev.target.closest?.('[data-private-build],[data-private-import],[data-private-history],[data-private-accept],[data-private-settle],[data-private-clear],[data-private-retry],[data-private-budget],[data-private-exclude],[data-private-replace],[data-private-reset-pool],[data-private-draft],[data-private-restore],[data-private-delete]');if(!b||!allowed()||actionBusy)return;
-    const actionEpoch=epoch;actionBusy=true;b.disabled=true;
-    try{
-      if(b.dataset.privateDraft!==undefined){saveDraft(Number(b.dataset.privateDraft));}
-      else if(b.dataset.privateDelete){const at=drafts.findIndex(d=>d.id===b.dataset.privateDelete);if(at>=0)drafts.splice(at,1);drawDrafts();}
-      else if(b.dataset.privateRestore){restoreDraft(b.dataset.privateRestore);}
-      else if(b.dataset.privateResetPool){excluded.clear();revision++;result=null;pending.clear();render();}
-      else if(b.dataset.privateExclude||b.dataset.privateReplace){const k=b.dataset.privateExclude||b.dataset.privateReplace;excluded.add(k);quotes.delete(k);revision++;result=null;pending.clear();recorded.clear();render();if(b.dataset.privateReplace)await buildTickets();}
-      else if(b.dataset.privateImport){revision++;importLiveQuotes();}
-      else if(b.dataset.privateRetry){if(Date.now()-lastBootstrapAt<15000)throw new Error('Please wait 15 seconds before retrying.');autoAttempts=0;await tick();}
-      else if(b.dataset.privateBudget){if(Date.now()-lastBootstrapAt<15000)throw new Error('Please wait 15 seconds before checking again.');lastBootstrapAt=Date.now();boot=await call({action:'bootstrap'});render();}
-      else if(b.dataset.privateBuild){await buildTickets();
-      }else if(b.dataset.privateClear){revision++;quotes.clear();lastLinks.clear();pending.clear();recorded.clear();result=null;resultStale=false;render();}
-      else if(b.dataset.privateHistory){await history();}
-      else if(b.dataset.privateAccept!==undefined){
-        const n=Number(b.dataset.privateAccept),price=Number(root().querySelector(`[data-private-fill="${n}"]`).value),stakeCents=Math.round(Number(document.getElementById('g15-live-stake').value)*100);
-        if(!Number.isInteger(price)||Math.abs(price)<100||!Number.isSafeInteger(stakeCents)||stakeCents<=0)throw new Error('Enter the actual combined American odds and cash stake.');
-        const decimalOdds=price>0?1+price/100:1+100/Math.abs(price);
-        if(!confirm(`Record that you already placed this exact ticket at Fanatics for $${money(stakeCents)}? This does not place a bet.`))return;
-        let payload=pending.get(n);
-        if(!payload||payload.stakeCents!==stakeCents||payload.decimalOdds!==decimalOdds){payload={action:'accept',runId:result.runId,choiceIndex:n,requestKey:id(),stakeCents,decimalOdds,bookTicketId:root().querySelector(`[data-private-ref="${n}"]`).value};pending.set(n,payload);}
-        const saved=await call(payload);recorded.add(n);b.textContent='Recorded as placed';b.dataset.done='1';notice(saved.ticket.payload.targetMatched?'Recorded privately as user-reported accepted odds.':'Recorded privately. The actual accepted price is outside the requested return band.');
-      }else{
-        const t=b.dataset.privateSettle,raw=root().querySelector(`[data-private-return="${t}"]`).value;
-        if(!raw.trim())throw new Error('Enter the actual returned cash amount, including zero for a loss.');
-        const returnedCashCents=Math.round(Number(raw)*100),resultValue=root().querySelector(`[data-private-result="${t}"]`).value;
-        if(!Number.isSafeInteger(returnedCashCents)||returnedCashCents<0)throw new Error('Invalid returned cash amount.');
-        if(!confirm('Append this user-reported return? Earlier observations remain in the private history.'))return;
-        await call({action:'settle',ticketId:t,requestKey:id(),result:resultValue,returnedCashCents});notice('Return observation appended.');await history();
-      }
-    }catch(err){notice(err.message||'Private live operation failed.');}
-    finally{if(actionEpoch===epoch){actionBusy=false;const compare=root()?.querySelector?.('[data-private-build]');if(compare)compare.disabled=!boot?.budget?.can_plan;}if(b.isConnected&&!b.dataset.done&&!b.dataset.budgetPaused&&!(b.dataset.privateBuild&&!boot?.budget?.can_plan))b.disabled=false;}
-  });
-  window.addEventListener('g15:access',()=>{if(!allowed()||owner!==who())clear();tick();});
-  if(window.G15A?.ready)G15A.ready.then(tick);
-  return {tick,clear};
-})();
-
 </script>
 
 </body>
 </html>
-
-<!-- G15LIVE_SPEC 261818f619c3c7680278f7518a4dc83fcd6e8e7b217805632f88eab13a70815f -->
