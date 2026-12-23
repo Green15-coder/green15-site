@@ -1,0 +1,104 @@
+name: Fix Live Prices handoff to private builder
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/live-lab-handoff-fix.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: live-lab-publication
+  cancel-in-progress: false
+jobs:
+  fix:
+    if: github.repository == 'Green15-coder/green15-site'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply checked handoff fix and request publication
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          ok=0
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import ast, hashlib, json, os, subprocess, tempfile, textwrap
+          from pathlib import Path
+          OLD = '7b97af36ed04b53d66b4c091fed50569f441685b'
+          NEW = '842c29694aa98063be4f8a0070315e8d6f23ce0d'
+          def blob(b): return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          changes = [('loading=false,actionBusy=false,autoAttempts=0', 'loading=false,actionBusy=false,sourceCount=0,autoAttempts=0'), ('loading=false;actionBusy=false;autoAttempts=0;', 'loading=false;actionBusy=false;sourceCount=0;autoAttempts=0;'), ("    if(!boot||typeof livePickRows!=='function')return [];\n    const out=[],c=boot.cohort;\n    for(const z of livePickRows())", "    if(!boot||typeof livePickRows!=='function'){sourceCount=0;return [];}\n    const out=[],c=boot.cohort,source=livePickRows();sourceCount=source.length;\n    for(const z of source)"), ('p.sd!==c.side', 'String(p.sd).toLowerCase()!==String(c.side).toLowerCase()'), ('out.push({k,l,label:', 'out.push({k,l,sourceKey:z.k,label:'), ('  async function call(body){', "  function nativePrice(r){\n    if(typeof LPPRICE==='undefined'||!r.sourceKey)return null;\n    const raw=String(LPPRICE.get(r.sourceKey)??'').trim(),n=Number(raw);\n    return raw&&Number.isSafeInteger(n)&&Math.abs(n)>=100?n:null;\n  }\n  function pool(source=rows()){\n    const priority=r=>quotes.has(r.k)?2:nativePrice(r)!==null?1:0;\n    return source.slice().sort((a,b)=>priority(b)-priority(a)||b.l.liveEstimate.probability-a.l.liveEstimate.probability).slice(0,boot.policy.maxCandidates);\n  }\n  function importLiveQuotes(){\n    const maxAge=boot.policy.maxGameStateAgeSeconds;\n    if(!Number.isFinite(maxAge))throw new Error('Freshness policy unavailable.');\n    const selected=pool().filter(r=>{const age=(Date.now()-Date.parse(r.l.gameState.observedAt))/1000;return nativePrice(r)!==null&&Number.isFinite(age)&&age>=0&&age<=maxAge;});\n    if(!selected.length)throw new Error('No current entered Live Prices match this Q1/Q2 player-Over pool. Enter prices below or refresh the live game state.');\n    const list=selected.map(r=>r.label+' at '+nativePrice(r)).join('\\n');\n    if(!confirm('Confirm these exact lines and prices are CURRENT and available at Fanatics. This re-confirms your manual quotes; it does not fetch book prices or place bets.\\n\\n'+list))return;\n    const enteredAt=new Date().toISOString();\n    for(const r of selected)quotes.set(r.k,{selectionKey:r.k,americanOdds:nativePrice(r),status:'open',enteredAt,providerAt:null,gameStateObservedAt:r.l.gameState.observedAt});\n    result=null;resultStale=false;pending.clear();recorded.clear();render();\n    notice(selected.length+' current Fanatics quotes confirmed from Live Prices. Now compare.');\n  }\n  async function call(body){"), ('const all=rows(),items=all.slice(0,boot.policy.maxCandidates);', 'const all=rows(),items=pool(all);'), ('Showing ${items.length} of ${all.length} existing Live Prices rows;', '${sourceCount} Live Prices rows detected; ${all.length} match the early player-Over cohort. Showing ${items.length};'), ('<details><summary>Enter Fanatics prices', '<details open><summary>Live props and Fanatics prices'), ("quotes.get(r.k)?.americanOdds??''", "quotes.get(r.k)?.americanOdds??nativePrice(r)??''"), ('<button class="chip" data-private-history="1">Private ticket record</button>', '<button class="chip" data-private-import="1">Confirm prices from Live Prices</button><button class="chip" data-private-history="1">Private ticket record</button>'), ('A new box snapshot clears the old quote.', 'Imported Live Prices values are drafts until confirmed as current Fanatics quotes. A new box snapshot clears the confirmed quote.'), ("    if(t.id==='g15-live-min'", "    const native=t.closest?.('[data-lpk]');\n    if(native){const r=rows().find(r=>r.sourceKey===native.dataset.lpk);if(r)quotes.delete(r.k);if(result)resultStale=true;render();notice('Live Prices changed. Confirm the current Fanatics quote before comparing.');return;}\n    if(t.id==='g15-live-min'"), ('[data-private-build],[data-private-history]', '[data-private-build],[data-private-import],[data-private-history]'), ('      if(b.dataset.privateRetry)', '      if(b.dataset.privateImport){importLiveQuotes();}\n      else if(b.dataset.privateRetry)'), ('lastInput=rows().slice(0,boot.policy.maxCandidates).filter', 'lastInput=pool().filter'), ('Enter current Fanatics odds for the rows you want compared.', 'Confirm the current Fanatics quotes from Live Prices, or enter them in the prop list above.'), ('finally{if(actionEpoch===epoch)actionBusy=false;if(b.isConnected', "finally{if(actionEpoch===epoch){actionBusy=false;const compare=root()?.querySelector?.('[data-private-build]');if(compare)compare.disabled=!boot?.budget?.can_plan;}if(b.isConnected"), ("        if(!lastInput.length)throw new Error('Confirm the current Fanatics quotes from Live Prices, or enter them in the prop list above.');", "        if(lastInput.length<2||new Set(lastInput.map(l=>JSON.stringify([l.eventProvider,l.eventId,l.sport]))).size<2)throw new Error('Confirm current Fanatics quotes for at least two eligible props from different games.');")]
+          client_path=Path('live_lab/client.js'); current=client_path.read_text()
+          if blob(current.encode())==OLD:
+              original=current; updated=current
+              for old,new in changes:
+                  if updated.count(old)!=1: raise ValueError('Client anchor drift')
+                  updated=updated.replace(old,new,1)
+          elif blob(current.encode())==NEW:
+              updated=current; original=current
+              for old,new in reversed(changes):
+                  if original.count(new)!=1: raise ValueError('Reverse anchor drift')
+                  original=original.replace(new,old,1)
+          else: raise ValueError('Unreviewed client revision; no files changed')
+          assert blob(original.encode())==OLD and blob(updated.encode())==NEW
+          workflow=Path('.github/workflows/live-lab.yml').read_bytes()
+          assert blob(workflow)=='d6225e5f5053b0fa50ca9807c79be5ad0196b9ff'
+          code=textwrap.dedent(workflow.decode().split("            python - <<'PY'\n",1)[1].split('\n          PY\n',1)[0])
+          tree=ast.parse(code)
+          def literal(name):
+              return ast.literal_eval(next(n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id==name for t in n.targets)))
+          base_ops=literal('ops'); tail=literal('tail')
+          def operations(client): return base_ops+[{'old':tail,'new':tail[:-len('</script>\n')]+'\n'+client+'\n</script>\n'}]
+          def stamp(client): return '<!-- G15LIVE_SPEC '+hashlib.sha256(json.dumps(operations(client),ensure_ascii=False,separators=(',',':')).encode()).hexdigest()+' -->'
+          page=Path('index.html'); assert page.stat().st_size<=8388608
+          html=page.read_text(); assert '<!doctype html>' in html[:200].lower()
+          if html.count(updated)==1 and html.count(stamp(updated))==1:
+              output=html
+          elif html.count(original)==1 and html.count(stamp(original))==1:
+              output=html.replace(original,updated,1).replace(stamp(original),stamp(updated),1)
+          elif 'id="g15-private-live"' not in html:
+              output=html
+              for op in operations(updated):
+                  if output.count(op['old'])!=1: raise ValueError('Core page anchor drift')
+                  output=output.replace(op['old'],op['new'],1)
+              output+='\n'+stamp(updated)+'\n'
+          else: raise ValueError('Unknown existing private UI; page left unchanged')
+          with tempfile.TemporaryDirectory(prefix='live-handoff-') as d:
+              check=Path(d); (check/'live_lab').mkdir()
+              (check/'live_lab/client.js').write_text(updated); (check/'index.html').write_text(output)
+              subprocess.run(['python','-c',code],cwd=check,check=True,timeout=10)
+          for path,value in ((client_path,updated),(page,output)):
+              if path.read_text()==value: continue
+              temp=None
+              try:
+                  with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=path.parent,delete=False) as handle:
+                      temp=Path(handle.name); handle.write(value)
+                  os.chmod(temp,path.stat().st_mode & 0o777); os.replace(temp,path)
+              finally:
+                  if temp is not None and temp.exists(): temp.unlink()
+          print(json.dumps({'handoff_patch':'applied_or_already_current','live_book_verified':False,'bets_placed':False}))
+          PY
+            test -z "$(git diff --name-only -- . ':!index.html' ':!live_lab/client.js')"
+            git add -- index.html live_lab/client.js
+            if git diff --cached --quiet; then ok=1; break; fi
+            git commit -m 'Connect Live Prices props and confirmed quotes to private builder'
+            if git push origin HEAD:main; then ok=1; break; fi
+            sleep "$attempt"
+          done
+          test "$ok" = 1
+          for attempt in 1 2 3 4 5 6; do
+            status="$(gh api repos/Green15-coder/green15-site/pages/builds/latest --jq .status 2>/dev/null || true)"
+            if [ "$status" != building ] && [ "$status" != queued ]; then break; fi
+            sleep 5
+          done
+          gh api --method POST repos/Green15-coder/green15-site/pages/builds --silent
