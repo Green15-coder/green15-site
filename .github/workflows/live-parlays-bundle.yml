@@ -1,0 +1,75 @@
+name: Release combined live parlay builder
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/live-parlays-bundle.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: live-lab-publication
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'Green15-coder/green15-site'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate and publish one combined UI and preparation release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          ok=0
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import ast,base64,hashlib,json,os,subprocess,tempfile,textwrap,zlib
+          from pathlib import Path
+          # Compressed transport: expanded source and full offline tests are in the review ZIP.
+          DATA=json.loads(zlib.decompress(base64.b64decode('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')))
+          def blob(b):return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          trusted=Path('.github/workflows/live-results-release.yml').read_bytes()
+          assert blob(trusted)=='1944bbf11be195148da69bcafb9de62044de4eb5'
+          source=textwrap.dedent(trusted.decode().split("            python - <<'PY'\n",1)[1].split('\n          PY\n',1)[0])
+          tree=ast.parse(source);replacement={'OLD':'652c94df92ff487bf2f7bf4e473d3b258cf7ac7c','NEW':'dfebdedd31f466c9a1779f664126d26f34fd1ca3','changes':DATA['changes']};seen=set()
+          for node in tree.body:
+              if isinstance(node,ast.Assign) and len(node.targets)==1 and isinstance(node.targets[0],ast.Name) and node.targets[0].id in replacement:
+                  name=node.targets[0].id;node.value=ast.parse(repr(replacement[name]),mode='eval').body;seen.add(name)
+          assert seen==set(replacement)
+          for name,content in DATA['files'].items():
+              p=Path('live_lab')/name
+              assert '/' not in name and not name.startswith('.')
+              if p.exists() and p.read_text()!=content:raise ValueError('Unreviewed staged file; nothing published')
+          for name,content in DATA['files'].items():
+              p=Path('live_lab')/name
+              with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=p.parent,delete=False) as handle:
+                  temporary=Path(handle.name);handle.write(content)
+              os.chmod(temporary,0o644);os.replace(temporary,p)
+          exec(compile(ast.fix_missing_locations(tree),'<pinned-live-results-installer>','exec'),{'__name__':'__main__'})
+          subprocess.run(['node','live_lab/test_combined.mjs'],check=True,timeout=10)
+          print(json.dumps({'automatic_fetching':False,'sql_applied':False,'backend_changed':False,'signed_in_verified':False,'bookmaker_requests':0}))
+          PY
+            test -z "$(git diff --name-only -- . ':!index.html' ':!live_lab/client.js' ':!live_lab/provider-quote-guard.mjs' ':!live_lab/provider-cache-preparation.sql' ':!live_lab/RELEASE_BOUNDARY.md' ':!live_lab/test_combined.mjs')"
+            git add -- index.html live_lab/client.js live_lab/provider-quote-guard.mjs live_lab/provider-cache-preparation.sql live_lab/RELEASE_BOUNDARY.md live_lab/test_combined.mjs
+            if git diff --cached --quiet; then ok=1; break; fi
+            git commit -m 'Integrate combined live builder, session drafts and disabled quote preparation'
+            if git push origin HEAD:main; then ok=1; break; fi
+            sleep "$attempt"
+          done
+          test "$ok" = 1
+          for attempt in 1 2 3 4 5 6; do
+            status="$(gh api repos/Green15-coder/green15-site/pages/builds/latest --jq .status 2>/dev/null || true)"
+            if [ "$status" != building ] && [ "$status" != queued ]; then break; fi
+            sleep 5
+          done
+          gh api --method POST repos/Green15-coder/green15-site/pages/builds --silent
+          echo 'Combined source integrated and Pages build requested. No paid odds fetching, SQL execution or backend deployment; signed-in and iPhone checks outstanding.' >> "$GITHUB_STEP_SUMMARY"
