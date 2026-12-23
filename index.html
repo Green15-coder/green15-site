@@ -16144,18 +16144,28 @@ function lpVerdict(row, raw){
     ? `<span class="hit">Bet: ${(100 * gap).toFixed(1)} pts over the price (needs 4)</span>`
     : `<span class="miss">Pass: ${(100 * gap).toFixed(1)} pts, needs ${amTxt(row.beat)} or better</span>`;
 }
+function liveFanaticsLink(p){
+  if(!p||!Array.isArray(p.bl))return null;
+  if(p.ln==null&&!/moneyline|h2h/.test(String(p.mkk||p.mk||'')))return null;
+  const exact={...p,bl:p.bl.filter(b=>b&&b.b==='fanatics'&&(b.l==null||b.l===p.ln))};
+  const match=typeof slipFor==='function'?slipFor(exact,'fanatics'):null;
+  if(!match)return null;
+  try{const u=new URL(match.u);return u.protocol==='https:'&&!u.username&&!u.password?match.u:null;}catch(_){return null;}
+}
+
 function lpRowHtml(row){
   const {p, r, box} = row, L = liveLegHtml(p, box);
-  const team = r.team, price = LPPRICE.get(row.k) ?? '';
+  const team = r.team, price = LPPRICE.get(row.k) ?? '', link = liveFanaticsLink(p);
   const title = team ? `${esc(p.sd || p.pl)} ${esc(String(p.mkk || p.mk).replace(/_/g, ' '))}${p.ln != null && !/moneyline/.test(String(p.mkk || p.mk)) ? ' ' + (p.ln > 0 && !/total/.test(String(p.mkk || p.mk)) ? '+' : '') + p.ln : ''}`
     : `${esc(p.pl)} <span class="dim">${esc(p.sd)} ${p.ln} ${esc((p.mk || '').replace(/_/g, ' '))}</span>`;
   return `<div class="lprow" data-lprow="${esc(row.k)}">
-    <div class="lptop"><div class="lpnm">${title}<div class="sub">${sico(row.lg.sp)}${esc(row.lg.sp)} \u00b7 ${esc(row.lg.g.ab || p.mu)} \u00b7 ${esc(box.det || 'live')}</div></div>
+    <div class="lptop"><div class="lpnm">${link?`<a class="live-fanatics-title" href="${esc(link)}" target="_blank" rel="noopener noreferrer" title="Open this selection at Fanatics; check the current live line and price">${title}</a>`:title}<div class="sub">${sico(row.lg.sp)}${esc(row.lg.sp)} \u00b7 ${esc(row.lg.g.ab || p.mu)} \u00b7 ${esc(box.det || 'live')}</div></div>
       <div class="lpbeat"><small>bet at</small><b>${amTxt(row.beat)}</b><small>or better</small></div></div>
     <div class="lvline">${L.html}</div>
     <div class="lpin"><input data-lpk="${esc(row.k)}" inputmode="numeric" autocomplete="off" placeholder="your price" value="${esc(price)}" aria-label="Your book's live price">
       <span class="lpv" data-lpv="${esc(row.k)}">${lpVerdict(row, price)}</span>
       <button class="lptrk" data-lptrk="${esc(row.k)}"${price ? '' : ' hidden'}>Track live</button></div>
+    ${link?`<a class="slipbtn" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open at Fanatics &#8599;</a><p class="dim">Feed-provided selection link. Check the current live line and price in Fanatics; this is not a verified live quote.</p>`:'<p class="dim">No Fanatics selection link for this exact line in the current feed. Open Fanatics manually.</p>'}
   </div>`;
 }
 let LPROWS = [];
@@ -17438,4 +17448,4 @@ window.G15LIVE = (() => {
 </body>
 </html>
 
-<!-- G15LIVE_SPEC 0b50c927c7e2ae52a92b1133278a7a4f5c7dbb21e5b440679c4d1edb602f7e7f -->
+<!-- G15LIVE_SPEC 52bd80c1842f7d6f47d1c55fb3394d0f458c8b82e1d771fc0954393a52f07356 -->
