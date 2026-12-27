@@ -7427,10 +7427,12 @@ function evidenceProvenancePanel(p){
     : '<tr><td colspan="11" class="dim">Fact-level source records are not yet attached to this board payload.</td></tr>';
   const quoteCell = (q,prefix) => {
     const odds=q[prefix+'_american_odds'];
+    const provider=q[prefix+'_source_id'];
     const published=q[prefix+'_source_published_at'];
     const retrieved=q[prefix+'_retrieved_at'];
     return `<td><b>${esc(has(odds) ? (Number(odds)>0?'+':'')+odds : 'not available')}</b>
-      <div class="dim">source: ${esc(stamp(published))}</div>
+      <div class="dim">feed: ${esc(show(provider))}</div>
+      <div class="dim">published: ${esc(stamp(published))}</div>
       <div class="dim">retrieved: ${esc(stamp(retrieved))}</div></td>`;
   };
   const priceRows = prices.length ? prices.map(q => `<tr>
