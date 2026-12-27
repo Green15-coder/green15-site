@@ -7389,6 +7389,38 @@ if (typeof document !== 'undefined') {
   });
 }
 
+/* Research evidence/provenance panel. Display-only: it deliberately
+   distinguishes fields present in the current board payload from facts
+   whose point-in-time source provenance is not yet attached. */
+function evidenceProvenancePanel(p){
+  const has = v => v !== undefined && v !== null && v !== '';
+  const quoteAge = has(p.at) ? ageText(p.at) : 'not supplied';
+  const books = has(p.bk) ? String(p.bk) : 'not supplied';
+  const model = has(p.mp) ? pctTxt(p.mp) : 'not supplied';
+  const market = has(p.fp) ? pctTxt(p.fp) : 'not supplied';
+  const edge = has(p.ed) ? (p.ed > 0 ? '+' : '') + (100*p.ed).toFixed(1) + ' pts' : 'not supplied';
+  const sample = has(p.dc) ? String(p.dc) + ' saved outcomes' : (has(p.n) ? String(p.n) + ' games in attached sample' : 'not supplied');
+  const start = startTxt(p) || 'not supplied';
+  const rows = [
+    ['Model probability', model, 'Model output is visible; model-version and feature-cutoff provenance are not attached here.'],
+    ['No-vig market probability', market, 'Market reference is visible; exact book, line, quote timestamp and accepted-price receipt are not exposed in this panel.'],
+    ['Displayed edge', edge, 'A displayed difference is not proof of positive expected value at an executable price.'],
+    ['Quote age', quoteAge, 'Relative age only; it does not establish the original capture timestamp or that the quote was available before start.'],
+    ['Books represented', books, 'Book count is not a substitute for book-level prices or a verified consensus snapshot.'],
+    ['Historical sample', sample, 'Sample count is shown where present; selection rules and independent holdout status must be checked in the research audit.'],
+    ['Event start', start, 'The event clock does not prove that every attached feature or price was observed before this time.'],
+    ['Injury / lineup snapshot', 'not verified in this payload', 'Current status displays elsewhere are not historical pregame snapshots.'],
+    ['Accepted execution price', 'not recorded here', 'Logged or displayed odds must not be treated as an accepted sportsbook receipt.'],
+    ['Settlement provenance', 'not verified in this payload', 'Research joins and official event/player identifiers remain subject to audit.']
+  ];
+  return `<div class="mbox" aria-label="Evidence provenance">
+    <div class="mhead">Evidence &amp; provenance <span class="dim">· display-only</span></div>
+    <div class="mnote">This panel separates what the current prop payload exposes from what still needs source-level proof. It does not change the pick, grade, rank, probability or stake.</div>
+    <div class="tscroll"><table><tbody>${rows.map(([k,v,n]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td><td class="dim">${esc(n)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="mnote"><b>Point-in-time status: unverified.</b> Do not interpret missing provenance as a neutral feature or a confirmed pregame fact.</div>
+  </div>`;
+}
+
 function detail(p, p0){
   const cur = SEC[p.i] === 'with' && p.kd === 'team' ? 'read' : SEC[p.i] || 'read';
   // card() writes this prop's Why box. Built first, so the Why section
@@ -7430,6 +7462,7 @@ function detail(p, p0){
     ${ruleNote(p)}
     ${cardHtml}
     ${nav}
+    ${evidenceProvenancePanel(p)}
     <div class="secbody">${body}</div>
     <button class="closecard" data-shut="1">close ${esc(p.pl)}</button>
   </div>`;
