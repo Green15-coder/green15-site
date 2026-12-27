@@ -7406,8 +7406,11 @@ function evidenceProvenancePanel(p){
     ['Market probability', pct(p.fp)],
     ['Displayed edge', has(p.ed) ? (p.ed>0?'+':'')+(100*p.ed).toFixed(1)+' pts' : 'not attached'],
     ['Event start', stamp(ev.event_start_at || p.ct)],
-    ['Model version', show(p.mv || ev.model_version)],
+    ['Prediction model version', show(p.mv || ev.model_version)],
+    ['Clover scoring version', show(p.csv || ev.clover_score_version)],
+    ['Pick grade version', show(p.gv || ev.grade_version)],
     ['Feature cutoff', stamp(p.fc || ev.feature_cutoff_at)],
+    ['Breakdown sample', has(p.n) ? p.n+' games in the attached research sample' : 'not attached'],
     ['Validation sample', has(validation.n) ? validation.n+' settled observations' : 'not attached'],
     ['Holdout status', show(validation.holdout_status)],
     ['Calibration status', show(validation.calibration_status)]
