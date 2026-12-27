@@ -7442,7 +7442,7 @@ function evidenceProvenancePanel(p){
     <div class="facts">${coverage.map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div>
     <div class="tscroll"><table><tbody>${summary.map(([k,v])=>`<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
     <div class="mhead">Fact-level source evidence</div>
-    <div class="tscroll"><table><thead><tr><th>Fact</th><th>Value</th><th>Source</th><th>Published</th><th>Retrieved</th><th>Point-in-time</th><th>Sample</th><th>Model version</th></tr></thead><tbody>${factRows}</tbody></table></div>
+    <div class="tscroll"><table><thead><tr><th>Fact</th><th>Value</th><th>Source</th><th>Published</th><th>Retrieved</th><th>Observed</th><th>Source report date</th><th>Point-in-time</th><th>Sample</th><th>Model version</th><th>Feature cutoff</th></tr></thead><tbody>${factRows}</tbody></table></div>
     <div class="mhead">Exact price history</div>
     <div class="tscroll"><table><thead><tr><th>Book</th><th>Market</th><th>Exact line</th><th>Side</th><th>American odds</th><th>First seen</th><th>Last seen</th><th>Source updated</th><th>Retrieved</th><th>Price quality</th><th>Accepted receipt</th></tr></thead><tbody>${priceRows}</tbody></table></div>
     <div class="mnote"><b>Execution status:</b> A verified pregame market quote is not proof that a sportsbook accepted the same line and odds. CLV must use the same book, exact line and market side; without an accepted receipt, it is market movement from first-seen—not bettor CLV.</div>
