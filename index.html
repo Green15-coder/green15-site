@@ -7432,9 +7432,9 @@ function evidenceProvenancePanel(p){
     <td>${esc(pct(q.closing_no_vig_selected))}</td><td>${esc(stamp(q.close_at))}</td>
     <td>${esc(stamp(q.first_seen_at))}</td><td>${esc(stamp(q.last_seen_at))}</td>
     <td>${esc(stamp(q.source_published_at))}</td><td>${esc(stamp(q.retrieved_at))}</td>
-    <td>${esc(show(q.price_quality))}</td>
+    <td>${esc(show(q.price_quality))}</td><td>${esc(show(q.no_vig_status))}</td>
     <td>${esc(q.accepted_price_receipt ? 'receipt attached' : 'no accepted-price receipt')}</td></tr>`).join('')
-    : '<tr><td colspan="15" class="dim">Exact book / line / American-odds history is not attached. A book count or displayed market probability is not an execution receipt.</td></tr>';
+    : '<tr><td colspan="16" class="dim">Exact book / line / American-odds history is not attached. A book count or displayed market probability is not an execution receipt.</td></tr>';
   const coverage = [
     ['Fact records', facts.length],
     ['Exact price observations', prices.length],
@@ -7449,7 +7449,7 @@ function evidenceProvenancePanel(p){
     <div class="mhead">Fact-level source evidence</div>
     <div class="tscroll"><table><thead><tr><th>Fact</th><th>Value</th><th>Source</th><th>Published</th><th>Retrieved</th><th>Observed</th><th>Source report date</th><th>Point-in-time</th><th>Sample</th><th>Model version</th><th>Feature cutoff</th></tr></thead><tbody>${factRows}</tbody></table></div>
     <div class="mhead">Exact price history</div>
-    <div class="tscroll"><table><thead><tr><th>Book</th><th>Market</th><th>Exact line</th><th>Side</th><th>American odds</th><th>Open no-vig</th><th>Current no-vig</th><th>Close no-vig</th><th>Close time</th><th>First seen</th><th>Last seen</th><th>Source updated</th><th>Retrieved</th><th>Price quality</th><th>Accepted receipt</th></tr></thead><tbody>${priceRows}</tbody></table></div>
+    <div class="tscroll"><table><thead><tr><th>Book</th><th>Market</th><th>Exact line</th><th>Side</th><th>American odds</th><th>Open no-vig</th><th>Current no-vig</th><th>Close no-vig</th><th>Close time</th><th>First seen</th><th>Last seen</th><th>Source updated</th><th>Retrieved</th><th>Price quality</th><th>No-vig status</th><th>Accepted receipt</th></tr></thead><tbody>${priceRows}</tbody></table></div>
     <div class="mnote"><b>Execution status:</b> A verified pregame market quote is not proof that a sportsbook accepted the same line and odds. CLV must use the same book, exact line and market side; without an accepted receipt, it is market movement from first-seen—not bettor CLV.</div>
   </div>`;
 }
