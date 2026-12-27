@@ -7389,6 +7389,82 @@ if (typeof document !== 'undefined') {
   });
 }
 
+/* Research evidence/provenance panel. Display-only: it deliberately
+   distinguishes fields present in the current board payload from facts
+   whose point-in-time source provenance is not yet attached. */
+function evidenceProvenancePanel(p){
+  const ev = p.ev && typeof p.ev === 'object' ? p.ev : (p.evidence && typeof p.evidence === 'object' ? p.evidence : {});
+  const has = v => v !== undefined && v !== null && v !== '';
+  const show = v => has(v) ? String(v) : 'not attached';
+  const stamp = v => has(v) ? String(v).replace('T',' ').replace('Z',' UTC') : 'not attached';
+  const pct = v => has(v) && Number.isFinite(Number(v)) ? (100*Number(v)).toFixed(1)+'%' : 'not attached';
+  const facts = Array.isArray(ev.facts) ? ev.facts : [];
+  const prices = Array.isArray(p.px) ? p.px : (Array.isArray(ev.prices) ? ev.prices : []);
+  const validation = p.val && typeof p.val === 'object' ? p.val : (ev.validation && typeof ev.validation === 'object' ? ev.validation : {});
+  const summary = [
+    ['Model probability', pct(p.mp)],
+    ['Market probability', pct(p.fp)],
+    ['Displayed edge', has(p.ed) ? (p.ed>0?'+':'')+(100*p.ed).toFixed(1)+' pts' : 'not attached'],
+    ['Event start', stamp(ev.event_start_at || p.ct)],
+    ['Prediction model version', show(p.mv || ev.model_version)],
+    ['Clover scoring version', show(p.csv || ev.clover_score_version)],
+    ['Pick grade version', show(p.gv || ev.grade_version)],
+    ['Feature cutoff', stamp(p.fc || ev.feature_cutoff_at)],
+    ['Breakdown sample', has(p.n) ? p.n+' games in the attached research sample' : 'not attached'],
+    ['Validation sample', has(validation.n) ? validation.n+' settled observations' : 'not attached'],
+    ['Holdout status', show(validation.holdout_status)],
+    ['Calibration status', show(validation.calibration_status)]
+  ];
+  const factRows = facts.length ? facts.map(f => `<tr>
+    <td><b>${esc(show(f.label || f.field))}</b></td><td>${esc(show(f.value))}</td>
+    <td>${esc(show(f.source && (f.source.name || f.source.id)))}</td>
+    <td>${esc(stamp(f.published_at))}</td><td>${esc(stamp(f.retrieved_at))}</td>
+    <td>${esc(stamp(f.observed_at))}</td><td>${esc(show(f.source_report_date))}</td>
+    <td>${esc(show(f.point_in_time_status))}</td>
+    <td>${esc(show(f.sample_size && (f.sample_size.n+' '+(f.sample_size.unit||''))))}</td>
+    <td>${esc(show(f.model_version || p.mv || ev.model_version))}</td>
+    <td>${esc(stamp(f.feature_cutoff_at || p.fc))}</td></tr>`).join('')
+    : '<tr><td colspan="11" class="dim">Fact-level source records are not yet attached to this board payload.</td></tr>';
+  const quoteCell = (q,prefix) => {
+    const odds=q[prefix+'_american_odds'];
+    const provider=q[prefix+'_source_id'];
+    const published=q[prefix+'_source_published_at'];
+    const retrieved=q[prefix+'_retrieved_at'];
+    return `<td><b>${esc(has(odds) ? (Number(odds)>0?'+':'')+odds : 'not available')}</b>
+      <div class="dim">feed: ${esc(show(provider))}</div>
+      <div class="dim">published: ${esc(stamp(published))}</div>
+      <div class="dim">retrieved: ${esc(stamp(retrieved))}</div></td>`;
+  };
+  const priceRows = prices.length ? prices.map(q => `<tr>
+    <td>${esc(show(q.bookmaker))}</td><td>${esc(show(q.market))}</td><td>${esc(show(q.line))}</td>
+    <td>${esc(show(q.side))}</td>
+    ${quoteCell(q,'opening')}${quoteCell(q,'current')}${quoteCell(q,'closing')}
+    <td>${esc(pct(q.opening_no_vig_selected))}</td><td>${esc(pct(q.current_no_vig_selected))}</td>
+    <td>${esc(pct(q.closing_no_vig_selected))}</td>
+    <td>${esc(has(q.market_move_from_first_seen_points) ? (q.market_move_from_first_seen_points>0?'+':'')+q.market_move_from_first_seen_points+' pts' : 'not available')}</td>
+    <td>${esc(stamp(q.close_at))}</td><td>${esc(stamp(q.first_seen_at))}</td><td>${esc(stamp(q.last_seen_at))}</td>
+    <td>${esc(show(q.price_quality))}</td><td>${esc(show(q.no_vig_status))}</td>
+    <td>${esc(q.accepted_price_receipt ? 'receipt attached' : 'no accepted-price receipt')}</td></tr>`).join('')
+    : '<tr><td colspan="17" class="dim">Exact book / line / American-odds history is not attached. A book count or displayed market probability is not an execution receipt.</td></tr>';
+  const coverage = [
+    ['Fact records', facts.length],
+    ['Exact price observations', prices.length],
+    ['Accepted execution receipts', prices.filter(q=>q.accepted_price_receipt).length],
+    ['Pregame-verified facts', facts.filter(f=>f.point_in_time_status==='verified_pregame').length]
+  ];
+  return `<div class="mbox" aria-label="Evidence provenance">
+    <div class="mhead">Evidence &amp; provenance <span class="dim">· display-only</span></div>
+    <div class="mnote">Existing research panels remain unchanged. This layer audits the evidence behind them; missing source history is shown as missing, never silently inferred. It does not change a pick, grade, rank, probability or stake.</div>
+    <div class="facts">${coverage.map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div>
+    <div class="tscroll"><table><tbody>${summary.map(([k,v])=>`<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="mhead">Fact-level source evidence</div>
+    <div class="tscroll"><table><thead><tr><th>Fact</th><th>Value</th><th>Source</th><th>Published</th><th>Retrieved</th><th>Observed</th><th>Source report date</th><th>Point-in-time</th><th>Sample</th><th>Model version</th><th>Feature cutoff</th></tr></thead><tbody>${factRows}</tbody></table></div>
+    <div class="mhead">Exact price history</div>
+    <div class="tscroll"><table><thead><tr><th>Book</th><th>Market</th><th>Exact line</th><th>Side</th><th>Open quote (American / source / retrieved)</th><th>Current quote (American / source / retrieved)</th><th>Close quote (American / source / retrieved)</th><th>Open no-vig</th><th>Current no-vig</th><th>Close no-vig</th><th>Market move from first-seen</th><th>Close time</th><th>First seen</th><th>Last seen</th><th>Price quality</th><th>No-vig status</th><th>Accepted receipt</th></tr></thead><tbody>${priceRows}</tbody></table></div>
+    <div class="mnote"><b>Execution status:</b> A verified pregame market quote is not proof that a sportsbook accepted the same line and odds. CLV must use the same book, exact line and market side; without an accepted receipt, it is market movement from first-seen—not bettor CLV.</div>
+  </div>`;
+}
+
 function detail(p, p0){
   const cur = SEC[p.i] === 'with' && p.kd === 'team' ? 'read' : SEC[p.i] || 'read';
   // card() writes this prop's Why box. Built first, so the Why section
@@ -7430,6 +7506,7 @@ function detail(p, p0){
     ${ruleNote(p)}
     ${cardHtml}
     ${nav}
+    ${evidenceProvenancePanel(p)}
     <div class="secbody">${body}</div>
     <button class="closecard" data-shut="1">close ${esc(p.pl)}</button>
   </div>`;
