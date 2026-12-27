@@ -7393,21 +7393,21 @@ if (typeof document !== 'undefined') {
    distinguishes fields present in the current board payload from facts
    whose point-in-time source provenance is not yet attached. */
 function evidenceProvenancePanel(p){
-  const ev = p.evidence && typeof p.evidence === 'object' ? p.evidence : {};
+  const ev = p.ev && typeof p.ev === 'object' ? p.ev : (p.evidence && typeof p.evidence === 'object' ? p.evidence : {});
   const has = v => v !== undefined && v !== null && v !== '';
   const show = v => has(v) ? String(v) : 'not attached';
   const stamp = v => has(v) ? String(v).replace('T',' ').replace('Z',' UTC') : 'not attached';
   const pct = v => has(v) && Number.isFinite(Number(v)) ? (100*Number(v)).toFixed(1)+'%' : 'not attached';
   const facts = Array.isArray(ev.facts) ? ev.facts : [];
-  const prices = Array.isArray(ev.prices) ? ev.prices : [];
-  const validation = ev.validation && typeof ev.validation === 'object' ? ev.validation : {};
+  const prices = Array.isArray(p.px) ? p.px : (Array.isArray(ev.prices) ? ev.prices : []);
+  const validation = p.val && typeof p.val === 'object' ? p.val : (ev.validation && typeof ev.validation === 'object' ? ev.validation : {});
   const summary = [
     ['Model probability', pct(p.mp)],
     ['Market probability', pct(p.fp)],
     ['Displayed edge', has(p.ed) ? (p.ed>0?'+':'')+(100*p.ed).toFixed(1)+' pts' : 'not attached'],
-    ['Event start', stamp(ev.event_start_at || p.start_at)],
-    ['Model version', show(ev.model_version)],
-    ['Feature cutoff', stamp(ev.feature_cutoff_at)],
+    ['Event start', stamp(ev.event_start_at || p.ct)],
+    ['Model version', show(p.mv || ev.model_version)],
+    ['Feature cutoff', stamp(p.fc || ev.feature_cutoff_at)],
     ['Validation sample', has(validation.n) ? validation.n+' settled observations' : 'not attached'],
     ['Holdout status', show(validation.holdout_status)],
     ['Calibration status', show(validation.calibration_status)]
@@ -7417,7 +7417,7 @@ function evidenceProvenancePanel(p){
     <td>${esc(show(f.source && (f.source.name || f.source.id)))}</td>
     <td>${esc(stamp(f.published_at))}</td><td>${esc(stamp(f.retrieved_at))}</td>
     <td>${esc(show(f.point_in_time_status))}</td><td>${esc(show(f.sample_size && (f.sample_size.n+' '+(f.sample_size.unit||''))))}</td>
-    <td>${esc(show(f.model_version || ev.model_version))}</td></tr>`).join('')
+    <td>${esc(show(f.model_version || p.mv || ev.model_version))}</td></tr>`).join('')
     : '<tr><td colspan="8" class="dim">Fact-level source records are not yet attached to this board payload.</td></tr>';
   const priceRows = prices.length ? prices.map(q => `<tr>
     <td>${esc(show(q.bookmaker))}</td><td>${esc(show(q.market))}</td><td>${esc(show(q.line))}</td>
