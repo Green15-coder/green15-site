@@ -7419,9 +7419,12 @@ function evidenceProvenancePanel(p){
     <td><b>${esc(show(f.label || f.field))}</b></td><td>${esc(show(f.value))}</td>
     <td>${esc(show(f.source && (f.source.name || f.source.id)))}</td>
     <td>${esc(stamp(f.published_at))}</td><td>${esc(stamp(f.retrieved_at))}</td>
-    <td>${esc(show(f.point_in_time_status))}</td><td>${esc(show(f.sample_size && (f.sample_size.n+' '+(f.sample_size.unit||''))))}</td>
-    <td>${esc(show(f.model_version || p.mv || ev.model_version))}</td></tr>`).join('')
-    : '<tr><td colspan="8" class="dim">Fact-level source records are not yet attached to this board payload.</td></tr>';
+    <td>${esc(stamp(f.observed_at))}</td><td>${esc(show(f.source_report_date))}</td>
+    <td>${esc(show(f.point_in_time_status))}</td>
+    <td>${esc(show(f.sample_size && (f.sample_size.n+' '+(f.sample_size.unit||''))))}</td>
+    <td>${esc(show(f.model_version || p.mv || ev.model_version))}</td>
+    <td>${esc(stamp(f.feature_cutoff_at || p.fc))}</td></tr>`).join('')
+    : '<tr><td colspan="11" class="dim">Fact-level source records are not yet attached to this board payload.</td></tr>';
   const priceRows = prices.length ? prices.map(q => `<tr>
     <td>${esc(show(q.bookmaker))}</td><td>${esc(show(q.market))}</td><td>${esc(show(q.line))}</td>
     <td>${esc(show(q.side))}</td><td>${esc(has(q.odds_american) ? (Number(q.odds_american)>0?'+':'')+q.odds_american : 'not attached')}</td>
