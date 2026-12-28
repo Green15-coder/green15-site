@@ -2627,6 +2627,7 @@ window.G15A = (() => {
     return j;
   }
   async function token() { if (!(await needSb())) return null; const s = await sb.auth.getSession(); return s.data.session ? s.data.session.access_token : null; }
+  async function ping(kind, tab) { const t = await token(); return t ? call('ping', {kind, tab}, t) : {error: 'signed out'}; }
   // Phone alerts with the app closed: the g15-push function.
   async function push(body) {
     const t = await token().catch(() => null); if (!t) return {error: 'sign in first'};
@@ -2638,7 +2639,6 @@ window.G15A = (() => {
       return r.ok ? j : {error: r.status === 404 && !j.error ? 'not switched on yet' : j.error || 'HTTP ' + r.status};
     } catch (_) { return {error: 'no connection'}; } finally { clearTimeout(tm); }
   }
-  async function ping(kind, tab) { const t = await token(); return t ? call('ping', {kind, tab}, t) : {error: 'signed out'}; }
 
   async function open() {
     await loadSettings().catch(() => {});
@@ -3417,8 +3417,8 @@ window.G15A = (() => {
   // Installable app: a small network-first worker (see build_app.py).
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); } catch (_) {}
   start();
-  return {push, ready, tab, account, admin, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide, isAdm, realAdm, setView,
-    tier: () => tierNow(), simple: () => simpleOn(), tour, words};
+  return {ready, tab, account, admin, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide, isAdm, realAdm, setView,
+    tier: () => tierNow(), simple: () => simpleOn(), tour, words, push};
 })();
 </script>
 
