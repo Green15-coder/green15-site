@@ -1,10 +1,10 @@
 {
- "at": "2026-12-28T22:19:57+00:00",
- "mode": "weekly",
- "window_days": 33,
+ "at": "2026-12-29T19:52:48+00:00",
+ "mode": "daily",
+ "window_days": 28,
  "window": [
-  "2026-11-17",
-  "2026-12-28"
+  "2026-11-23",
+  "2026-12-29"
  ],
  "scorecard": {
   "rule": {
@@ -17,46 +17,35 @@
   },
   "d7": {
    "n": 140,
-   "w": 74,
-   "l": 66,
-   "hit": 52.9,
+   "w": 69,
+   "l": 71,
+   "hit": 49.3,
    "implied": 51.0,
-   "units": 5.8,
-   "roi": 4.14,
-   "clv": -0.17
+   "units": -4.49,
+   "roi": -3.21,
+   "clv": -0.29
   },
   "d28": {
    "n": 542,
-   "w": 295,
-   "l": 247,
-   "hit": 54.4,
+   "w": 292,
+   "l": 250,
+   "hit": 53.9,
    "implied": 50.7,
-   "units": 41.37,
-   "roi": 7.63,
-   "clv": 0.24
+   "units": 35.28,
+   "roi": 6.51,
+   "clv": 0.21
   },
   "window": {
-   "n": 642,
-   "w": 349,
-   "l": 293,
-   "hit": 54.4,
+   "n": 542,
+   "w": 292,
+   "l": 250,
+   "hit": 53.9,
    "implied": 50.7,
-   "units": 48.68,
-   "roi": 7.58,
-   "clv": 0.23
+   "units": 35.28,
+   "roi": 6.51,
+   "clv": 0.21
   },
   "days": [
-   {
-    "day": "2026-12-08",
-    "n": 20,
-    "w": 12,
-    "l": 8,
-    "hit": 60.0,
-    "implied": 49.1,
-    "units": 4.39,
-    "roi": 21.96,
-    "clv": 0.0
-   },
    {
     "day": "2026-12-09",
     "n": 20,
@@ -199,76 +188,56 @@
     "units": -0.39,
     "roi": -1.96,
     "clv": -2.63
+   },
+   {
+    "day": "2026-12-29",
+    "n": 20,
+    "w": 7,
+    "l": 13,
+    "hit": 35.0,
+    "implied": 50.8,
+    "units": -6.4,
+    "roi": -32.01,
+    "clv": -0.03
    }
-  ],
-  "sweep_live": {
-   "older": {
-    "n": 302,
-    "w": 169,
-    "l": 133,
-    "hit": 56.0,
-    "implied": 50.5,
-    "units": 32.85,
-    "roi": 10.88,
-    "clv": -0.23
-   },
-   "newer": {
-    "n": 340,
-    "w": 180,
-    "l": 160,
-    "hit": 52.9,
-    "implied": 50.9,
-    "units": 15.83,
-    "roi": 4.66,
-    "clv": 0.44
-   },
-   "no_best_day_roi": 6.11,
-   "older_days": [
-    "2026-11-17",
-    "2026-12-04"
-   ],
-   "newer_days": [
-    "2026-12-05",
-    "2026-12-28"
-   ]
-  }
+  ]
  },
  "calibration": [
   {
    "band": "0-50%",
-   "n": 55,
-   "said": 48.9,
-   "hit": 56.4,
-   "price": 46.4,
-   "brier_model": 0.2501,
-   "brier_price": 0.2537
+   "n": 43,
+   "said": 48.8,
+   "hit": 53.5,
+   "price": 46.3,
+   "brier_model": 0.2491,
+   "brier_price": 0.2515
   },
   {
    "band": "50-55%",
-   "n": 412,
+   "n": 352,
    "said": 53.0,
-   "hit": 55.1,
+   "hit": 55.4,
    "price": 50.0,
-   "brier_model": 0.2484,
-   "brier_price": 0.2503
+   "brier_model": 0.2481,
+   "brier_price": 0.25
   },
   {
    "band": "55-60%",
-   "n": 156,
+   "n": 131,
    "said": 56.5,
-   "hit": 51.3,
+   "hit": 50.4,
    "price": 53.2,
-   "brier_model": 0.2539,
-   "brier_price": 0.251
+   "brier_model": 0.2547,
+   "brier_price": 0.2507
   },
   {
    "band": "60-65%",
-   "n": 19,
+   "n": 16,
    "said": 61.5,
-   "hit": 57.9,
-   "price": 58.1,
-   "brier_model": 0.244,
-   "brier_price": 0.2421
+   "hit": 50.0,
+   "price": 58.2,
+   "brier_model": 0.2616,
+   "brier_price": 0.254
   }
  ],
  "shadows": [
@@ -329,26 +298,26 @@
    },
    "status": "watching",
    "forward": {
-    "days": 12,
+    "days": 13,
     "test": {
-     "n": 240,
-     "w": 126,
-     "l": 114,
-     "hit": 52.5,
+     "n": 260,
+     "w": 133,
+     "l": 127,
+     "hit": 51.2,
      "implied": 50.6,
-     "units": 9.95,
-     "roi": 4.15,
-     "clv": 0.45
+     "units": 3.59,
+     "roi": 1.38,
+     "clv": 0.36
     },
     "live": {
-     "n": 240,
-     "w": 126,
-     "l": 114,
-     "hit": 52.5,
+     "n": 260,
+     "w": 133,
+     "l": 127,
+     "hit": 51.2,
      "implied": 50.9,
-     "units": 9.42,
-     "roi": 3.93,
-     "clv": 0.36
+     "units": 3.02,
+     "roi": 1.16,
+     "clv": 0.32
     }
    }
   },
@@ -409,499 +378,90 @@
    },
    "status": "watching",
    "forward": {
-    "days": 12,
+    "days": 13,
     "test": {
-     "n": 240,
-     "w": 125,
-     "l": 115,
-     "hit": 52.1,
+     "n": 260,
+     "w": 132,
+     "l": 128,
+     "hit": 50.8,
      "implied": 50.4,
-     "units": 9.35,
-     "roi": 3.9,
-     "clv": 0.3
+     "units": 2.99,
+     "roi": 1.15,
+     "clv": 0.22
     },
     "live": {
-     "n": 240,
-     "w": 126,
-     "l": 114,
-     "hit": 52.5,
+     "n": 260,
+     "w": 133,
+     "l": 127,
+     "hit": 51.2,
      "implied": 50.9,
-     "units": 9.42,
-     "roi": 3.93,
-     "clv": 0.36
+     "units": 3.02,
+     "roi": 1.16,
+     "clv": 0.32
     }
    }
   }
  ],
- "sweep_top": [
-  {
-   "id": "b2_v04_p-130_120_r6",
-   "cfg": {
-    "min_books": 2,
-    "max_value": 0.04,
-    "min_price": -130,
-    "max_price": 120,
-    "rot_max": 6
-   },
-   "what": "books 2 (now 3), value cap 4 points (now 6 points), lowest price -130 (now -150), NBA minutes rank 6 (now 7)",
-   "older": {
-    "n": 302,
-    "w": 172,
-    "l": 130,
-    "hit": 57.0,
-    "implied": 50.5,
-    "units": 38.18,
-    "roi": 12.64,
-    "clv": -0.34
-   },
-   "newer": {
-    "n": 340,
-    "w": 185,
-    "l": 155,
-    "hit": 54.4,
-    "implied": 50.5,
-    "units": 28.06,
-    "roi": 8.25,
-    "clv": 0.33
-   },
-   "no_best_day_roi": 8.84,
-   "passes": false,
-   "edge": 1.76
-  },
-  {
-   "id": "b2_v04_p-150_120_r6",
-   "cfg": {
-    "min_books": 2,
-    "max_value": 0.04,
-    "min_price": -150,
-    "max_price": 120,
-    "rot_max": 6
-   },
-   "what": "books 2 (now 3), value cap 4 points (now 6 points), NBA minutes rank 6 (now 7)",
-   "older": {
-    "n": 302,
-    "w": 172,
-    "l": 130,
-    "hit": 57.0,
-    "implied": 50.7,
-    "units": 36.64,
-    "roi": 12.13,
-    "clv": -0.27
-   },
-   "newer": {
-    "n": 340,
-    "w": 187,
-    "l": 153,
-    "hit": 55.0,
-    "implied": 50.7,
-    "units": 29.86,
-    "roi": 8.78,
-    "clv": 0.51
-   },
-   "no_best_day_roi": 9.13,
-   "passes": false,
-   "edge": 1.25
-  },
-  {
-   "id": "b3_v04_p-130_120_r6",
-   "cfg": {
-    "min_books": 3,
-    "max_value": 0.04,
-    "min_price": -130,
-    "max_price": 120,
-    "rot_max": 6
-   },
-   "what": "value cap 4 points (now 6 points), lowest price -130 (now -150), NBA minutes rank 6 (now 7)",
-   "older": {
-    "n": 302,
-    "w": 171,
-    "l": 131,
-    "hit": 56.6,
-    "implied": 50.6,
-    "units": 35.75,
-    "roi": 11.84,
-    "clv": -0.3
-   },
-   "newer": {
-    "n": 340,
-    "w": 187,
-    "l": 153,
-    "hit": 55.0,
-    "implied": 50.7,
-    "units": 30.8,
-    "roi": 9.06,
-    "clv": 0.45
-   },
-   "no_best_day_roi": 8.87,
-   "passes": false,
-   "edge": 0.96
-  },
-  {
-   "id": "b4_v04_p-150_120_r6",
-   "cfg": {
-    "min_books": 4,
-    "max_value": 0.04,
-    "min_price": -150,
-    "max_price": 120,
-    "rot_max": 6
-   },
-   "what": "books 4 (now 3), value cap 4 points (now 6 points), NBA minutes rank 6 (now 7)",
-   "older": {
-    "n": 301,
-    "w": 171,
-    "l": 130,
-    "hit": 56.8,
-    "implied": 50.8,
-    "units": 35.23,
-    "roi": 11.7,
-    "clv": -0.53
-   },
-   "newer": {
-    "n": 340,
-    "w": 185,
-    "l": 155,
-    "hit": 54.4,
-    "implied": 51.2,
-    "units": 21.98,
-    "roi": 6.46,
-    "clv": 0.49
-   },
-   "no_best_day_roi": 7.43,
-   "passes": false,
-   "edge": 0.82
-  },
-  {
-   "id": "b4_v04_p-130_120_r6",
-   "cfg": {
-    "min_books": 4,
-    "max_value": 0.04,
-    "min_price": -130,
-    "max_price": 120,
-    "rot_max": 6
-   },
-   "what": "books 4 (now 3), value cap 4 points (now 6 points), lowest price -130 (now -150), NBA minutes rank 6 (now 7)",
-   "older": {
-    "n": 301,
-    "w": 170,
-    "l": 131,
-    "hit": 56.5,
-    "implied": 50.6,
-    "units": 34.33,
-    "roi": 11.41,
-    "clv": -0.59
-   },
-   "newer": {
-    "n": 340,
-    "w": 183,
-    "l": 157,
-    "hit": 53.8,
-    "implied": 50.9,
-    "units": 19.91,
-    "roi": 5.86,
-    "clv": 0.39
-   },
-   "no_best_day_roi": 6.96,
-   "passes": false,
-   "edge": 0.53
-  },
-  {
-   "id": "b3_v04_p-150_120_r6",
-   "cfg": {
-    "min_books": 3,
-    "max_value": 0.04,
-    "min_price": -150,
-    "max_price": 120,
-    "rot_max": 6
-   },
-   "what": "value cap 4 points (now 6 points), NBA minutes rank 6 (now 7)",
-   "older": {
-    "n": 302,
-    "w": 171,
-    "l": 131,
-    "hit": 56.6,
-    "implied": 50.8,
-    "units": 34.16,
-    "roi": 11.31,
-    "clv": -0.22
-   },
-   "newer": {
-    "n": 340,
-    "w": 188,
-    "l": 152,
-    "hit": 55.3,
-    "implied": 50.9,
-    "units": 31.37,
-    "roi": 9.23,
-    "clv": 0.61
-   },
-   "no_best_day_roi": 9.05,
-   "passes": false,
-   "edge": 0.43
-  },
-  {
-   "id": "b2_v06_p-130_120_r6",
-   "cfg": {
-    "min_books": 2,
-    "max_value": 0.06,
-    "min_price": -130,
-    "max_price": 120,
-    "rot_max": 6
-   },
-   "what": "books 2 (now 3), lowest price -130 (now -150), NBA minutes rank 6 (now 7)",
-   "older": {
-    "n": 302,
-    "w": 168,
-    "l": 134,
-    "hit": 55.6,
-    "implied": 50.2,
-    "units": 31.97,
-    "roi": 10.59,
-    "clv": -0.37
-   },
-   "newer": {
-    "n": 340,
-    "w": 179,
-    "l": 161,
-    "hit": 52.6,
-    "implied": 50.4,
-    "units": 16.71,
-    "roi": 4.92,
-    "clv": 0.36
-   },
-   "no_best_day_roi": 6.34,
-   "passes": false,
-   "edge": -0.29
-  },
-  {
-   "id": "b3_v08_p-150_120_r7",
-   "cfg": {
-    "min_books": 3,
-    "max_value": 0.08,
-    "min_price": -150,
-    "max_price": 120,
-    "rot_max": 7
-   },
-   "what": "value cap 8 points (now 6 points)",
-   "older": {
-    "n": 302,
-    "w": 168,
-    "l": 134,
-    "hit": 55.6,
-    "implied": 50.4,
-    "units": 30.89,
-    "roi": 10.23,
-    "clv": -0.21
-   },
-   "newer": {
-    "n": 340,
-    "w": 180,
-    "l": 160,
-    "hit": 52.9,
-    "implied": 50.9,
-    "units": 15.83,
-    "roi": 4.66,
-    "clv": 0.44
-   },
-   "no_best_day_roi": 5.8,
-   "passes": false,
-   "edge": -0.65
-  },
-  {
-   "id": "b3_v06_p-150_120_r8",
-   "cfg": {
-    "min_books": 3,
-    "max_value": 0.06,
-    "min_price": -150,
-    "max_price": 120,
-    "rot_max": 8
-   },
-   "what": "NBA minutes rank 8 (now 7)",
-   "older": {
-    "n": 302,
-    "w": 168,
-    "l": 134,
-    "hit": 55.6,
-    "implied": 50.4,
-    "units": 30.82,
-    "roi": 10.21,
-    "clv": -0.23
-   },
-   "newer": {
-    "n": 340,
-    "w": 183,
-    "l": 157,
-    "hit": 53.8,
-    "implied": 50.9,
-    "units": 21.62,
-    "roi": 6.36,
-    "clv": 0.58
-   },
-   "no_best_day_roi": 6.69,
-   "passes": false,
-   "edge": -0.67
-  },
-  {
-   "id": "b3_v06_p-150_120_r6",
-   "cfg": {
-    "min_books": 3,
-    "max_value": 0.06,
-    "min_price": -150,
-    "max_price": 120,
-    "rot_max": 6
-   },
-   "what": "NBA minutes rank 6 (now 7)",
-   "older": {
-    "n": 302,
-    "w": 168,
-    "l": 134,
-    "hit": 55.6,
-    "implied": 50.4,
-    "units": 30.76,
-    "roi": 10.19,
-    "clv": -0.27
-   },
-   "newer": {
-    "n": 340,
-    "w": 181,
-    "l": 159,
-    "hit": 53.2,
-    "implied": 50.8,
-    "units": 18.0,
-    "roi": 5.3,
-    "clv": 0.46
-   },
-   "no_best_day_roi": 6.13,
-   "passes": false,
-   "edge": -0.69
-  },
-  {
-   "id": "b2_v04_p-130_120_r7",
-   "cfg": {
-    "min_books": 2,
-    "max_value": 0.04,
-    "min_price": -130,
-    "max_price": 120,
-    "rot_max": 7
-   },
-   "what": "books 2 (now 3), value cap 4 points (now 6 points), lowest price -130 (now -150)",
-   "older": {
-    "n": 302,
-    "w": 168,
-    "l": 134,
-    "hit": 55.6,
-    "implied": 50.5,
-    "units": 30.29,
-    "roi": 10.03,
-    "clv": -0.28
-   },
-   "newer": {
-    "n": 340,
-    "w": 182,
-    "l": 158,
-    "hit": 53.5,
-    "implied": 50.5,
-    "units": 21.82,
-    "roi": 6.42,
-    "clv": 0.31
-   },
-   "no_best_day_roi": 6.64,
-   "passes": false,
-   "edge": -0.85
-  },
-  {
-   "id": "b4_v04_p-130_120_r7",
-   "cfg": {
-    "min_books": 4,
-    "max_value": 0.04,
-    "min_price": -130,
-    "max_price": 120,
-    "rot_max": 7
-   },
-   "what": "books 4 (now 3), value cap 4 points (now 6 points), lowest price -130 (now -150)",
-   "older": {
-    "n": 301,
-    "w": 168,
-    "l": 133,
-    "hit": 55.8,
-    "implied": 50.6,
-    "units": 30.07,
-    "roi": 9.99,
-    "clv": -0.51
-   },
-   "newer": {
-    "n": 340,
-    "w": 181,
-    "l": 159,
-    "hit": 53.2,
-    "implied": 50.9,
-    "units": 16.13,
-    "roi": 4.74,
-    "clv": 0.36
-   },
-   "no_best_day_roi": 5.41,
-   "passes": false,
-   "edge": -0.89
-  }
- ],
- "sweep_tested": 161,
+ "sweep_top": [],
+ "sweep_tested": 0,
  "boxes": {
   "singles_all": {
    "since": "2026-11-17",
-   "days": 33,
-   "n": 642,
-   "w": 349,
-   "l": 293,
-   "units": 48.68,
-   "roi": 7.58,
-   "bank_full": 163.53,
-   "bank_fifth": 47.37,
-   "flat30": 99.13,
+   "days": 34,
+   "n": 662,
+   "w": 356,
+   "l": 306,
+   "units": 42.28,
+   "roi": 6.39,
+   "bank_full": 111.17,
+   "bank_fifth": 44.36,
+   "flat30": 89.52,
    "clv": {
-    "n": 232,
-    "avg": 0.23,
-    "beat": 105,
-    "lost": 103
+    "n": 251,
+    "avg": 0.21,
+    "beat": 112,
+    "lost": 115
    }
   },
   "rr": {
    "since": "2026-11-17",
-   "days": 28,
-   "staked": 560.0,
-   "profit": -57.9,
-   "roi": -10.3,
+   "days": 29,
+   "staked": 580.0,
+   "profit": -74.3,
+   "roi": -12.8,
    "up": 7,
-   "no_best2": -266.66
+   "no_best2": -283.06
   },
   "rr8": {
    "since": "2026-11-17",
-   "days": 27,
-   "staked": 540.0,
-   "profit": 194.3,
-   "roi": 36.0,
+   "days": 28,
+   "staked": 560.0,
+   "profit": 174.3,
+   "roi": 31.1,
    "up": 12,
-   "no_best2": -61.69
+   "no_best2": -81.69
   },
   "rr10": {
    "since": "2026-11-17",
-   "days": 25,
-   "staked": 500.0,
-   "profit": 701.41,
-   "roi": 140.3,
+   "days": 26,
+   "staked": 520.0,
+   "profit": 681.41,
+   "roi": 131.0,
    "up": 9,
-   "no_best2": 274.44,
+   "no_best2": 254.44,
    "steps": [
     {
      "step": 0.05,
-     "profit": 865.78,
-     "staked": 641.49,
-     "roi": 135.0,
+     "profit": 834.75,
+     "staked": 672.51,
+     "roi": 124.1,
      "next": 31.03
     },
     {
      "step": 0.1,
-     "profit": 1075.24,
-     "staked": 826.83,
-     "roi": 130.0,
+     "profit": 1028.08,
+     "staked": 873.99,
+     "roi": 117.6,
      "next": 47.16
     }
    ]
@@ -909,30 +469,30 @@
   "shadow_boxes": {
    "sh600r": {
     "since": "2026-11-17",
-    "days": 27,
-    "staked": 540.0,
-    "profit": 132.69,
-    "roi": 24.6,
-    "up": 9,
-    "no_best2": -57.82
+    "days": 28,
+    "staked": 560.0,
+    "profit": 193.98,
+    "roi": 34.6,
+    "up": 11,
+    "no_best2": 3.47
    },
    "sh600p": {
     "since": "2026-11-17",
-    "days": 25,
-    "staked": 500.0,
-    "profit": 330.28,
-    "roi": 66.1,
+    "days": 26,
+    "staked": 520.0,
+    "profit": 310.28,
+    "roi": 59.7,
     "up": 16,
-    "no_best2": 114.11
+    "no_best2": 94.11
    },
    "sh1500": {
     "since": "2026-11-17",
-    "days": 25,
-    "staked": 500.0,
-    "profit": 450.61,
-    "roi": 90.1,
+    "days": 26,
+    "staked": 520.0,
+    "profit": 430.61,
+    "roi": 82.8,
     "up": 16,
-    "no_best2": 21.68
+    "no_best2": 1.68
    }
   }
  },
