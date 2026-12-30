@@ -1,10 +1,10 @@
 {
- "at": "2026-12-29T19:52:48+00:00",
+ "at": "2026-12-30T19:26:20+00:00",
  "mode": "daily",
  "window_days": 28,
  "window": [
-  "2026-11-23",
-  "2026-12-29"
+  "2026-11-24",
+  "2026-12-30"
  ],
  "scorecard": {
   "rule": {
@@ -17,46 +17,35 @@
   },
   "d7": {
    "n": 140,
-   "w": 69,
-   "l": 71,
-   "hit": 49.3,
-   "implied": 51.0,
-   "units": -4.49,
-   "roi": -3.21,
-   "clv": -0.29
+   "w": 65,
+   "l": 75,
+   "hit": 46.4,
+   "implied": 50.9,
+   "units": -11.9,
+   "roi": -8.5,
+   "clv": -0.32
   },
   "d28": {
    "n": 542,
-   "w": 292,
-   "l": 250,
-   "hit": 53.9,
+   "w": 290,
+   "l": 252,
+   "hit": 53.5,
    "implied": 50.7,
-   "units": 35.28,
-   "roi": 6.51,
-   "clv": 0.21
+   "units": 31.48,
+   "roi": 5.81,
+   "clv": 0.17
   },
   "window": {
    "n": 542,
-   "w": 292,
-   "l": 250,
-   "hit": 53.9,
+   "w": 290,
+   "l": 252,
+   "hit": 53.5,
    "implied": 50.7,
-   "units": 35.28,
-   "roi": 6.51,
-   "clv": 0.21
+   "units": 31.48,
+   "roi": 5.81,
+   "clv": 0.17
   },
   "days": [
-   {
-    "day": "2026-12-09",
-    "n": 20,
-    "w": 10,
-    "l": 10,
-    "hit": 50.0,
-    "implied": 51.2,
-    "units": -0.42,
-    "roi": -2.1,
-    "clv": null
-   },
    {
     "day": "2026-12-17",
     "n": 20,
@@ -195,49 +184,60 @@
     "w": 7,
     "l": 13,
     "hit": 35.0,
-    "implied": 50.8,
+    "implied": 50.6,
     "units": -6.4,
     "roi": -32.01,
-    "clv": -0.03
+    "clv": 0.06
+   },
+   {
+    "day": "2026-12-30",
+    "n": 20,
+    "w": 10,
+    "l": 10,
+    "hit": 50.0,
+    "implied": 49.9,
+    "units": -0.04,
+    "roi": -0.22,
+    "clv": -0.52
    }
   ]
  },
  "calibration": [
   {
    "band": "0-50%",
-   "n": 43,
-   "said": 48.8,
-   "hit": 53.5,
-   "price": 46.3,
-   "brier_model": 0.2491,
-   "brier_price": 0.2515
+   "n": 41,
+   "said": 48.9,
+   "hit": 51.2,
+   "price": 46.4,
+   "brier_model": 0.248,
+   "brier_price": 0.2495
   },
   {
    "band": "50-55%",
-   "n": 352,
+   "n": 359,
    "said": 53.0,
-   "hit": 55.4,
+   "hit": 55.2,
    "price": 50.0,
-   "brier_model": 0.2481,
-   "brier_price": 0.25
+   "brier_model": 0.2478,
+   "brier_price": 0.2499
   },
   {
    "band": "55-60%",
-   "n": 131,
-   "said": 56.5,
-   "hit": 50.4,
+   "n": 128,
+   "said": 56.4,
+   "hit": 50.0,
    "price": 53.2,
    "brier_model": 0.2547,
    "brier_price": 0.2507
   },
   {
    "band": "60-65%",
-   "n": 16,
-   "said": 61.5,
+   "n": 14,
+   "said": 61.7,
    "hit": 50.0,
    "price": 58.2,
-   "brier_model": 0.2616,
-   "brier_price": 0.254
+   "brier_model": 0.2618,
+   "brier_price": 0.2539
   }
  ],
  "shadows": [
@@ -296,28 +296,28 @@
      "clv": 0.14
     }
    },
-   "status": "watching",
+   "status": "dropped",
    "forward": {
-    "days": 13,
+    "days": 14,
     "test": {
-     "n": 260,
-     "w": 133,
-     "l": 127,
-     "hit": 51.2,
+     "n": 280,
+     "w": 142,
+     "l": 138,
+     "hit": 50.7,
      "implied": 50.6,
-     "units": 3.59,
-     "roi": 1.38,
-     "clv": 0.36
+     "units": 1.35,
+     "roi": 0.48,
+     "clv": 0.33
     },
     "live": {
-     "n": 260,
-     "w": 133,
-     "l": 127,
-     "hit": 51.2,
-     "implied": 50.9,
-     "units": 3.02,
-     "roi": 1.16,
-     "clv": 0.32
+     "n": 280,
+     "w": 143,
+     "l": 137,
+     "hit": 51.1,
+     "implied": 50.8,
+     "units": 2.98,
+     "roi": 1.06,
+     "clv": 0.25
     }
    }
   },
@@ -376,28 +376,28 @@
      "clv": 0.14
     }
    },
-   "status": "watching",
+   "status": "dropped",
    "forward": {
-    "days": 13,
+    "days": 14,
     "test": {
-     "n": 260,
-     "w": 132,
-     "l": 128,
-     "hit": 50.8,
+     "n": 280,
+     "w": 141,
+     "l": 139,
+     "hit": 50.4,
      "implied": 50.4,
-     "units": 2.99,
-     "roi": 1.15,
-     "clv": 0.22
+     "units": 0.75,
+     "roi": 0.27,
+     "clv": 0.21
     },
     "live": {
-     "n": 260,
-     "w": 133,
-     "l": 127,
-     "hit": 51.2,
-     "implied": 50.9,
-     "units": 3.02,
-     "roi": 1.16,
-     "clv": 0.32
+     "n": 280,
+     "w": 143,
+     "l": 137,
+     "hit": 51.1,
+     "implied": 50.8,
+     "units": 2.98,
+     "roi": 1.06,
+     "clv": 0.25
     }
    }
   }
@@ -407,61 +407,61 @@
  "boxes": {
   "singles_all": {
    "since": "2026-11-17",
-   "days": 34,
-   "n": 662,
-   "w": 356,
-   "l": 306,
-   "units": 42.28,
-   "roi": 6.39,
-   "bank_full": 111.17,
-   "bank_fifth": 44.36,
-   "flat30": 89.52,
+   "days": 35,
+   "n": 682,
+   "w": 366,
+   "l": 316,
+   "units": 42.24,
+   "roi": 6.19,
+   "bank_full": 110.92,
+   "bank_fifth": 44.34,
+   "flat30": 89.46,
    "clv": {
-    "n": 251,
-    "avg": 0.21,
-    "beat": 112,
-    "lost": 115
+    "n": 268,
+    "avg": 0.17,
+    "beat": 116,
+    "lost": 122
    }
   },
   "rr": {
    "since": "2026-11-17",
-   "days": 29,
-   "staked": 580.0,
-   "profit": -74.3,
-   "roi": -12.8,
-   "up": 7,
-   "no_best2": -283.06
+   "days": 30,
+   "staked": 600.0,
+   "profit": -34.28,
+   "roi": -5.7,
+   "up": 8,
+   "no_best2": -243.04
   },
   "rr8": {
    "since": "2026-11-17",
-   "days": 28,
-   "staked": 560.0,
-   "profit": 174.3,
-   "roi": 31.1,
+   "days": 29,
+   "staked": 580.0,
+   "profit": 154.3,
+   "roi": 26.6,
    "up": 12,
-   "no_best2": -81.69
+   "no_best2": -101.69
   },
   "rr10": {
    "since": "2026-11-17",
-   "days": 26,
-   "staked": 520.0,
-   "profit": 681.41,
-   "roi": 131.0,
+   "days": 27,
+   "staked": 540.0,
+   "profit": 661.41,
+   "roi": 122.5,
    "up": 9,
-   "no_best2": 254.44,
+   "no_best2": 234.44,
    "steps": [
     {
      "step": 0.05,
-     "profit": 834.75,
-     "staked": 672.51,
-     "roi": 124.1,
+     "profit": 803.73,
+     "staked": 703.54,
+     "roi": 114.2,
      "next": 31.03
     },
     {
      "step": 0.1,
-     "profit": 1028.08,
-     "staked": 873.99,
-     "roi": 117.6,
+     "profit": 980.92,
+     "staked": 921.15,
+     "roi": 106.5,
      "next": 47.16
     }
    ]
@@ -469,30 +469,30 @@
   "shadow_boxes": {
    "sh600r": {
     "since": "2026-11-17",
-    "days": 28,
-    "staked": 560.0,
-    "profit": 193.98,
-    "roi": 34.6,
+    "days": 29,
+    "staked": 580.0,
+    "profit": 173.98,
+    "roi": 30.0,
     "up": 11,
-    "no_best2": 3.47
+    "no_best2": -16.53
    },
    "sh600p": {
     "since": "2026-11-17",
-    "days": 26,
-    "staked": 520.0,
-    "profit": 310.28,
-    "roi": 59.7,
-    "up": 16,
-    "no_best2": 94.11
+    "days": 27,
+    "staked": 540.0,
+    "profit": 323.48,
+    "roi": 59.9,
+    "up": 17,
+    "no_best2": 107.31
    },
    "sh1500": {
     "since": "2026-11-17",
-    "days": 26,
-    "staked": 520.0,
-    "profit": 430.61,
-    "roi": 82.8,
-    "up": 16,
-    "no_best2": 1.68
+    "days": 27,
+    "staked": 540.0,
+    "profit": 433.01,
+    "roi": 80.2,
+    "up": 17,
+    "no_best2": 4.08
    }
   }
  },
