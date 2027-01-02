@@ -2437,7 +2437,7 @@ html[data-g15plan="1"] .tray{display:none}
 .grd.early{opacity:.78}.grtag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px dashed var(--rule)}
 .grd summary{flex-wrap:wrap}.grv,.grm,.grtag{white-space:nowrap}.grm{font-size:11.5px;font-weight:700}.grm.dn{color:var(--dn-ink,#9e0e42)}.grd li.sum{list-style:none;margin-left:-18px;font-weight:700}
 .grtk{margin:6px 0 4px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;font-size:13px}
-.grtkw{margin-top:3px}.grsim{font-size:12.5px;margin:6px 0}.grsim p{margin:2px 0}.grk{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:4px;font-size:12.5px}.htrow{padding:7px 0;border-bottom:1px solid var(--rule);font-size:13px}.grtag.dn{color:var(--dn-ink,#9e0e42)}.gph{margin:10px 0 2px;font-size:14px}.pksim{margin:6px 0;font-size:12.5px}.pkcutb{margin-left:6px;padding:1px 8px;font-size:11px}.pkcutleg{opacity:.6}.gpn{font-size:12px;margin:2px 0 6px}.gpg{margin:8px 0}.gsn{font-size:12px;font-weight:700;margin:2px 0}.gsn.dn{color:var(--dn-ink,#9e0e42)}.gsn.up{color:#1f8a4c}.gscript{margin:6px 0;font-size:12.5px;line-height:1.45}.gscript .grv{margin-right:4px}.grv.warn{color:#8a5a00;border-color:#d9a400}.grc{font-weight:700}.grc.good{color:#1f8a4c}.grc.behind{color:#c2185b}.grc.critical{color:#b3123f;text-decoration:underline}
+.grtkw{margin-top:3px}.grsim{font-size:12.5px;margin:6px 0}.grsim p{margin:2px 0}.grk{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:4px;font-size:12.5px}.htrow{padding:7px 0;border-bottom:1px solid var(--rule);font-size:13px}.gspots{margin-bottom:14px}.gsgame{margin:10px 0 14px}.gsgame h3{font-size:13px;margin:10px 0 2px}.gswhy{margin:3px 0 0 16px;padding:0;font-size:12.5px;line-height:1.4}.grtag.dn{color:var(--dn-ink,#9e0e42)}.gph{margin:10px 0 2px;font-size:14px}.pksim{margin:6px 0;font-size:12.5px}.pkcutb{margin-left:6px;padding:1px 8px;font-size:11px}.pkcutleg{opacity:.6}.gpn{font-size:12px;margin:2px 0 6px}.gpg{margin:8px 0}.gsn{font-size:12px;font-weight:700;margin:2px 0}.gsn.dn{color:var(--dn-ink,#9e0e42)}.gsn.up{color:#1f8a4c}.gscript{margin:6px 0;font-size:12.5px;line-height:1.45}.gscript .grv{margin-right:4px}.grv.warn{color:#8a5a00;border-color:#d9a400}.grc{font-weight:700}.grc.good{color:#1f8a4c}.grc.behind{color:#c2185b}.grc.critical{color:#b3123f;text-decoration:underline}
 /* APPEARANCE (owner request 2026-12-30): game extras off, calm mode, larger text. */
 html[data-g15game="off"] .g15q,html[data-g15game="off"] .g15th,html[data-g15game="off"] .g15mis,
 html[data-g15game="off"] #g15lvl,html[data-g15game="off"] .g15toast{display:none!important}
@@ -2540,7 +2540,6 @@ window.G15A = (() => {
     if (cur && cur.classList.contains('adm-only') && !isAdm()) { const bd = document.querySelector('nav.tabs [data-tab="board"]'); if (bd) bd.click(); }
     try { window.G15THEME && (G15THEME.banners(), G15THEME.dots(), G15THEME.strip()); } catch (_) {}
     applyTier();
-    window.dispatchEvent(new Event('g15:access'));
   }
   function setView(v) {
     try { localStorage.setItem('g15view', v === 'viewer' ? 'viewer' : 'admin'); } catch (_) {}
@@ -2686,17 +2685,6 @@ window.G15A = (() => {
     return j;
   }
   async function token() { if (!(await needSb())) return null; const s = await sb.auth.getSession(); return s.data.session ? s.data.session.access_token : null; }
-  async function liveLab(body) {
-    if (!realAdm() || viewing() || !(await needSb())) return {error:'admin_only', unauthorized:true};
-    const t=await token(); if(!t)return {error:'sign_in_required',unauthorized:true};
-    try {
-      const r=await fetch(SB_URL+'/functions/v1/g15-live-lab',{method:'POST',cache:'no-store',
-        headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+t},body:JSON.stringify(body)});
-      let j={};try{j=await r.json();}catch(_){}
-      if(!r.ok)return {error:j.error||'Private live tool unavailable',unauthorized:r.status===401||r.status===403,pause:j.pause,budget:j.budget,status:r.status};
-      return j;
-    } catch(_){return {error:'Private live tool unavailable'};}
-  }
   async function ping(kind, tab) { const t = await token(); return t ? call('ping', {kind, tab}, t) : {error: 'signed out'}; }
   // Phone alerts with the app closed: the g15-push function.
   async function push(body, fn = 'g15-push', ms = 15000) {
@@ -3488,7 +3476,7 @@ window.G15A = (() => {
   // Installable app: a small network-first worker (see build_app.py).
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); } catch (_) {}
   start();
-  return {ready, tab, account, admin, liveLab, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide, isAdm, realAdm, setView,
+  return {ready, tab, account, admin, me: () => ME, quests, claimQuest, burst, toast, pts: () => PTS, decisions, decide, isAdm, realAdm, setView,
     tier: () => tierNow(), simple: () => simpleOn(), tour, words, live: b => push(b, 'g15-live-prices', 45000), push};
 })();
 </script>
@@ -3637,7 +3625,6 @@ window.G15A = (() => {
 
 <!-- ───────────────────────── TODAY ──────────────────────── -->
 <div id="tab-games" hidden>
-  <section id="g15-private-live" class="adm-only" hidden></section>
   <section id="livepicks" hidden></section>
   <section id="livegames" hidden></section>
   <section>
@@ -7732,7 +7719,7 @@ function draw(){
          Not applicable is not missing. Unverified prices, thin samples and invalid
          inputs remain blocked; closing-line and independent game-script evidence
          are not assumed. Scores are evidence counts, not validated win forecasts.`
-      : `the best-EVIDENCED fifteen, by green leaves minus red \u2014 not
+      : cl15Html(list) + `the best-EVIDENCED fifteen, by green leaves minus red \u2014 not
          the fifteen most likely to win. ` + (to.enough
           ? `tier-vs-outcome is on the Record tab.`
           : `<span class="unv">whether a higher score wins more often is
@@ -10167,7 +10154,8 @@ function drawSavedParlays(){
       <div class="pkt"><b>${open}</b><small>open</small></div></div>
     ${pkCurve(done, ST)}
     <p class="pknote">Won vs expected adds up the hit chance each parlay had when you saved it. Winning more than expected
-      over many tickets is the sign the estimates are fair; a handful of tickets says very little.</p>`
+      over many tickets is the sign the estimates are fair; a handful of tickets says very little.</p>
+    <p class="pknote">${tiltToggleHtml()}</p>`
     : `<div class="empty">No saved parlays yet. Tap <b>Save parlay</b> on any card in the Parlays tab, or <b>save</b> on your slip.</div>`;
   const days = [...new Set(all.map(pk => pk.day || ''))];
   if (PKDAY !== 'all' && !days.includes(PKDAY)) PKDAY = 'all';
@@ -10191,6 +10179,24 @@ function drawSavedParlays(){
   if (pkOpenLegs().some(l => { const g = gameInfo({sp: l.sp, mu: l.mu}); return g && g.id && (g.st === 'in' || g.st === 'post') && !LIVEBOX.get(g.id); }))
     trkLiveFetch().then(n => { if (n) drawSavedParlays(); });
 }
+/* TOP 15 FORM AND SPLIT (owner request 2027-01-02). The last 15 graded
+   days of the Top 15 (hits against what the prices needed), the saved
+   backtest of one 15-leg ticket vs 3-leg tickets, and today's list cut
+   into 3-leg tickets in rank order, each one tap to save. */
+function cl15Html(list){
+  const C = (D && D.cl15) || {}, F = C.form || [], B = C.bt || {}, R = B.rows || {};
+  const m = x => x == null ? '\u2014' : (x >= 0 ? '+' : '-') + '$' + Math.abs(x).toFixed(2);
+  const strip = F.length ? `<span class="clform" style="display:flex;gap:3px;flex-wrap:wrap;margin:4px 0">${F.map(x =>
+    `<span title="${esc(x.d)}: ${x.hit}/${x.n} hit, prices needed ${x.need}" style="width:14px;height:14px;border-radius:3px;display:inline-block;background:${x.hit >= x.need ? 'var(--clover)' : 'var(--under)'};opacity:${Math.min(1, 0.45 + Math.abs(x.hit - x.need) / 6)}"></span>`).join('')}</span><span class="dim" style="display:block">Last ${F.length} graded days: green = more hits than the prices needed. ${F.filter(x => x.hit >= x.need).length} of ${F.length} green.</span>` : '';
+  const one = R['one ticket, all legs'], t3 = R['5 x 3, in rank order'];
+  const bt = one && t3 ? `<span class="dim" style="display:block;margin-top:4px">Backtest, ${B.days} days at $1 a day: all 15 on one ticket ${m(one.pnl)} (${one.days_up} days up); five 3-leg tickets in rank order ${m(t3.pnl)} (${m(t3.without_best_2)} without the best 2 days). Small sample, prices as logged.</span>` : '';
+  const legs = (list || []).filter(p => p && p.i != null && p.pr != null);
+  const gs = []; for (let i = 0; i + 1 < legs.length && gs.length < 5; i += 3) gs.push(legs.slice(i, i + 3));
+  const tk = gs.length ? `<span style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${gs.map((g, n) => {
+    const d = g.reduce((a, p) => a * dec(p.pr), 1), same = new Set(g.map(p => p.mu)).size < g.length;
+    return `<button class="chip" data-psave="${g.map(p => p.i).join(',')}" data-ptag="Top 15, ${g.length}-leg #${n + 1}" title="${esc(g.map(p => p.pl).join(', '))}">Save #${n + 1}: ranks ${3 * n + 1}\u2013${3 * n + g.length} \u00b7 ${amTxt(Math.round(d >= 2 ? (d - 1) * 100 : -100 / (d - 1)))}${same ? ' \u00b7 same game' : ''}</button>`; }).join('')}</span>` : '';
+  return strip || bt || tk ? `<span style="display:block;margin-bottom:6px">${strip}${bt}${tk}</span>` : '';
+}
 function pkGame(l){
   const g = gameLabel(l.mu); if (g !== l.mu) return g;
   const {away, home} = matchSides(l), a = teamAbbr(l.sp, away), h = teamAbbr(l.sp, home);
@@ -10205,6 +10211,48 @@ function pkReadBar(pk, s){
     const all = pk.legs.filter((l, k) => !s.S[k].res);
     return grTicketHtml(grTicket(open, boxOf)) + grCutHtml(grCutList(all, boxOf, l => { const b = boxOf(l), r = b && liveRead(l, b); return r && r.pct != null ? r.pct : null; }));
   } catch (_) { return ''; }
+}
+/* SAME POOL (owner request 2027-01-02, after the Jan 1 ORL @ DET ticket
+   lost four rebound Overs at once). Three or more rebound Overs from one
+   game all feed on the same missed shots, so they tend to hit or miss
+   together: the ticket is riding one thing (how many misses the game
+   has), not three. Display only; tested in the replay's same-pool check. */
+const GR_POOL_NOTE = 'In 304 replayed games, three rebound Overs by bigs in one game all hit 6.6% of the time from halftime, when their chances multiplied said 9.2%: about a quarter less. Points and assists trios fell short by about a tenth.';
+function grPool(legs){
+  const by = new Map();
+  for (const l of legs || []) {
+    if (!l || l.sd !== 'Over' || String(l.mk || '') !== 'rebounds' || !l.mu) continue;
+    const k = `${l.sp || ''}|${l.mu}`;
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(l);
+  }
+  return [...by.values()].filter(g => g.length >= 3).map(g => ({mu: g[0].mu, sp: g[0].sp, legs: g}));
+}
+function grPoolHtml(P){
+  if (!P || !P.length) return '';
+  return P.map(g => `<div class="grtk grpool"><b>Same pool:</b> ${g.legs.length} rebound Overs in ${esc(pkGame(g))} — ${g.legs.map(l => esc(l.pl)).join(', ')}.
+    They all need the same missed shots, so they tend to hit or miss together. ${esc(GR_POOL_NOTE)}</div>`).join('');
+}
+/* TILT GUARD (owner-approved 2027-01-02, off unless turned on). When on,
+   marking a ticket placed asks first if the last day already has two
+   lost tickets, the stake is twice the usual, or three tickets went in
+   within the hour. It only asks; it never blocks or changes a stake. */
+const TILT_KEY = 'g15tilt';
+let TILT = (() => { try { return localStorage.getItem(TILT_KEY) === '1'; } catch (_) { return false; } })();
+function tiltCheck(pk, all, statusOf, now){
+  const why = [], at = x => Date.parse(x.placedAt || x.at) || 0;
+  const placed = all.filter(x => x !== pk && x.placed).sort((a, b) => at(a) - at(b));
+  const lost = placed.filter(x => now - at(x) < 864e5).filter(x => { try { const s = statusOf(x); return s && s.st === 'lost'; } catch (_) { return false; } }).length;
+  if (lost >= 2) why.push(`${lost} tickets lost in the last 24 hours.`);
+  const st = placed.slice(-10).map(x => x.stake ?? 1).filter(Number.isFinite);
+  const avg = st.length >= 3 ? st.reduce((a, b) => a + b, 0) / st.length : null, me = pk.stake ?? 1;
+  if (avg && me >= 2 * avg) why.push(`This stake is ${(me / avg).toFixed(1)}x your usual.`);
+  const hr = placed.filter(x => now - at(x) < 36e5).length;
+  if (hr >= 3) why.push(`${hr} tickets placed in the last hour.`);
+  return why;
+}
+function tiltToggleHtml(){
+  return `<button class="chip${TILT ? ' on' : ''}" data-tilt="1">Tilt guard: ${TILT ? 'on' : 'off'}</button> <span class="dim">When on, asks before you mark a ticket placed after two losses in a day, a stake twice your usual, or three tickets in an hour.</span>`;
 }
 /* PARALLEL SLIP SIMULATOR (owner request 2027-01-02). A settled ticket's
    same legs, same stake, split as 2- or 3-leg slips or as a round robin,
@@ -10306,6 +10354,7 @@ function pkCard(pk, s){
       <span class="pkpx">${am(pk.d)}</span>${pnl}</div>
     ${s.lpc != null ? `<div class="pklive">${chanceChip(s.lpc, pk.est, null)}<span class="dim">live estimate, same-game legs correlated</span></div>` : ''}
     ${s.st === 'live' ? pkReadBar(pk, s) : ''}
+    ${s.open ? grPoolHtml(grPool(pk.legs.filter((l, k) => !s.S[k].res))) : ''}
     <div class="pksub">est. hit ${pc(pk.est)} when saved \u00b7 ${s.hits}/${pk.legs.length} legs hit${s.open ? ` \u00b7 ${s.open} to go` : ''}${
       pk.placed ? ' \u00b7 <b>placed</b>' : ''}${s.overdue ? ' \u00b7 <span class="miss">no box score found yet</span>' : ''}</div>
     <ol class="pklegs">${legs}</ol>
@@ -10335,6 +10384,8 @@ if (typeof document !== 'undefined') {
       }
       PKOK = pkStore(); drawSavedParlays(); return;
     }
+    const tg = e.target.closest && e.target.closest('[data-tilt]');
+    if (tg) { TILT = !TILT; try { localStorage.setItem(TILT_KEY, TILT ? '1' : '0'); } catch (_) {} drawSavedParlays(); return; }
     const t = e.target.closest && e.target.closest('[data-psave],[data-pkday],[data-pkplaced],[data-pkdel],#pSave');
     if (!t) return;
     if (t.id === 'pSave') { pkSaveLegs([...SEL.values()], 'From your slip'); t.textContent = 'saved \u2713'; return; }
@@ -10345,7 +10396,10 @@ if (typeof document !== 'undefined') {
     }
     if (t.dataset.pkday != null) { PKDAY = t.dataset.pkday; drawSavedParlays(); return; }
     const pk = PSAVED.get(t.dataset.pkplaced || t.dataset.pkdel); if (!pk) return;
-    if (t.dataset.pkplaced != null) { pk.placed = !pk.placed; if (pk.placed) pkSnap(pk); }
+    if (t.dataset.pkplaced != null) {
+      if (!pk.placed && TILT) { const why = tiltCheck(pk, [...PSAVED.values()], pkStatus, Date.now());
+        if (why.length && !confirm(`Tilt guard:\n${why.join('\n')}\n\nMark it placed anyway?`)) return; }
+      pk.placed = !pk.placed; if (pk.placed) { pk.placedAt = new Date().toISOString(); pkSnap(pk); } }
     else { if (!confirm('Remove this saved parlay?')) return; PSAVED.delete(pk.id); pkCount(); }
     PKOK = pkStore(); drawSavedParlays();
   });
@@ -13182,7 +13236,7 @@ function watchRows(){
   if (!P.length) return '';
   const sg = x => x == null ? '\u2014' : `${x >= 0 ? '+' : ''}${(100 * x).toFixed(1)} pts`;
   const fw = p => p.forward && p.forward.n ? ` \u00b7 since added: ${p.forward.n} legs, ${sg(p.forward.beat_chance)}` : p.added ? ' \u00b7 since added: no new legs yet' : '';
-  return `<p class="gpn" style="margin-top:8px"><b>Watchlist</b> <span class="dim">vs the live chance, replayed ${esc(String(W.at || '').slice(0, 10))}</span></p>` + P.map(p => `<div class="mmrow"><span>${esc(p.name)}</span><b>${p.n ?? 0}</b><span class="dim">${esc(p.stage || '')}${fw(p)}</span><b class="${(p.beat || 0) >= 0 ? 'pos' : 'neg'}">${sg(p.beat)}</b></div>`).join('');
+  return `<p class="gpn" style="margin-top:8px"><b>Watchlist</b> <span class="dim">vs the live chance, replayed ${esc(String(W.at || '').slice(0, 10))}</span></p>` + P.map(p => `<div class="mmrow"><span>${esc(p.name)}</span><b>${p.n ?? 0}</b><span class="dim">${esc(p.stage || '')}${p.fdr_pass === true ? ' \u00b7 passes the many-tests check' : p.fdr_pass === false ? ' \u00b7 could be chance (many-tests check)' : ''}${fw(p)}</span><b class="${(p.beat || 0) >= 0 ? 'pos' : 'neg'}">${sg(p.beat)}</b></div>`).join('');
 }
 function gpStrength(){
   const tiers = {};
@@ -18039,7 +18093,7 @@ function htCandidates(games, lo, hi){
         if (g && !g.none && (g.tier === 'critical' || g.tier === 'behind')) continue;
         let S = null; try { S = grSimilar(e, box); } catch (_) {}
         let G = null; try { G = grScript(box, 'NBA'); } catch (_) {}
-        out.push({pl, mk, cur, ...best, tier: g && !g.none ? g.tier : null, ev: g && g.evidence, sim: S,
+        out.push({pl, mk, cur, ...best, tier: g && !g.none ? g.tier : null, ev: g && g.evidence, sim: S, pf: hit.r.v.fouls || 0,
           blow: G && hit.r.starter && G.b20 >= 0.25 ? G.b20 : null, starter: !!hit.r.starter, mu: box.mu});
       }
     }
@@ -18116,6 +18170,77 @@ function liveTeamLine(box, lg){
   return sc.map(c => `${esc(c.ab || '')} <b>${c.s ?? '-'}</b>`).join(' · ');
 }
 let HTB = {lo: 0.6, hi: 0.9};
+/* GOOD SPOTS (owner request 2027-01-02). Per NBA game in progress: the
+   game state (close / middle / blowout), its blowout and comeback odds,
+   and the halftime board's legs that pass the hit-rate rules, ranked by
+   how board legs like them have actually hit, with the reasons. Display
+   only: the board's own chance is shown unchanged beside the track
+   record. Every fact below is from audit/htboard_backtest.py and
+   audit/good_spots.py (halftime history, only earlier games each night). */
+// Board legs by role and stat: what the board said vs what hit
+// (28,946 picks, 2026-03-21 to 2027-01-01). Points are percentage points.
+const GS_BIAS = {starter: {points: 2.1, rebounds: 1.0, assists: 0.7, '3-pointers_made': 4.0},
+  bench: {points: -6.3, rebounds: -4.4, assists: -5.4, '3-pointers_made': -6.2}};
+const GS_TESTED_OUT = 'Tested and left out: home or road (no better at calling the winner from the halftime score), first-half missed shots (barely linked to second-half rebounds), similar spots and the lead script (no edge).';
+function gsState(lead){ return lead == null ? null : lead <= 5 ? 'close' : lead >= 12 ? 'blowout' : 'middle'; }
+function gsCloser(pl){
+  // Fourth-quarter minutes in his past games within 5 after the 3rd, vs all his games.
+  const rows = hthRows(pl), mi = hthIx('minutes'), m3 = hthIx('m3');
+  if (mi < 0 || m3 < 0) return null;
+  const q4 = r => r[mi] && r[mi][3] != null && r[mi][2] != null ? r[mi][3] - r[mi][2] : null;
+  const all = rows.slice(0, 30).map(q4).filter(x => x != null), close = rows.slice(0, 40).filter(r => r[m3] != null && Math.abs(r[m3]) <= 5).map(q4).filter(x => x != null);
+  if (close.length < 3 || all.length < 5) return null;
+  const av = a => a.reduce((x, y) => x + y, 0) / a.length;
+  return {close: av(close), usual: av(all), n: close.length};
+}
+function gsPick(rows, per){
+  const keep = [], avoid = [], reb = new Map();
+  for (const r of rows) {
+    const role = r.starter ? 'starter' : 'bench', b = (GS_BIAS[role] || {})[r.mk] || 0, track = Math.max(0.01, Math.min(0.99, r.p + b / 100));
+    const fl = r.sim && r.sim.floor && r.sim.floor.sticky, low = r.mk === 'points' && fl && fl.usual > 0 && fl.now / fl.usual <= 0.8;
+    const why = [];
+    if (low) { avoid.push({...r, track, why: [`Points leg with inside shots and free-throw tries ${Math.round(100 * (1 - fl.now / fl.usual))}% below his usual: those hit 58% when the board said 63%.`]}); continue; }
+    if (role === 'bench' && track < 0.62) { avoid.push({...r, track, why: [`Bench leg: bench ${r.mk === '3-pointers_made' ? 'threes' : r.mk} on the board hit about ${Math.abs(b).toFixed(0)} points below what it said.`]}); continue; }
+    if (r.tier !== 'good') continue;
+    const bp = Math.round(Math.abs(b)), pts = `${bp} point${bp === 1 ? '' : 's'}`;
+    why.push(`Board legs like this (${role}, ${r.mk === '3-pointers_made' ? 'threes' : r.mk}) hit ${b >= 0 ? pts + ' above' : pts + ' below'} what the board said.`);
+    if (r.mk === 'points') why.push('Points legs hit less often than other stats on the board (61% vs 73%).');
+    if (r.starter && r.pf === 3 && per <= 2) why.push('3 fouls at the half: starters kept their usual second-half minutes in the past (1,661 spots), so the board\u2019s foul trim is too harsh here.');
+    if (r.blow) why.push(`Blowout risk ${Math.round(100 * r.blow)}%: starters sit in blowouts (13.1 vs 15.3 second-half minutes when close).`);
+    if (per >= 3) { const c = gsCloser(r.pl); if (c) why.push(`Close-game 4th quarters: ${c.close.toFixed(1)} minutes, usually ${c.usual.toFixed(1)} (${c.n} games).`); }
+    keep.push({...r, track, why});
+  }
+  const score = x => x.track - (x.mk === 'points' ? 0.03 : 0) - (x.blow ? 0.05 : 0);
+  keep.sort((a, b) => score(b) - score(a));
+  // At most 2 rebound Overs a game: the best two stay.
+  const capped = keep.filter(r => { if (r.mk !== 'rebounds') return true; const k = r.mu || '', n = reb.get(k) || 0; reb.set(k, n + 1); return n < 2; });
+  return {keep: capped, avoid};
+}
+function gsHtml(rows, games){
+  const mkn = {points: 'points', rebounds: 'rebounds', assists: 'assists', '3-pointers_made': 'threes'};
+  const out = [];
+  for (const {box} of games) {
+    const mine = rows.filter(r => r.mu === box.mu), sc = box.score || [];
+    const a = sc[0] || {}, b = sc[1] || {}, lead = sc.length === 2 && a.s != null && b.s != null ? Math.abs(+a.s - +b.s) : null;
+    const stt = gsState(lead); let G = null; try { G = grScript(box, 'NBA'); } catch (_) {}
+    const {keep, avoid} = gsPick(mine, +box.per || 1);
+    const head = `<div><b>${esc(a.ab || '')} ${esc(String(a.s ?? ''))}, ${esc(b.ab || '')} ${esc(String(b.s ?? ''))}</b> <span class="dim">${esc(box.status || '')}</span> \u00b7 ${stt ? {close: 'Close game', middle: 'Middle', blowout: 'Blowout'}[stt] : ''}${G ? ` \u00b7 blowout risk ${Math.round(100 * G.b20)}%${G.lead >= 6 ? `, comeback ${Math.round(100 * G.close)}%` : ''}` : ''}</div>
+      <p class="dim">${stt === 'close' ? 'Close halves favor starters: 15.3 second-half minutes vs 13.1 in blowouts, about 14% more points.' : stt === 'blowout' ? 'Blowouts shift minutes to the bench, a little: starter Overs came in about 6 points under the live chance; starter Unders about 6 over.' : 'Not close, not a blowout yet.'}</p>`;
+    const row = (r, n) => `<div class="htrow"><div>${n ? `<b>${n}.</b> ` : ''}<b>${esc(r.pl)}</b> ${mkn[r.mk]} <b>${r.N}+</b> <span class="dim">has ${r.cur}, needs ${r.N - r.cur}</span></div>
+      <div class="dim">Board ${Math.round(100 * r.p)}% \u00b7 legs like it hit ${Math.round(100 * r.track)}% \u00b7 ${r.starter ? 'starter' : 'bench'}${r.pf ? ` \u00b7 ${r.pf} PF` : ''}${r.tier ? ` \u00b7 read ${esc(r.tier)}` : ''}</div>
+      <ul class="gswhy">${r.why.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    const top = keep.slice(0, 5), copy = top.slice(0, 3).map(r => `${r.pl} ${r.N}+ ${mkn[r.mk]}`).join('\n');
+    out.push(`<div class="gsgame">${head}${top.length ? `<h3>Best spots</h3>${top.map((r, i) => row(r, i + 1)).join('')}
+      ${top.length >= 2 ? `<button class="chip" data-gscopy="${esc(copy)}">Copy top ${Math.min(3, top.length)} legs</button>` : ''}` : '<p class="dim">No leg passes the rules in this game right now.</p>'}
+      ${avoid.length ? `<h3>Avoid</h3>${avoid.slice(0, 4).map(r => row(r, 0)).join('')}` : ''}</div>`);
+  }
+  return out.length ? `<section class="gspots"><h2>Good spots</h2><p class="traynote">Legs from the halftime board that pass the hit-rate rules (Good read, at most 2 rebound Overs a game, points legs only with a steady floor), ranked by how board legs like them have hit. ${esc(GS_TESTED_OUT)}</p>${out.join('')}</section>` : '';
+}
+if (typeof document !== 'undefined') document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-gscopy]'); if (!b) return;
+  const t = b.dataset.gscopy;
+  try { navigator.clipboard.writeText(t).then(() => toast('Copied. Paste into your notes or the book search.'), () => toast(t)); } catch (_) { toast(t); }
+});
 function drawHtBoard(gs){
   const el = $('htboard'); if (!el) return;
   // Similar spots and the board need the past-games history, which comes
@@ -18133,7 +18258,8 @@ function drawHtBoard(gs){
   if (!games.length) { el.innerHTML = ''; return; }
   const rows = htCandidates(games, HTB.lo, HTB.hi);
   const chips = [[0.5, 0.75], [0.6, 0.9], [0.75, 0.95]].map(([a, b]) => `<button class="chip${HTB.lo === a && HTB.hi === b ? ' on' : ''}" data-htb="${a},${b}">${Math.round(100 * a)}–${Math.round(100 * b)}%</button>`).join('');
-  el.innerHTML = `<h2>Halftime board</h2><p class="traynote">Every board player in an NBA game in progress: the highest line he reaches with a chance in the range, with his read, similar spots and blowout risk. Behind and Critical reads are left out.</p><div class="tsplit">${chips}</div>${htBoardHtml(rows, HTB.lo, HTB.hi)}`;
+  let gsp = ''; try { gsp = gsHtml(rows, games); } catch (_) {}
+  el.innerHTML = gsp + `<h2>Halftime board</h2><p class="traynote">Every board player in an NBA game in progress: the highest line he reaches with a chance in the range, with his read, similar spots and blowout risk. Behind and Critical reads are left out.</p><div class="tsplit">${chips}</div>${htBoardHtml(rows, HTB.lo, HTB.hi)}`;
 }
 if (typeof document !== 'undefined') document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-htb]'); if (!b) return;
@@ -18461,28 +18587,18 @@ function lpVerdict(row, raw){
     ? `<span class="hit">Bet: ${(100 * gap).toFixed(1)} pts over the price (needs 4)</span>`
     : `<span class="miss">Pass: ${(100 * gap).toFixed(1)} pts, needs ${amTxt(row.beat)} or better</span>`;
 }
-function liveFanaticsLink(p){
-  if(!p||!Array.isArray(p.bl))return null;
-  if(p.ln==null&&!/moneyline|h2h/.test(String(p.mkk||p.mk||'')))return null;
-  const exact={...p,bl:p.bl.filter(b=>b&&b.b==='fanatics'&&(b.l==null||b.l===p.ln))};
-  const match=typeof slipFor==='function'?slipFor(exact,'fanatics'):null;
-  if(!match)return null;
-  try{const u=new URL(match.u);return u.protocol==='https:'&&!u.username&&!u.password?match.u:null;}catch(_){return null;}
-}
-
 function lpRowHtml(row){
   const {p, r, box} = row, L = liveLegHtml(p, box);
-  const team = r.team, price = LPPRICE.get(row.k) ?? '', link = liveFanaticsLink(p);
+  const team = r.team, price = LPPRICE.get(row.k) ?? '';
   const title = team ? `${esc(p.sd || p.pl)} ${esc(String(p.mkk || p.mk).replace(/_/g, ' '))}${p.ln != null && !/moneyline/.test(String(p.mkk || p.mk)) ? ' ' + (p.ln > 0 && !/total/.test(String(p.mkk || p.mk)) ? '+' : '') + p.ln : ''}`
     : `${esc(p.pl)} <span class="dim">${esc(p.sd)} ${p.ln} ${esc((p.mk || '').replace(/_/g, ' '))}</span>`;
   return `<div class="lprow" data-lprow="${esc(row.k)}">
-    <div class="lptop"><div class="lpnm">${link?`<a class="live-fanatics-title" href="${esc(link)}" target="_blank" rel="noopener noreferrer" title="Open this selection at Fanatics; check the current live line and price">${title}</a>`:title}<div class="sub">${sico(row.lg.sp)}${esc(row.lg.sp)} \u00b7 ${esc(row.lg.g.ab || p.mu)} \u00b7 ${esc(box.det || 'live')}</div></div>
+    <div class="lptop"><div class="lpnm">${title}<div class="sub">${sico(row.lg.sp)}${esc(row.lg.sp)} \u00b7 ${esc(row.lg.g.ab || p.mu)} \u00b7 ${esc(box.det || 'live')}</div></div>
       <div class="lpbeat"><small>bet at</small><b>${amTxt(row.beat)}</b><small>or better</small></div></div>
     <div class="lvline">${L.html}</div>
     <div class="lpin"><input data-lpk="${esc(row.k)}" inputmode="numeric" autocomplete="off" placeholder="your price" value="${esc(price)}" aria-label="Your book's live price">
       <span class="lpv" data-lpv="${esc(row.k)}">${lpVerdict(row, price)}</span>
       <button class="lptrk" data-lptrk="${esc(row.k)}"${price ? '' : ' hidden'}>Track live</button></div>
-    ${link?`<a class="slipbtn" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open at Fanatics &#8599;</a><p class="dim">Feed-provided selection link. Check the current live line and price in Fanatics; this is not a verified live quote.</p>`:'<p class="dim">No Fanatics selection link for this exact line in the current feed. Open Fanatics manually.</p>'}
   </div>`;
 }
 let LPROWS = [];
@@ -18492,7 +18608,6 @@ function drawLivePicks(){
   if (a && a.dataset && a.dataset.lpk && el.contains(a)) return;   // never redraw under the reader's typing
   const all = livePickRows();
   LPROWS = all;
-  if (window.G15LIVE) G15LIVE.tick();
   el.hidden = !all.length;
   if (!all.length) { el.innerHTML = ''; return; }
   const sports = [...new Set(all.map(x => x.lg.sp))].sort();
@@ -20242,227 +20357,7 @@ if (typeof drawTrack === 'function') { const _dt = drawTrack; drawTrack = functi
       readScoreboards().then(ok => { if (ok) reclock(); });
   });
 })();
-
-/* Thin private-tool client. Ranking logic and strategy defaults are server-only. */
-window.G15LIVE = (() => {
-  let boot=null,owner='',epoch=0,loading=false,actionBusy=false,sourceCount=0,autoAttempts=0,lastBootstrapAt=0,result=null,resultStale=false,lastInput=[],pending=new Map(),recorded=new Set();
-  let legsMode='both',sportFilter='',marketFilter='',revision=0;
-  const excluded=new Set(),drafts=[];
-  const quotes=new Map(),lastLinks=new Map(),root=()=>document.getElementById('g15-private-live');
-  const x=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const money=n=>(n/100).toFixed(2),id=()=>crypto.randomUUID();
-  const who=()=>window.G15A?.me()?.email||'';
-  const allowed=()=>!!window.G15A?.isAdm() && !document.getElementById('tab-games')?.hidden;
-  function clear(){excluded.clear();drafts.length=0;legsMode='both';sportFilter='';marketFilter='';revision++;epoch++;boot=null;owner='';loading=false;actionBusy=false;sourceCount=0;autoAttempts=0;lastBootstrapAt=0;result=null;resultStale=false;lastInput=[];quotes.clear();lastLinks.clear();pending.clear();recorded.clear();const e=root();if(e){e.hidden=true;e.innerHTML='';}}
-  function key(l){return JSON.stringify(['eventProvider','eventId','sport','participant','market','marketPeriod','side','book'].map(k=>l[k]).concat([l.line]));}
-  function rows(){
-    if(!boot||typeof livePickRows!=='function'){sourceCount=0;return [];}
-    const out=[],c=boot.cohort,source=livePickRows();sourceCount=source.length;
-    for(const z of source){
-      const p=z.p,g=z.lg.g,G=GAME_LEN[String(z.lg.sp).toUpperCase()],cached=LIVEBOX.get(g.id);
-      if(!g.id||!G||G.n!==c.regulationPeriods||!c.quarters.includes(+z.box.per)||String(p.sd).toLowerCase()!==String(c.side).toLowerCase()||(p.kd||'player')!==c.kind)continue;
-      if(!cached?.at||p.ln==null)continue;
-      const at=new Date(cached.at).toISOString();
-      const l={kind:p.kd||'player',eventProvider:'espn',eventId:String(g.id),sport:String(z.lg.sp).toUpperCase(),participant:p.pl,
-        market:p.mk,marketPeriod:c.marketPeriod,side:p.sd,line:p.ln,book:'fanatics',
-        gameState:{status:z.box.state,periodType:c.periodType,regulationPeriods:G.n,period:+z.box.per,clock:z.box.clk||'',currentStat:z.r.cur,observedAt:at},
-        liveEstimate:{probability:z.r.pct,asOf:at,gameStateObservedAt:at}};
-      const k=key(l);l.liveEstimate.selectionKey=k;
-      out.push({k,l,sourceKey:z.k,fanaticsUrl:typeof liveFanaticsLink==='function'?liveFanaticsLink(p):null,label:`${p.pl} ${p.sd} ${p.ln} ${String(p.mk).replace(/_/g,' ')}`,detail:`${z.lg.g.ab||p.mu} · Q${z.box.per} ${z.box.clk||''} · current ${z.r.cur??'—'}`});
-    }
-    return out.sort((a,b)=>b.l.liveEstimate.probability-a.l.liveEstimate.probability);
-  }
-  function nativePrice(r){
-    if(typeof LPPRICE==='undefined'||!r.sourceKey)return null;
-    const raw=String(LPPRICE.get(r.sourceKey)??'').trim(),n=Number(raw);
-    return raw&&Number.isSafeInteger(n)&&Math.abs(n)>=100?n:null;
-  }
-  function pool(source=rows()){
-    const priority=r=>quotes.has(r.k)?2:nativePrice(r)!==null?1:0;
-    return source.filter(r=>!excluded.has(r.k)&&(!sportFilter||r.l.sport===sportFilter)&&(!marketFilter||r.l.market===marketFilter)).sort((a,b)=>priority(b)-priority(a)||b.l.liveEstimate.probability-a.l.liveEstimate.probability).slice(0,boot.policy.maxCandidates);
-  }
-  function importLiveQuotes(){
-    const maxAge=boot.policy.maxGameStateAgeSeconds;
-    if(!Number.isFinite(maxAge))throw new Error('Freshness policy unavailable.');
-    const selected=pool().filter(r=>{const age=(Date.now()-Date.parse(r.l.gameState.observedAt))/1000;return nativePrice(r)!==null&&Number.isFinite(age)&&age>=0&&age<=maxAge;});
-    if(!selected.length)throw new Error('No current entered Live Prices match this Q1/Q2 player-Over pool. Enter prices below or refresh the live game state.');
-    const list=selected.map(r=>r.label+' at '+nativePrice(r)).join('\n');
-    if(!confirm('Confirm these exact lines and prices are CURRENT and available at Fanatics. This re-confirms your manual quotes; it does not fetch book prices or place bets.\n\n'+list))return;
-    const enteredAt=new Date().toISOString();
-    for(const r of selected)quotes.set(r.k,{selectionKey:r.k,americanOdds:nativePrice(r),status:'open',enteredAt,providerAt:null,gameStateObservedAt:r.l.gameState.observedAt});
-    result=null;resultStale=false;pending.clear();recorded.clear();render();
-    notice(selected.length+' current Fanatics quotes confirmed from Live Prices. Now compare.');
-  }
-  function poolNote(items=pool()){
-    const now=Date.now(),fresh=(at,max)=>{const a=(now-Date.parse(at))/1000;return Number.isFinite(max)&&Number.isFinite(a)&&a>=0&&a<=max;};
-    const confirmed=items.filter(r=>{const q=quotes.get(r.k);return q&&q.status==='open'&&q.gameStateObservedAt===r.l.gameState.observedAt&&fresh(q.enteredAt,boot.policy.maxQuoteEntryAgeSeconds)&&fresh(r.l.gameState.observedAt,boot.policy.maxGameStateAgeSeconds);});
-    const games=new Set(confirmed.map(r=>JSON.stringify([r.l.eventProvider,r.l.eventId,r.l.sport])));
-    const keys=new Set(confirmed.map(r=>r.k)),drafts=items.filter(r=>!keys.has(r.k)&&nativePrice(r)!==null).length;
-    return confirmed.length+' manually confirmed, fresh quotes across '+games.size+' games; '+drafts+' Live Prices drafts still need current Fanatics confirmation. Server eligibility checks still apply.';
-  }
-  function updatePoolNote(items){const e=document.getElementById('g15-live-pool');if(e&&boot)e.textContent=poolNote(items);}
-  function outcomeNote(){
-    if(result.choices.length)return '<p class="dim">Open each leg separately at Fanatics and check its current line and price. These snapshot links do not confirm a combined ticket offer.</p>';
-    const reasons=[];
-    if(result.eligibleCandidates<2)reasons.push('Fewer than two supplied quotes passed the server eligibility checks.');
-    if(result.dependenceCombinationsSkipped)reasons.push(result.dependenceCombinationsSkipped+' combinations were skipped because they share a game or player.');
-    if(result.combinationsEvaluated)reasons.push(result.combinationsEvaluated+' independent combinations were checked; none met your requested arithmetic return band. This is not a Fanatics combined quote.');
-    const excluded=Object.entries(result.exclusions||{}).map(([reason,n])=>'<li>'+x(String(reason).replace(/_/g,' '))+': '+x(n)+'</li>').join('');
-    return '<p>No qualifying ticket — pass. This comparison did not place or record a bet.</p>'+reasons.map(t=>'<p class="dim">'+x(t)+'</p>').join('')+(excluded?'<details open><summary>Server exclusions</summary><ul>'+excluded+'</ul></details>':'');
-  }
-  function builderControls(all){
-    const select=(name,value,choices)=>`<label>${name}<select id="g15-live-${name.toLowerCase()}">${choices.map(([v,label])=>`<option value="${x(v)}"${String(v)===value?' selected':''}>${x(label)}</option>`).join('')}</select></label>`;
-    return '<div class="pbar">'+select('Legs',legsMode,[['both','2 or 3'],['2','2 legs'],['3','3 legs']])+select('Sport',sportFilter,[['','All eligible sports'],...[...new Set(all.map(r=>r.l.sport))].sort().map(v=>[v,v])])+select('Market',marketFilter,[['','All eligible markets'],...[...new Set(all.map(r=>r.l.market))].sort().map(v=>[v,v.replace(/_/g,' ')])])+'</div>';
-  }
-  function fresh(at,max){const age=(Date.now()-Date.parse(at))/1000;return Number.isFinite(max)&&Number.isFinite(age)&&age>=0&&age<=max;}
-  function resultFresh(){
-    if(!boot||!result||!fresh(result.createdAt,boot.policy.maxQuoteEntryAgeSeconds))return false;
-    const current=new Map(rows().map(r=>[r.k,r]));
-    return lastInput.every(l=>{const k=key(l),r=current.get(k),q=quotes.get(k);return r&&q&&q.status==='open'&&q.americanOdds===l.quote.americanOdds&&q.enteredAt===l.quote.enteredAt&&q.gameStateObservedAt===r.l.gameState.observedAt&&q.gameStateObservedAt===l.gameState.observedAt&&fresh(q.enteredAt,boot.policy.maxQuoteEntryAgeSeconds)&&fresh(r.l.gameState.observedAt,boot.policy.maxGameStateAgeSeconds);});
-  }
-  async function buildTickets(){
-    if(!boot?.budget?.can_plan)throw new Error('Comparison budget unavailable or paused.');
-    const minReturn=Number(document.getElementById('g15-live-min').value),maxReturn=Number(document.getElementById('g15-live-max').value);
-    if(!Number.isFinite(minReturn)||!Number.isFinite(maxReturn)||minReturn<=1||maxReturn<minReturn)throw new Error('Enter a valid total-return range.');
-    const legCounts=legsMode==='both'?[2,3]:legsMode==='2'?[2]:legsMode==='3'?[3]:null;
-    if(!legCounts)throw new Error('Choose 2, 3, or both leg counts.');
-    result=null;resultStale=false;pending.clear();recorded.clear();drawResults();
-    const selected=pool().filter(r=>{const q=quotes.get(r.k);return q&&q.status==='open'&&q.gameStateObservedAt===r.l.gameState.observedAt&&fresh(q.enteredAt,boot.policy.maxQuoteEntryAgeSeconds)&&fresh(r.l.gameState.observedAt,boot.policy.maxGameStateAgeSeconds);});
-    lastInput=selected.map(r=>({...r.l,quote:{...quotes.get(r.k)}}));lastLinks.clear();for(const r of selected)if(r.fanaticsUrl)lastLinks.set(r.k,r.fanaticsUrl);
-    if(lastInput.length<Math.min(...legCounts)||new Set(lastInput.map(l=>JSON.stringify([l.eventProvider,l.eventId,l.sport]))).size<2)throw new Error('Confirm enough fresh Fanatics quotes from different games for the requested leg count.');
-    const startedRevision=revision,reply=await call({action:'plan',candidates:lastInput,minReturn,maxReturn,legCounts});
-    if(reply.budget)boot.budget=reply.budget;
-    if(startedRevision!==revision)throw new Error('Inputs changed while building. Review prices and build again.');
-    result=reply;resultStale=!resultFresh();
-    notice(resultStale?'These results are already outdated; reconfirm and rebuild.':'Built from your confirmed-price pool only. Check the actual combined Fanatics offer.');drawResults();
-  }
-  function saveDraft(n){
-    if(resultStale||!resultFresh())throw new Error('Reconfirm prices and build again before saving a draft.');
-    const choice=result.choices[n];if(!choice)throw new Error('Candidate unavailable.');
-    const byKey=new Map(lastInput.map(l=>[key(l),l]));
-    const legs=choice.selectionKeys.map(k=>byKey.get(k));if(legs.some(l=>!l))throw new Error('Incomplete candidate snapshot.');
-    drafts.unshift(JSON.parse(JSON.stringify({id:id(),at:new Date().toISOString(),owner,legs,choice,min:document.getElementById('g15-live-min').value,max:document.getElementById('g15-live-max').value,stake:document.getElementById('g15-live-stake').value,mode:legsMode,sport:sportFilter,market:marketFilter})));drafts.splice(10);
-    drawDrafts();notice('Session draft saved, not placed or added to your cash record. It clears when you leave this private view or sign out.');
-  }
-  function drawDrafts(){
-    const e=document.getElementById('g15-live-drafts');if(!e)return;
-    e.innerHTML='<h3>Session drafts</h3><p class="dim">Snapshots only, not current offers or placed bets. Kept in memory for this private view, not in Tracked or cash history. At most 10; leaving this view or signing out clears them.</p>'+drafts.filter(d=>d.owner===owner).map(d=>`<div class="pcard"><b>${d.legs.length}-leg draft</b><p class="dim">${x(d.at)} · old prices must be reconfirmed</p><ul>${d.legs.map(l=>`<li>${x(l.participant)} ${x(l.side)} ${x(l.line)} ${x(l.market)}</li>`).join('')}</ul><button class="chip" data-private-restore="${x(d.id)}">Restore settings, then requote</button><button class="chip" data-private-delete="${x(d.id)}">Delete draft</button></div>`).join('');
-  }
-  function restoreDraft(value){
-    const d=drafts.find(r=>r.id===value&&r.owner===owner);if(!d)throw new Error('Draft unavailable for this view.');
-    legsMode=d.mode;sportFilter=d.sport;marketFilter=d.market;excluded.clear();quotes.clear();pending.clear();recorded.clear();result=null;resultStale=false;revision++;
-    for(const [name,value] of [['min',d.min],['max',d.max],['stake',d.stake]]){const e=document.getElementById('g15-live-'+name);if(e)e.value=value;}
-    render();notice('Settings restored. Old draft prices were not restored or confirmed; confirm current prices and build again.');
-  }
-  async function call(body){
-    const e=epoch,r=await G15A.liveLab(body);
-    if(e!==epoch||!allowed()||who()!==owner)throw new Error('View changed');
-    if(r.unauthorized){clear();throw new Error('Admin session required');}
-    if(r.pause){if(boot)boot.budget=r.budget||{can_plan:false,reason:'budget_limit'};const b=document.querySelector('[data-private-build]');if(b){b.disabled=true;b.dataset.budgetPaused='1';}}
-    if(r.error)throw new Error(r.error);return r;
-  }
-  function notice(s){const e=document.getElementById('g15-live-note');if(e)e.textContent=s;}
-  function render(force=false){
-    const e=root();if(!e||!boot||!allowed())return;
-    if(!force&&e.contains(document.activeElement)&&document.activeElement?.matches('input,textarea,select'))return;
-    const all=rows(),items=pool(all);
-    const currentRows=new Map(all.map(r=>[r.k,r]));
-    for(const [k,q] of quotes){if(currentRows.get(k)?.l.gameState.observedAt!==q.gameStateObservedAt)quotes.delete(k);}
-    const historyHtml=document.getElementById('g15-live-history')?.innerHTML||'';
-    const previous={min:document.getElementById('g15-live-min')?.value,max:document.getElementById('g15-live-max')?.value,stake:document.getElementById('g15-live-stake')?.value};
-    e.hidden=false;e.innerHTML=`<h2>Live parlay builder</h2><p class="dim">${x(boot.title)} · admin-only</p><p class="traynote">${x(boot.notice)}</p>
-      ${builderControls(all)}<div class="pbar"><label>Total return from <input id="g15-live-min" type="number" min="1.01" step="0.1" value="${x(previous.min||boot.defaults.minReturn)}"></label>
-      <label>to <input id="g15-live-max" type="number" min="1.01" step="0.1" value="${x(previous.max||boot.defaults.maxReturn)}">×, including stake</label>
-      <label>Cash stake <input id="g15-live-stake" type="number" min="0.01" step="0.01" value="${x(previous.stake||money(boot.defaults.stakeCents))}"></label></div>
-      <p class="dim">${x(boot.cohort.side)} · quarters ${boot.cohort.quarters.map(x).join(', ')} · full-game player props. Enter the exact Fanatics live price. Imported Live Prices values are drafts until confirmed as current Fanatics quotes. A new box snapshot clears the confirmed quote. ${sourceCount} Live Prices rows detected; ${all.length} match the early player-Over cohort. Showing ${items.length}; results search only your quoted pool, not every market.</p>
-      <p class="traynote">Automatic Fanatics pricing is locked pending demonstrated live coverage and an approved ongoing credit budget. Current builds use manually confirmed prices only; no paid feed polling runs here.</p><p id="g15-live-pool" class="dim"></p><details open><summary>Live props and Fanatics prices (${quotes.size} entered)</summary>${items.map(r=>`<div class="pcard"><b>${x(r.label)}</b><button class="chip" data-private-exclude="${x(r.k)}">Exclude leg</button><div class="dim">${x(r.detail)} · app estimate ${(100*r.l.liveEstimate.probability).toFixed(1)}%</div><input data-private-price="${x(r.k)}" inputmode="numeric" placeholder="Actual live American odds" value="${x(quotes.get(r.k)?.americanOdds??nativePrice(r)??'')}"></div>`).join('')||'<p>No matching live rows.</p>'}</details>
-      <div class="lpin"><button class="chip" data-private-build="1"${boot.budget?.can_plan&&!actionBusy?'':' disabled'}>Build live tickets</button><button class="chip" data-private-import="1">Confirm prices from Live Prices</button><button class="chip" data-private-reset-pool="1">Restore excluded legs (${excluded.size})</button><button class="chip" data-private-history="1">Private ticket record</button><button class="chip" data-private-clear="1">Clear entered prices</button><button class="chip" data-private-budget="1">Check comparison budget</button></div>
-      <p id="g15-live-note" class="dim">${boot.budget?.can_plan?'On-demand comparison available.':`New comparisons paused: ${x(boot.budget?.reason||'budget status unavailable')}.`} Limit ${boot.budget?.daily_run_limit??20}/UTC day across admins; at most ${boot.budget?.saved_run_limit??200} saved runs. No bets or automatic stake changes.</p><div id="g15-live-results"></div><div id="g15-live-drafts"></div><div id="g15-live-history">${historyHtml}</div>`;
-    updatePoolNote(items);drawResults();
-  }
-  function drawResults(){
-    const e=document.getElementById('g15-live-results');if(!e)return;
-    drawDrafts();if(!result){e.innerHTML='';return;}
-    const labels=new Map(lastInput.map(l=>[key(l),`${l.participant} ${l.side} ${l.line} ${l.market.replace(/_/g,' ')}`]));
-    const stake=Math.round(Number(document.getElementById('g15-live-stake')?.value)*100)||0;
-    e.innerHTML=`<p class="dim">Snapshot ${x(result.createdAt)}${resultStale?' — OUTDATED: refresh states, re-enter prices and compare again. Do not treat these as current choices.':''}</p><p class="dim">${x(result.status)} · ${result.eligibleCandidates} eligible quoted rows · ${result.combinationsEvaluated} combinations checked. Ranking assumes different-game independence; it is not joint-calibrated. All payout figures below are unconfirmed arithmetic, not Fanatics offers.</p>`+
-      outcomeNote()+result.choices.map((r,i)=>`<div class="pcard"><div class="ptag">Live ticket candidate ${i+1}</div><b>${r.legCount} legs</b><button class="chip" data-private-draft="${i}"${resultStale?' disabled':''}>Save session draft</button><div>Estimated hit ${(100*r.estimatedJointProbability).toFixed(1)}% under the independence assumption · provisional ${r.provisionalDecimalReturn.toFixed(2)}× total return · arithmetic $${money(Math.round(stake*r.provisionalDecimalReturn))} back / $${money(Math.round(stake*(r.provisionalDecimalReturn-1)))} profit if all win, not a confirmed quote</div>
-      <ul>${r.selectionKeys.map(k=>`<li>${x(labels.get(k)||k)} <button class="chip" data-private-replace="${x(k)}">Exclude and rebuild</button>${lastLinks.get(k)?` <a class="chip" href="${x(lastLinks.get(k))}" target="_blank" rel="noopener noreferrer">Open leg at Fanatics &#8599;</a>`:' <span class="dim">Fanatics selection link unavailable for this snapshot.</span>'}</li>`).join('')}</ul><div class="lpin"><input data-private-fill="${i}" placeholder="Combined American odds actually accepted" inputmode="numeric"><input data-private-ref="${i}" placeholder="Book ticket reference (optional)"><button class="chip" data-private-accept="${i}"${recorded.has(i)?' disabled':''}>${recorded.has(i)?'Recorded as placed':'I already placed this exact ticket'}</button></div></div>`).join('');
-  }
-  async function history(){
-    const h=await call({action:'history'}),e=document.getElementById('g15-live-history');if(!e)return;
-    e.innerHTML=`<h3>Private cash record</h3><p>${x(h.scope)} · realized net $${money(h.summary.realizedNetCashCents)} · open stake $${money(h.summary.openStakeCents)}. User-reported, not bookmaker-reconciled.</p>`+
-      h.tickets.map(r=>`<div class="lprow"><b>${x(r.createdAt)} · $${money(r.ticket.stakeCents)} · ${x(r.ticket.status)}</b><div class="lpin"><select data-private-result="${x(r.id)}"><option value="won">Won</option><option value="lost">Lost</option><option value="void">Void</option><option value="cashed_out">Cashed out</option></select><input data-private-return="${x(r.id)}" type="number" min="0" step="0.01" placeholder="Actual cash returned, incl. stake"><button class="chip" data-private-settle="${x(r.id)}">Record return / correction</button></div></div>`).join('');
-  }
-  async function tick(){
-    const e=root();if(!e)return;
-    if(!allowed()){if(boot||owner||loading)clear();return;}
-    if(owner&&owner!==who())clear();
-    if(boot){
-      const current=new Map(rows().map(r=>[r.k,r]));
-      if(result&&!resultStale&&((Date.now()-Date.parse(result.createdAt))/1000>boot.policy.maxQuoteEntryAgeSeconds||lastInput.some(l=>current.get(key(l))?.l.gameState.observedAt!==l.gameState.observedAt))){resultStale=true;if(document.getElementById('g15-live-results')?.contains(document.activeElement))notice('Previous candidates are outdated. Recheck states and prices before a new comparison.');else drawResults();}
-      render();return;
-    }if(loading||autoAttempts>=1)return;
-    owner=who();loading=true;autoAttempts++;lastBootstrapAt=Date.now();const generation=epoch;
-    try{const b=await call({action:'bootstrap'});if(generation!==epoch)return;boot=b;render();}
-    catch(_){if(generation===epoch&&allowed()){e.hidden=false;e.innerHTML='Private live tool unavailable. No recommendations loaded. <button class="chip" data-private-retry="1">Retry manually</button>';}}
-    finally{if(generation===epoch)loading=false;}
-  }
-  document.addEventListener('input',ev=>{
-    const t=ev.target;if(!allowed())return;
-    if(['g15-live-legs','g15-live-sport','g15-live-market'].includes(t.id)){if(t.id==='g15-live-legs')legsMode=t.value;else if(t.id==='g15-live-sport')sportFilter=t.value;else marketFilter=t.value;revision++;result=null;pending.clear();recorded.clear();render(true);return;}
-    const native=t.closest?.('[data-lpk]');
-    if(native){revision++;const r=rows().find(r=>r.sourceKey===native.dataset.lpk);if(r)quotes.delete(r.k);if(result)resultStale=true;render();notice('Live Prices changed. Confirm the current Fanatics quote before comparing.');return;}
-    if(t.id==='g15-live-min'||t.id==='g15-live-max'){revision++;result=null;resultStale=false;pending.clear();recorded.clear();drawResults();return;}
-    if(t.id==='g15-live-stake'){drawResults();return;}
-    if(!t.dataset?.privatePrice)return;revision++;
-    if(result){resultStale=true;drawResults();}
-    const r=rows().find(r=>r.k===t.dataset.privatePrice);if(!r)return;
-    const v=Number(t.value);if(!t.value.trim()||!Number.isInteger(v)||Math.abs(v)<100){quotes.delete(r.k);updatePoolNote();return;}
-    quotes.set(r.k,{selectionKey:r.k,americanOdds:v,status:'open',enteredAt:new Date().toISOString(),providerAt:null,gameStateObservedAt:r.l.gameState.observedAt});updatePoolNote();
-  });
-  document.addEventListener('click',async ev=>{
-    const b=ev.target.closest?.('[data-private-build],[data-private-import],[data-private-history],[data-private-accept],[data-private-settle],[data-private-clear],[data-private-retry],[data-private-budget],[data-private-exclude],[data-private-replace],[data-private-reset-pool],[data-private-draft],[data-private-restore],[data-private-delete]');if(!b||!allowed()||actionBusy)return;
-    const actionEpoch=epoch;actionBusy=true;b.disabled=true;
-    try{
-      if(b.dataset.privateDraft!==undefined){saveDraft(Number(b.dataset.privateDraft));}
-      else if(b.dataset.privateDelete){const at=drafts.findIndex(d=>d.id===b.dataset.privateDelete);if(at>=0)drafts.splice(at,1);drawDrafts();}
-      else if(b.dataset.privateRestore){restoreDraft(b.dataset.privateRestore);}
-      else if(b.dataset.privateResetPool){excluded.clear();revision++;result=null;pending.clear();render();}
-      else if(b.dataset.privateExclude||b.dataset.privateReplace){const k=b.dataset.privateExclude||b.dataset.privateReplace;excluded.add(k);quotes.delete(k);revision++;result=null;pending.clear();recorded.clear();render();if(b.dataset.privateReplace)await buildTickets();}
-      else if(b.dataset.privateImport){revision++;importLiveQuotes();}
-      else if(b.dataset.privateRetry){if(Date.now()-lastBootstrapAt<15000)throw new Error('Please wait 15 seconds before retrying.');autoAttempts=0;await tick();}
-      else if(b.dataset.privateBudget){if(Date.now()-lastBootstrapAt<15000)throw new Error('Please wait 15 seconds before checking again.');lastBootstrapAt=Date.now();boot=await call({action:'bootstrap'});render();}
-      else if(b.dataset.privateBuild){await buildTickets();
-      }else if(b.dataset.privateClear){revision++;quotes.clear();lastLinks.clear();pending.clear();recorded.clear();result=null;resultStale=false;render();}
-      else if(b.dataset.privateHistory){await history();}
-      else if(b.dataset.privateAccept!==undefined){
-        const n=Number(b.dataset.privateAccept),price=Number(root().querySelector(`[data-private-fill="${n}"]`).value),stakeCents=Math.round(Number(document.getElementById('g15-live-stake').value)*100);
-        if(!Number.isInteger(price)||Math.abs(price)<100||!Number.isSafeInteger(stakeCents)||stakeCents<=0)throw new Error('Enter the actual combined American odds and cash stake.');
-        const decimalOdds=price>0?1+price/100:1+100/Math.abs(price);
-        if(!confirm(`Record that you already placed this exact ticket at Fanatics for $${money(stakeCents)}? This does not place a bet.`))return;
-        let payload=pending.get(n);
-        if(!payload||payload.stakeCents!==stakeCents||payload.decimalOdds!==decimalOdds){payload={action:'accept',runId:result.runId,choiceIndex:n,requestKey:id(),stakeCents,decimalOdds,bookTicketId:root().querySelector(`[data-private-ref="${n}"]`).value};pending.set(n,payload);}
-        const saved=await call(payload);recorded.add(n);b.textContent='Recorded as placed';b.dataset.done='1';notice(saved.ticket.payload.targetMatched?'Recorded privately as user-reported accepted odds.':'Recorded privately. The actual accepted price is outside the requested return band.');
-      }else{
-        const t=b.dataset.privateSettle,raw=root().querySelector(`[data-private-return="${t}"]`).value;
-        if(!raw.trim())throw new Error('Enter the actual returned cash amount, including zero for a loss.');
-        const returnedCashCents=Math.round(Number(raw)*100),resultValue=root().querySelector(`[data-private-result="${t}"]`).value;
-        if(!Number.isSafeInteger(returnedCashCents)||returnedCashCents<0)throw new Error('Invalid returned cash amount.');
-        if(!confirm('Append this user-reported return? Earlier observations remain in the private history.'))return;
-        await call({action:'settle',ticketId:t,requestKey:id(),result:resultValue,returnedCashCents});notice('Return observation appended.');await history();
-      }
-    }catch(err){notice(err.message||'Private live operation failed.');}
-    finally{if(actionEpoch===epoch){actionBusy=false;const compare=root()?.querySelector?.('[data-private-build]');if(compare)compare.disabled=!boot?.budget?.can_plan;}if(b.isConnected&&!b.dataset.done&&!b.dataset.budgetPaused&&!(b.dataset.privateBuild&&!boot?.budget?.can_plan))b.disabled=false;}
-  });
-  window.addEventListener('g15:access',()=>{if(!allowed()||owner!==who())clear();tick();});
-  if(window.G15A?.ready)G15A.ready.then(tick);
-  return {tick,clear};
-})();
-
 </script>
 
 </body>
 </html>
-
-<!-- G15LIVE_SPEC 261818f619c3c7680278f7518a4dc83fcd6e8e7b217805632f88eab13a70815f -->
